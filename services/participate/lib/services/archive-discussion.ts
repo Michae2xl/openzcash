@@ -1,7 +1,7 @@
 import { decisionReceiptFromRows, reviewSummary } from "@/lib/decisions/publication";
 import { committeeOperationsEnabled } from "@/lib/auth/committee-policy";
 import { verifyPilotModeration } from "@/lib/auth/committee-admin";
-import { sourceCaptureSummary, verifySourceProposal } from "@/lib/archive/source-proposals";
+import { sourceCaptureView } from "./source-capture-view";
 import { createHash } from "node:crypto";
 import { Prisma, type ArchiveComment } from "@prisma/client";
 import { z } from "zod";
@@ -14,7 +14,7 @@ import type { DiscussionComment, DiscussionPolicy, DiscussionParticipation } fro
 import { debitParticipationCreditsAtCurrentPrice, usesDemoCredits } from "@/lib/services/participation-credits";
 import type { ProposalParticipationBoard, ProposalParticipation } from "@/lib/domain/proposal-participation";
 import { appendArchiveActivity, initializeArchiveActivity } from "@/lib/services/archive-activity";
-import { sha256, utf8, verifyArchivePackage, decodeFile } from "@/lib/archive/format";
+import { sha256, utf8 } from "@/lib/archive/format";
 import { abandonmentInclude, abandonmentView } from "./proposal-lifecycle";
 import { recordDiscussionNotification } from "./discussion-notifications";
 
@@ -263,22 +263,6 @@ export async function readProposalParticipationBoard(communityId: string, sessio
         commentCount: comments.find(row => row.archiveId === record.id)?._count._all ?? 0,
         likedByMe: mine.some(row => row.archiveId === record.id && row.liked), chargedBefore: mine.some(row => row.archiveId === record.id && row.chargedBefore) }))) };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
-}
-
-async function sourceCaptureView(revision?: { packageJson: string; manifestHash: string }) {
-  if (!revision) return {};
-  const bundle = JSON.parse(revision.packageJson);
-  if (JSON.parse(bundle.manifest).kind === "NATIVE_PROPOSAL") {
-    const checked = await verifyArchivePackage(bundle, revision.manifestHash);
-    const file = checked.bundle.files.find(file => file.path === "application.json");
-    if (!file) throw new Error("NATIVE_APPLICATION_MISSING");
-    const application = z.object({ applicant: z.string(), requestedAmountUsd: z.string(), submittedAt: z.string().datetime(),
-      publication: z.enum(["PILOT_DEMO", "COMMUNITY_PUBLICATION"]) }).parse(JSON.parse(new TextDecoder().decode(decodeFile(file))));
-    return { application };
-  }
-  if (JSON.parse(bundle.manifest).kind !== "SOURCE_PROPOSAL") return {};
-  // The board needs only the latest status; full source evidence loads with its selected revision.
-  return sourceCaptureSummary(await verifySourceProposal(bundle, revision.manifestHash));
 }
 
 export async function setArchiveProposalLike(communityId: string, recordId: string, session: SessionPayload, input: unknown) {

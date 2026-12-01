@@ -1,3 +1,4 @@
+import { sourceCaptureView } from "@/lib/services/source-capture-view";
 // @vitest-environment node
 import { buildSourceProposal, buildSourceUpdate, sourceCaptureSummary, verifySourceProposal } from "@/lib/archive/source-proposals";
 import { canonicalJson, decodeFile, sha256, utf8 } from "@/lib/archive/format";
@@ -73,4 +74,19 @@ it.each(["V1", "V2"])("recovers display category and requested amount from a fro
   expect(canonicalJson(legacy)).toBe(before);
   expect(verified.manifestHash).toBe(manifestHash);
   expect((await verifySourceProposal(legacy, manifestHash)).capture).toEqual(capture);
+});
+
+
+it("reuses a verified board summary only for the same package and published hash", async () => {
+  const first = await buildSourceProposal(issue, issue.number, capturedAt);
+  const next = await buildSourceProposal({ ...issue, body: issue.body + "\nNew milestone" }, issue.number,
+    "2026-10-10T16:00:00.000Z", 2, first.manifestHash);
+  const revision = { packageJson: JSON.stringify(first.bundle), manifestHash: first.manifestHash };
+  const summary = await sourceCaptureView(revision);
+  expect(summary).toEqual(sourceCaptureSummary(first));
+  expect(await sourceCaptureView({ ...revision })).toBe(summary);
+  const changedPackage = { ...first.bundle, files: next.bundle.files };
+  await expect(sourceCaptureView({ ...revision, packageJson: JSON.stringify(changedPackage) })).rejects.toThrow();
+  await expect(sourceCaptureView({ ...revision, manifestHash: next.manifestHash })).rejects.toThrow();
+  expect(await sourceCaptureView(revision)).toBe(summary);
 });
