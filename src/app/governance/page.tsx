@@ -19,7 +19,7 @@ import {
   sortDecisions,
   type RecordPoll,
 } from "@/lib/governance/decisions";
-import { OPEN_DECISION, todayUtc } from "@/lib/governance/open-decisions";
+import { NU71_RESULT, OPEN_DECISION } from "@/lib/governance/open-decisions";
 import {
   PENDING_TOPICS,
   UPGRADES,
@@ -157,23 +157,23 @@ export default async function GovernancePage() {
       </ol>
 
       <SectionHeading
-        title="Still being decided"
-        description="The decision open now, and protocol work that Arborist call agendas keep returning to, not yet activated on mainnet."
+        title="Pending activation and proposals"
+        description="The NU7.1 implementation and other protocol work discussed on Arborist calls."
       />
       <ol className={styles.timeline}>
         <li>
-          <time dateTime={OPEN_DECISION.opens}>{OPEN_DECISION.window}</time>
+          <time dateTime={NU71_RESULT.date}>{shortDate(NU71_RESULT.date)}</time>
           <span>
-            <strong>{OPEN_DECISION.title}</strong>
-            <span className={styles.muted}> · {OPEN_DECISION.round}</span>
+            <strong>NU7.1 · Lockbox and 20-second blocks</strong>
+            <span className={styles.muted}> · Rough consensus. Activation pending.</span>
           </span>
           <span className={styles.links}>
             <a
-              href={OPEN_DECISION.source.href}
+              href={NU71_RESULT.announcement.href}
               target="_blank"
               rel="noreferrer"
             >
-              {OPEN_DECISION.source.label} ↗
+              {NU71_RESULT.announcement.label} ↗
             </a>
           </span>
         </li>
@@ -237,7 +237,7 @@ export default async function GovernancePage() {
           now: (
             <OpenDecisionView
               decision={OPEN_DECISION}
-              today={todayUtc()}
+              today={new Date().toISOString()}
               earlierPolls={polls.length}
             />
           ),
@@ -258,8 +258,8 @@ export default async function GovernancePage() {
         its ZIPs and the community forum. Polls from their published results;
         tests of the voting tools are left out. Arborist links use the call
         agendas only, so a call that discussed a topic without naming it on the
-        agenda is not linked. The open decision follows the organizers&apos;
-        timeline on the Zcash Community Forum, read on{" "}
+        agenda is not linked. The NU7.1 outcome follows the organizers&apos;
+        announcement on the Zcash Community Forum, read on{" "}
         {shortDate(OPEN_DECISION.reviewedAt)}; the steps follow ZIP 0.
       </SourceNote>
     </div>

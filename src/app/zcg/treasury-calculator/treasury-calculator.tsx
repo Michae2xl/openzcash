@@ -435,6 +435,11 @@ export function TreasuryCalculator({
           </div>
           <p className="max-w-64 text-xs leading-relaxed text-stone-500">How does ZEC’s price change the value and spending coverage of these funds?</p>
         </header>
+        <p className="px-5 pt-4 text-xs leading-relaxed text-stone-600 sm:px-6">
+          The starting balance combines ZCG and the existing coinholder lockbox. The proposed 50,000 ZEC NSM contribution would be due within 30 days of NU7.1 mainnet activation.{" "}
+          <a className="underline" href="/governance?view=now">NU7.1 results</a>
+        </p>
+
 
         <div className="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <div className="border-b border-stone-200/80 bg-[var(--surface2)] px-5 py-5 sm:px-6 lg:border-r lg:border-b-0">

@@ -1,3 +1,4 @@
+import { NU71_RESULT } from "@/lib/governance/open-decisions";
 import "server-only";
 import { z } from "zod";
 import { terms } from "./sources";
@@ -189,7 +190,7 @@ async function readPublicData(topic: z.infer<typeof lookupSchema>["topic"], quer
     case "totals": { const { grandTotal, categoryTotals } = await import("@/lib/zcg/totals-repo"); return { sheetTotals: await grandTotal(), categories: await categoryTotals(), note: "Published spreadsheet pivots, not ledger-derived annual payment totals. Do not add overlapping totals and categories." }; }
     case "schedule": return (await import("@/lib/zcg/schedule-repo")).getPaymentSchedule();
     case "investments": { const { mayaTransfers } = await import("@/lib/zcg/snapshots-repo"); return { transfers: await mayaTransfers(), note: "Reported Maya transfers, not present-day investment value or return." }; }
-    case "governance": { const { default: record } = await import("@/data/governance/record.json"); const { UPGRADES, PENDING_TOPICS } = await import("@/lib/governance/upgrades"); return { record, upgrades: UPGRADES.map((item)=>({ ...item, topics: undefined })), pending: PENDING_TOPICS.map((item)=>({ ...item, topics: undefined })), note: "The site's dated governance record. Check official sources for changes since its reporting dates." }; }
+    case "governance": { const { default: record } = await import("@/data/governance/record.json"); const { UPGRADES, PENDING_TOPICS } = await import("@/lib/governance/upgrades"); return { nu71: NU71_RESULT, record, upgrades: UPGRADES.map((item)=>({ ...item, topics: undefined })), pending: PENDING_TOPICS.map((item)=>({ ...item, topics: undefined })), note: "The site's dated governance record. Check official sources for changes since its reporting dates." }; }
     case "monthly": return { readingSets: (await import("@/lib/monthly/catalog")).monthlyReadingSets, note: "Published report metadata and reading sets. Partial periods are not full calendar months. This lookup does not extract full PDF contents." };
     case "price": return (await (await import("@/app/api/zec-price/route")).GET()).json();
     case "treasuries": {
@@ -197,7 +198,7 @@ async function readPublicData(topic: z.infer<typeof lookupSchema>["topic"], quer
         import("@/lib/treasury/dev-fund-data"), import("@/lib/pricing/live-price"), import("@/lib/pricing/circulating-supply"),
       ]);
       const [funds, price, supply] = await Promise.all([reportedDevFundData(), currentZecUsdQuote(), currentZecCirculatingSupply()]);
-      return { funds: treasuryContext(funds), derived: derivedTreasuryFacts(funds, price, supply), allocation: BLOCK_SUBSIDY_ALLOCATION, price, supply, units: "funds: ZEC and USD; price.cents: USD cents per ZEC; supply.zec: ZEC", note: "The market quote is separate from the source report: do not call it the report price. Preserve reporting dates, estimate block, quote time and stale flags. ZCG and Lockbox have separate spending restrictions." };
+      return { funds: treasuryContext(funds), derived: derivedTreasuryFacts(funds, price, supply), allocation: BLOCK_SUBSIDY_ALLOCATION, pendingFundingChange: NU71_RESULT.funding, price, supply, units: "funds: ZEC and USD; price.cents: USD cents per ZEC; supply.zec: ZEC", note: "The market quote is separate from the source report: do not call it the report price. Preserve reporting dates, estimate block, quote time and stale flags. ZCG and Lockbox have separate spending restrictions." };
     }
     case "markets": return (await (await import("@/app/api/markets/route")).GET()).json();
     case "grants": return (await (await import("@/app/api/zcg/data/grants/route")).GET(request)).json();

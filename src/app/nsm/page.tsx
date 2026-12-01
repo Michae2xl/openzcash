@@ -1,3 +1,4 @@
+import { Nu71FundingNote } from "@/components/nu71-funding-note";
 import Link from "next/link";
 import { Fragment } from "react";
 import { NsmLiveFeed } from "@/components/nsm-live-feed";
@@ -173,6 +174,10 @@ export default async function NsmPage() {
         title="NSM · sustainability balance"
         subtitle="The Network Sustainability Mechanism takes ZEC out of circulation and returns it later through block subsidies. Since NU7, 60% of every block's transaction fees goes in. The balance is kept by consensus and followed here block by block."
       />
+
+      <Nu71FundingNote>
+        The draft gives ZCG up to 30 days after mainnet activation to credit 50,000 ZEC to the NSM. The balance below follows the network.
+      </Nu71FundingNote>
 
       <NsmLiveFeed
         initial={snapshot}

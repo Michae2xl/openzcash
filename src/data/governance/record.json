@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-09-30",
-  "note": "Compiled from public sources on 2026-09-24 and last checked on 2026-09-30; each entry keeps its source links.",
+  "checkedAt": "2026-12-01",
+  "note": "Archive compiled in September 2026. NU7.1 results added on December 1, 2026. Each entry links to its sources.",
   "elections": [
     {
       "id": "2020-09-mgrc-inaugural",
@@ -581,6 +581,24 @@
         "https://forum.zcashcommunity.com/t/q3-coinholder-directed-retroactive-grants-program-results/57909",
         "https://zvote.zfnd.org/shielded-vote/v1/vote-summary/2cba66eb16c7581a1692cb0b033785da0131059f645a0d2fb4dc2a5131505e01",
         "https://forum.zcashcommunity.com/t/q3-coinholder-directed-retroactive-grants-program-voting-now-open/57650"
+      ]
+    },
+    {
+      "id": "2026-12-nu71",
+      "name": "NU7.1 poll on ZCG funding and block time",
+      "status": "closed_results_published",
+      "informal": false,
+      "kind": "sentiment",
+      "scope": "network",
+      "date": "2026-12-01",
+      "totalZec": 2302061.25,
+      "questions": 5,
+      "quorum": null,
+      "outcome": "Participating ZEC supported the new lockbox (99.2%) and 20-second blocks (98.5%). Organizers reported rough consensus across groups. Mainnet activation is pending.",
+      "verifiable": "yes",
+      "sources": [
+        "https://zecblock.com/governance/290ce255ee4c4d63457a55b3e72e07c579e44b6e578438a01c3eaad5c158991e",
+        "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/14"
       ]
     }
   ],
