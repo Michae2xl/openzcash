@@ -69,11 +69,11 @@ export function HowItWorks({ decision }: HowItWorksProps) {
         <div className={`${styles.cell} ${styles.cellNow}`}>
           <p className={styles.kicker}>
             <span className={styles.live} aria-hidden="true" />
-            Being decided now
+            Latest protocol decision
           </p>
-          <strong className={styles.answer}>{decision.window}</strong>
-          <span className={styles.detail}>{decision.title}</span>
-          <ViewLink view="now">See the schedule →</ViewLink>
+          <strong className={styles.answer}>NU7.1</strong>
+          <span className={styles.detail}>{decision.title} · activation pending</span>
+          <ViewLink view="now">See the result →</ViewLink>
         </div>
       </section>
     </div>

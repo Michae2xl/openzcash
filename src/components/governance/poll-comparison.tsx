@@ -7,16 +7,26 @@ import styles from "./poll-comparison.module.css";
 export function PollComparison() {
   const params = useSearchParams();
   const exclude = params.get("basis") === "expressed";
-  const round = comparisons.rounds.find(item => item.id === params.get("round")) ?? comparisons.rounds[0];
-  const question = round.questions.find(item => item.id === params.get("question")) ?? round.questions[0];
-  const results = round.bodies.map(body => ({ body, ...questionResult(question, body.id, exclude) }));
+  const namedRound = comparisons.rounds.find(item => item.id === params.get("round"));
+  // Older links selected a question before there was a round selector.
+  const linkedRound = comparisons.rounds.find(item => item.questions.some(q => q.id === params.get("question")));
+  const round = namedRound ?? linkedRound ?? comparisons.rounds[0];
+  const questionId = params.get("question") ?? round.defaultQuestion;
+  const question = round.questions.find(item => item.id === questionId) ?? round.questions[0];
+  const panels = round.bodies.filter(body => body.unit === "votes");
+  const selected = panels.find(body => body.id === params.get("panel")) ?? panels[0];
+  const bodies = round.bodies.filter(body => body.unit === "ZEC" || body === selected);
+  const results = bodies.map(body => ({ body, ...questionResult(question, body.id, exclude) }));
   const complete = results.every(result => result.leaders.length === 1);
   const aligned = complete && results.every(result => result.leaders[0] === results[0].leaders[0]);
 
   function select(key: string, value: string) {
     const next = new URLSearchParams(params.toString());
     next.set(key, value);
-    if (key === "round") next.delete("question");
+    if (key === "round") {
+      next.delete("question");
+      next.delete("panel");
+    }
     window.history.replaceState(null, "", `?${next.toString()}#poll-comparison`);
   }
 
@@ -27,7 +37,7 @@ export function PollComparison() {
           <h2 id="comparison-title">How the panels voted</h2>
           {comparisons.rounds.length === 1 && <p>{round.title}</p>}
         </div>
-        <span className={styles.reviewed}>Reviewed <time dateTime={comparisons.checkedAt}>{comparisons.checkedAt}</time></span>
+        <span className={styles.reviewed}>Results published <time dateTime={round.resultDate}>{round.resultDate}</time></span>
       </div>
 
       <div className={styles.controls}>
@@ -43,6 +53,11 @@ export function PollComparison() {
             {round.questions.map((item, index) => <option key={item.id} value={item.id}>Q{index + 1} · {item.title}</option>)}
           </select>
         </label>
+        {panels.length > 1 && <label>Compare coinholders with
+          <select value={selected.id} onChange={event => select("panel", event.target.value)}>
+            {panels.map(panel => <option key={panel.id} value={panel.id}>{panel.name}</option>)}
+          </select>
+        </label>}
         <label>Percentage basis
           <select value={exclude ? "expressed" : "recorded"} onChange={event => select("basis", event.target.value)}>
             <option value="recorded">Include abstentions</option>
@@ -93,19 +108,19 @@ export function PollComparison() {
         </table>
       </div>
       <p id="comparison-basis" className={styles.basis}>Totals and percentages {exclude ? "exclude" : "include"} abstentions for this question.</p>
-      <p id="comparison-caveat" className={styles.caveat}>Each panel uses its own total. Shares are not turnout or a combined result; a leading option does not establish approval.</p>
+      <p id="comparison-caveat" className={styles.caveat}>Each column uses its own total. A participant could vote on multiple questions.</p>
 
       <details className={styles.details}>
         <summary>Verify the numbers <span>Exact tallies, rules & sources</span></summary>
         <div className={styles.rawTable}>
           <table>
             <caption>{question.title} · all options, including abstentions</caption>
-            <thead><tr><th scope="col">Option</th>{round.bodies.map(body => <th scope="col" key={body.id}>{body.name} · {body.unit}</th>)}</tr></thead>
-            <tbody>{question.options.map((option, index) => <tr key={option.id}><th scope="row">{option.label}</th>{round.bodies.map(body => <td key={body.id}>{formatVotingWeight(question.weights[body.id][index], body.decimals)}</td>)}</tr>)}</tbody>
+            <thead><tr><th scope="col">Option</th>{bodies.map(body => <th scope="col" key={body.id}>{body.name} · {body.unit}</th>)}</tr></thead>
+            <tbody>{question.options.map((option, index) => <tr key={option.id}><th scope="row">{option.label}</th>{bodies.map(body => <td key={body.id}>{formatVotingWeight(question.weights[body.id][index], body.decimals)}</td>)}</tr>)}</tbody>
           </table>
         </div>
         <div className={styles.sourceGrid}>
-          {round.bodies.map(body => <div key={body.id}><h3>{body.name}</h3><p>{body.rule} {body.participation}</p><a href={body.sourceUrl} target="_blank" rel="noreferrer">Published results ↗</a> · <a href={body.tallyUrl} target="_blank" rel="noreferrer">Original tally ↗</a></div>)}
+          {bodies.map(body => <div key={body.id}><h3>{body.name}</h3><p>{body.rule} {body.participation}</p><a href={body.sourceUrl} target="_blank" rel="noreferrer">Published results ↗</a> · <a href={body.tallyUrl} target="_blank" rel="noreferrer">Original tally ↗</a></div>)}
         </div>
         <p>{round.note}</p>
         <p>Do not add weights across questions: the same voting weight may participate more than once. These shares do not represent all Zcash users. Matching choices or amounts do not identify voters or establish coordination.</p>
