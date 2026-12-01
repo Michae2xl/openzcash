@@ -65,6 +65,19 @@ describe("Local knowledge coverage and size", () => {
     const docs = searchKnowledge("How does the Dev Fund support financial privacy?", 4, 5000);
     expect(docs.some((doc) => /zip-10(?:12|14|15)$/.test(doc.url))).toBe(true);
   });
+  it.each([
+    "How is the Dev Fund subsidy allocated?",
+    "Como o subsídio do Dev Fund é alocado?",
+    "¿Cómo se asigna el subsidio del Dev Fund?",
+  ])("keeps the reviewed allocation rule ahead of older proposals as reports accumulate: %s", (question) => {
+    const docs = searchKnowledge(question);
+    expect(docs[0]?.id).toBe("funding");
+    expect(docs[0]?.url).toBe("https://zips.z.cash/zip-0214");
+    expect(JSON.stringify(docs).length).toBeLessThanOrEqual(5000);
+  });
+  it("preserves an explicitly requested historical funding ZIP", () => {
+    expect(searchKnowledge("ZIP 1012 Dev Fund subsidy allocation")[0]?.url).toBe("https://zips.z.cash/zip-1012");
+  });
   it("keeps full-key scope attached to isolated ZIP 310 excerpts", () => {
     const docs = searchKnowledge("ZIP 310 new unspent note nullifier incoming IVK");
     const excerpts = docs.filter((doc) => doc.id.startsWith("reference:zip-0310:"));

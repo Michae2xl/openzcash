@@ -55,9 +55,13 @@ class ReadingSetGates(unittest.TestCase):
         self.content["zcg"].pop()
         self.assertIn("register.zcg", self.errors())
 
-    def test_prerelease_cannot_be_stable(self):
-        self.content["pages"]["monthly"][5]["rows"][1]["state"] = "Stable"
-        self.assertIn("wallets.prerelease", self.errors())
+    def test_wallet_release_state_cannot_be_mislabeled(self):
+        for index, original in enumerate(CONTENT["pages"]["monthly"][5]["rows"]):
+            with self.subTest(wallet=original.get("name", index)):
+                self.content = copy.deepcopy(CONTENT)
+                row = self.content["pages"]["monthly"][5]["rows"][index]
+                row["state"] = "Prerelease" if original["state"] == "Stable" else "Stable"
+                self.assertIn("wallets.prerelease", self.errors())
 
     def test_wrong_wallet_version_is_rejected(self):
         self.content["pages"]["monthly"][5]["rows"][0]["version"] = "999.0"
