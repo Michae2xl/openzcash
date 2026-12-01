@@ -21,12 +21,12 @@ export function useThemeColor(
 ) {
   // Leaving the shell (the bare Monthly reader) hands back what the server sent.
   useEffect(() => {
-    const served = themeColorMetas()[0]?.content;
+    const served = shell.current?.dataset.servedThemeColor ?? themeColorMetas()[0]?.content;
     return () => {
       if (!served) return;
       for (const meta of themeColorMetas()) meta.content = served;
     };
-  }, []);
+  }, [shell]);
 
   useEffect(() => {
     if (!shell.current) return;

@@ -19,6 +19,20 @@ import { wrapFocus } from "@/lib/focus-wrap";
 
 type Theme = "light" | "dark";
 const THEME_KEY = "oz-theme";
+// Runs inside the server-rendered shell, before its first visible child.
+const savedThemeScript = `(() => {
+  try {
+    if (localStorage.getItem(${JSON.stringify(THEME_KEY)}) !== "dark") return;
+    const shell = document.currentScript.parentElement;
+    shell.dataset.theme = "dark";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const canvas = getComputedStyle(shell).getPropertyValue("--bg").trim();
+    if (meta && canvas) {
+      shell.dataset.servedThemeColor = meta.content;
+      meta.content = canvas;
+    }
+  } catch { /* Storage may be unavailable. */ }
+})();`;
 const OPEN_KEY = "oz-nav-open";
 const ZCG_CLOSED_DEFAULT_KEY = "oz-zcg-closed-default-v1";
 // The light workspace is the default everywhere; dark is a per-browser choice.
@@ -175,7 +189,6 @@ export function AppShell({
 
   function cycleTheme() {
     const next = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length];
-    document.documentElement.dataset.theme = next;
     setTheme(next);
     try {
       window.localStorage.setItem(THEME_KEY, next);
@@ -203,6 +216,7 @@ export function AppShell({
     <div
       ref={shell}
       className={cn("rd-shell", isPreview && "rd-shell-preview")}
+      suppressHydrationWarning
       data-theme={theme}
       data-nav={drawerOpen ? "open" : undefined}
       data-section={place?.app.label ?? "Explore"}
@@ -214,6 +228,7 @@ export function AppShell({
             : undefined
       }
     >
+      <script dangerouslySetInnerHTML={{ __html: savedThemeScript }} />
       {/* Out of reach under the open Apps sheet, like the rest of the page. */}
       <a href="#main-content" className="rd-skip" inert={drawerOpen}>
         Skip to content
