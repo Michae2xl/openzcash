@@ -1,3 +1,4 @@
+import { Nu71FundingNote } from "@/components/nu71-funding-note";
 
 import { PageHeader } from "@/components/ui";
 import { LockboxLiveFeed } from "@/components/lockbox-live-feed";
@@ -53,6 +54,10 @@ export default async function TransacoesPage() {
         title="Lockbox · live funding"
         subtitle={`Real-time view of the Zcash deferred Dev Fund. ${STREAM} This is the protocol funding stream read straight from the chain tip, not viewing-key data.`}
       />
+      <Nu71FundingNote>
+        This page tracks the 12% Deferred Dev Fund Lockbox for coinholders. The proposed Future Dev and Legal Defense Fund Lockbox would begin receiving the separate 8% ZCG stream at activation. A future ZIP would define withdrawals.
+      </Nu71FundingNote>
+
       <>
         <LockboxLiveFeed
           initialHeight={initialHeight}

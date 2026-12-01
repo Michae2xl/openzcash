@@ -5,7 +5,7 @@ const https = z.url().refine(value => new URL(value).protocol === "https:");
 export const comparisonsSchema = z.object({
   schemaVersion: z.literal(1), checkedAt: z.iso.date(),
   rounds: z.array(z.object({
-    id: z.string(), title: z.string(), resultDate: z.iso.date(), note: z.string(),
+    id: z.string(), title: z.string(), resultDate: z.iso.date(), note: z.string(), defaultQuestion: z.string().optional(),
     bodies: z.array(z.object({ id: z.string(), name: z.string(), unit: z.enum(["votes", "ZEC"]), decimals: z.number().int().min(0).max(8), rule: z.string(), participation: z.string(), sourceUrl: https, tallyUrl: https })),
     questions: z.array(z.object({ id: z.string(), title: z.string(), options: z.array(z.object({ id: z.string(), label: z.string(), abstention: z.boolean().optional() })), weights: z.record(z.string(), z.array(z.string().regex(/^\d+$/).nullable())) })),
   })),
@@ -13,6 +13,7 @@ export const comparisonsSchema = z.object({
   if (new Set(rounds.map(round => round.id)).size !== rounds.length) context.addIssue({ code: "custom", message: "Duplicate round" });
   for (const round of rounds) {
     if (round.resultDate > checkedAt) context.addIssue({ code: "custom", message: "Unreviewed future result" });
+    if (round.defaultQuestion && !round.questions.some(question => question.id === round.defaultQuestion)) context.addIssue({ code: "custom", message: "Unknown default question" });
     const bodyIds = round.bodies.map(body => body.id);
     if (new Set(bodyIds).size !== bodyIds.length || bodyIds.length < 2) context.addIssue({ code: "custom", message: "A comparison needs distinct bodies" });
     for (const body of round.bodies) if (body.unit === "votes" && body.decimals !== 0) context.addIssue({ code: "custom", message: "Member votes must be integers" });

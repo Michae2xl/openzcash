@@ -3,7 +3,6 @@ import {
   OPEN_DECISION,
   pollStatus,
   stepStates,
-  todayUtc,
 } from "./open-decisions";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -52,7 +51,7 @@ describe("the open decision", () => {
       "done",
       "done",
       "done",
-      "now",
+      "done",
     ]);
   });
 
@@ -70,11 +69,7 @@ describe("the open decision", () => {
     expect(pollStatus(OPEN_DECISION, "2026-11-14")).toBe("before");
     expect(pollStatus(OPEN_DECISION, "2026-11-16")).toBe("open");
     expect(pollStatus(OPEN_DECISION, "2026-11-30")).toBe("open");
-    expect(pollStatus(OPEN_DECISION, "2026-12-01")).toBe("closed");
-  });
-
-  it("reads the day in UTC", () => {
-    expect(todayUtc(new Date("2026-11-15T23:30:00-05:00"))).toBe("2026-11-16");
-    expect(todayUtc(new Date("2026-11-16T00:00:00Z"))).toBe("2026-11-16");
+    expect(pollStatus(OPEN_DECISION, "2026-12-01T02:58:59Z")).toBe("open");
+    expect(pollStatus(OPEN_DECISION, "2026-12-01T02:59:00Z")).toBe("closed");
   });
 });

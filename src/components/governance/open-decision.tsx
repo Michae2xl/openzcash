@@ -1,4 +1,5 @@
 import {
+  NU71_RESULT,
   POLL_STATUS_LABEL,
   pollStatus,
   stepStates,
@@ -24,8 +25,10 @@ export function OpenDecisionView({
   today,
   earlierPolls,
 }: OpenDecisionViewProps) {
-  const states = stepStates(decision.steps, today);
-  const status = POLL_STATUS_LABEL[pollStatus(decision, today)];
+  const status = pollStatus(decision, today);
+  const states = stepStates(decision.steps, today.slice(0, 10)).map((state, index) =>
+    status === "closed" && decision.steps[index].from === decision.opens ? "done" : state
+  );
 
   return (
     <div className={styles.grid}>
@@ -37,18 +40,20 @@ export function OpenDecisionView({
           <div>
             <p className={styles.kicker}>
               <span className={styles.live} aria-hidden="true" />
-              Being decided now
+              NU7.1 result
             </p>
             <h2 className={styles.title} id="governance-open-decision">
               {decision.title}
             </h2>
             <p className={`${styles.sub} ${styles.subWide}`}>{decision.note}</p>
+            <p className={`${styles.sub} ${styles.subWide}`}>{NU71_RESULT.panels}</p>
           </div>
           <p className={styles.when}>
             <strong>{decision.window}</strong>
-            <span>{status}</span>
+            <span>{POLL_STATUS_LABEL[status]}</span>
           </p>
         </div>
+        <p className={styles.sub}>{NU71_RESULT.funding}</p>
         <ol className={styles.calendar} aria-label="Poll calendar">
           {decision.steps.map((step, index) => (
             <li
@@ -89,7 +94,7 @@ export function OpenDecisionView({
           </div>
         ))}
         <div className={styles.cell}>
-          <p className={styles.kicker}>Earlier polls</p>
+          <p className={styles.kicker}>Poll results</p>
           <p className={styles.links}>
             <ViewLink view="polls">{earlierPolls} on record →</ViewLink>
           </p>

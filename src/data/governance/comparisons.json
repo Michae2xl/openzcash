@@ -1,7 +1,28 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-10-02",
+  "checkedAt": "2026-12-01",
   "rounds": [{
+    "id": "2026-12-nu71",
+    "title": "NU7.1 · Dev Fund and block time",
+    "resultDate": "2026-12-01",
+    "defaultQuestion": "future-fund",
+    "note": "Each question was independent. Members could support more than one proposal. The five organizing teams assessed rough consensus across groups.",
+    "bodies": [
+      {"id": "zcap", "name": "ZCAP", "unit": "votes", "decimals": 0, "rule": "One vote per eligible member per question.", "participation": "146 of 202 members submitted ballots. Questions 1, 3 and 5 each received 145 answers.", "sourceUrl": "https://zfnd.org/zcap-polling-results-nu7-1/", "tallyUrl": "https://siv.org/election/1794682180496"},
+      {"id": "zechub", "name": "ZecHub", "unit": "votes", "decimals": 0, "rule": "Each panel member could cast one ballot.", "participation": "23 ballots.", "sourceUrl": "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/9", "tallyUrl": "https://vote.heliosvoting.org/helios/elections/c197ce1b-f97a-4a88-a6b5-6eb9914d7b4c/view"},
+      {"id": "engineering", "name": "Engineering Caucus", "unit": "votes", "decimals": 0, "rule": "Each panel member could cast one ballot.", "participation": "45 ballots.", "sourceUrl": "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/5", "tallyUrl": "https://vote.heliosvoting.org/helios/elections/ada93733-ac84-4add-b6d7-cee7bc6109a5/view"},
+      {"id": "brasil", "name": "Zcash Brasil", "unit": "votes", "decimals": 0, "rule": "Each panel member could cast one ballot.", "participation": "18 ballots.", "sourceUrl": "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/8", "tallyUrl": "https://vote.heliosvoting.org/helios/elections/b2b63125-8cee-4f9c-bab5-dd8d5de0d030/view"},
+      {"id": "espanol", "name": "Zcash Español", "unit": "votes", "decimals": 0, "rule": "Each panel member could cast one ballot.", "participation": "16 ballots.", "sourceUrl": "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/10", "tallyUrl": "https://global.discourse-cdn.com/zcash/original/3X/e/e/eeb8802ecdb62a65fa515564c1e2f30c486532b7.jpeg"},
+      {"id": "coinholders", "name": "Coinholders", "unit": "ZEC", "decimals": 3, "rule": "Weight is the ZEC cast on each question.", "participation": "A holder could support multiple outcomes.", "sourceUrl": "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/4", "tallyUrl": "https://zecblock.com/governance/290ce255ee4c4d63457a55b3e72e07c579e44b6e578438a01c3eaad5c158991e"}
+    ],
+    "questions": [
+      {"id": "wind-down", "title": "Wind down Zcash Community Grants", "options": [{"id": "support", "label": "Support"}, {"id": "oppose", "label": "Oppose"}, {"id": "abstain", "label": "Abstain", "abstention": true}], "weights": {"zcap": ["29", "107", "9"], "coinholders": ["2123265250", "68346750", "108723500"], "zechub": ["2", "21", "0"], "engineering": ["16", "25", "4"], "brasil": ["4", "12", "2"], "espanol": ["1", "15", "0"]}},
+      {"id": "future-fund", "title": "Future Dev and Legal Defense Fund", "options": [{"id": "support", "label": "Support"}, {"id": "oppose", "label": "Oppose"}, {"id": "abstain", "label": "Abstain", "abstention": true}], "weights": {"zcap": ["79", "51", "16"], "coinholders": ["2284372125", "15901625", "1748625"], "zechub": ["11", "11", "1"], "engineering": ["28", "12", "5"], "brasil": ["12", "5", "1"], "espanol": ["9", "6", "1"]}},
+      {"id": "adoption-pool", "title": "Zcash Adoption Pool", "options": [{"id": "support", "label": "Support"}, {"id": "oppose", "label": "Oppose"}, {"id": "abstain", "label": "Abstain", "abstention": true}], "weights": {"zcap": ["65", "61", "19"], "coinholders": ["22431875", "2271280875", "8320750"], "zechub": ["15", "4", "4"], "engineering": ["23", "15", "7"], "brasil": ["10", "8", "0"], "espanol": ["9", "5", "2"]}},
+      {"id": "existing-funding", "title": "Maintain ZCG funding and operations", "options": [{"id": "support", "label": "Support"}, {"id": "oppose", "label": "Oppose"}, {"id": "abstain", "label": "Abstain", "abstention": true}], "weights": {"zcap": ["87", "45", "14"], "coinholders": ["27803250", "2247707000", "26525375"], "zechub": ["20", "2", "1"], "engineering": ["20", "18", "7"], "brasil": ["12", "2", "4"], "espanol": ["13", "1", "2"]}},
+      {"id": "20-second-blocks", "title": "Reduce target block time to 20 seconds", "options": [{"id": "support", "label": "Support"}, {"id": "oppose", "label": "Oppose"}, {"id": "abstain", "label": "Abstain", "abstention": true}], "weights": {"zcap": ["105", "17", "23"], "coinholders": ["2267819875", "32768625", "1472750"], "zechub": ["16", "5", "2"], "engineering": ["30", "7", "8"], "brasil": ["16", "2", "0"], "espanol": ["13", "1", "2"]}}
+    ]
+  }, {
     "id": "2026-09-nu7-scope",
     "title": "NU7 scope · September 2026",
     "resultDate": "2026-09-14",
