@@ -191,6 +191,8 @@ export function searchKnowledge(query: string, limit = 4, budget = 5000, corpus:
   // Provenance-aware nudges: announcement questions prefer the organizations' own posts, forum questions the forum, and a question naming ZecHub its wiki.
   const news = matchingConcepts.some(([id]) => id === "news");
   const fees = matchingConcepts.some(([id]) => id === "fees");
+  const fundingAllocation = matchingConcepts.some(([id]) => id === "funding")
+    && /\b(?:subsid\w*|allocat\w*|aloca\w*|asigna\w*|splits?)\b/.test(normalizedQuery);
   const newestPublished = news ? searchIndex.newestPublished : null;
   const forumQuestion = /\b(?:forum|forums|foruns|discourse|threads?|topicos?|discuss\w*|debate\w*)\b/.test(normalizedQuery);
   const zechub = /\bzechub\b/.test(normalizedQuery);
@@ -211,6 +213,9 @@ export function searchKnowledge(query: string, limit = 4, budget = 5000, corpus:
     if (matchingConcepts.some(([id]) => id === doc.id)) score += 12;
     if (zips.some((number) => doc.url.endsWith(`zip-${String(number).padStart(4, "0")}`))) score += 30;
     if (!zips.length && score > 0) {
+      // New report entries change corpus frequencies; current allocation questions
+      // must still reach the reviewed rule summary before superseded proposals.
+      if (fundingAllocation && !historical && doc.id === "funding") score += 25;
       if (blossomSpacing && doc.url.endsWith("zip-0208")) score += 25;
       // The fee question has one current answer: ZIP 317 superseded the older fee ZIPs that share its words.
       if (fees && doc.url.endsWith("zip-0317")) score += 25;
