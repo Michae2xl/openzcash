@@ -212,7 +212,7 @@ function nu6Era(
       },
       {
         label: "NU7",
-        text: "Since November 2026 blocks are 25 seconds apart. The 8% and 12% streams continue, a third per block, to the third halving at block 6,132,390.",
+        text: "Since November 2026 blocks are 25 seconds apart. Under NU7, the 8% and 12% streams pay a third as much per block and run to the third halving at block 6,132,390.",
       },
       { label: "Still open", text: OPEN_QUESTIONS.nu6 },
     ],

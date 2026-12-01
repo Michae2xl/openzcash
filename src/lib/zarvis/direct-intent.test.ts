@@ -14,6 +14,8 @@ describe("Direct answer coverage and conservative routing", () => {
     ["Can a viewing key spend my ZEC?", "key_spend"], ["Can an incoming viewing key identify the sender?", "key_sender"],
     ["O que é um endereço unificado?", "unified"], ["What is the maximum supply of ZEC?", "supply"],
     ["What is 5% of 21 million ZEC?", "five_percent"], ["O que é o halving do Zcash?", "halving"],
+    ["What changes at NU7.1 activation?", "nu71"], ["O que muda na ativação da NU7.1?", "nu71"],
+    ["¿Qué cambia al activarse NU7.1?", "nu71"], ["Resultados da NU7.1", "nu71"],
     ["What is the Dev Fund?", "funding"], ["What is OpenZcash?", "openzcash"], ["What is ZCG?", "zcg"],
     ["What is the Lockbox?", "lockbox"], ["Where does OpenZcash get its data?", "methodology"],
     ["Where is the treasury calculator?", "calculator"], ["Onde encontro carteiras Zcash?", "wallets"],

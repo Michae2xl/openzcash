@@ -1,3 +1,4 @@
+import { NU71_RESULT } from "@/lib/governance/open-decisions";
 import { APPS } from "@/lib/design-routes";
 import type { ZarvisSource } from "./types";
 import { safeXPostUrl } from "./x-research-policy";
@@ -80,7 +81,7 @@ export const KNOWLEDGE: KnowledgeNote[] = [
   {
     id: "funding", title: "ZIP 214: development funding rules", url: "https://zips.z.cash/zip-0214",
     keywords: "dev fund development lockbox funding zcg mining reward fundo subsidio alocacao",
-    text: "Funding rules have changed across upgrades. OpenZcash's current consensus model uses 8% of block subsidy for ZCG and 12% for the Lockbox in the NU6/NU6.1 era, continuing under ZIP 214 revision 3 until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Verify activation/status against current sources: a ZIP page marked Proposed is not itself proof of activation. Transaction fees are separate.", reviewedOn: "2026-11-13",
+    text: "Funding rules have changed across upgrades. OpenZcash's current consensus model uses 8% of block subsidy for ZCG and 12% for the Lockbox in the NU6/NU6.1 era, continuing under ZIP 214 revision 3 until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Transaction fees are separate. NU7.1 has reached rough consensus. The 8% redirection and 20-second block target take effect only at activation.", reviewedOn: NU71_RESULT.date,
   },
   {
     id: "ledger", title: "OpenZcash sources and methodology", url: "https://openzcash.org/zcg/methodology",
@@ -116,6 +117,16 @@ export const KNOWLEDGE: KnowledgeNote[] = [
     id: "zooko-affiliation", title: "Shielded Labs: Zooko's listed role", url: "https://shieldedlabs.net/team/",
     keywords: "zooko wilcox biography biografia role cargo atual trabalho chief product officer shielded labs",
     text: "When reviewed on September 28, 2026, Shielded Labs' own team page listed Zooko Wilcox as Chief Product Officer. This is a dated affiliation snapshot, not proof the role remains unchanged after that date. It is separate from his earlier ECC CEO role.", reviewedOn: "2026-09-28",
+  },
+  {
+    id: "nu71-result", title: "NU7.1 · December 1 polling outcome", url: NU71_RESULT.announcement.href,
+    keywords: "nu7.1 nu71 dev fund lockbox zcg results resultados consenso rough consensus votacao 20 segundos block time activation ativacao activacion",
+    text: NU71_RESULT.summary + " " + NU71_RESULT.panels, reviewedOn: NU71_RESULT.date,
+  },
+  {
+    id: "nu71-funding", title: "NU7.1 · funding at activation", url: NU71_RESULT.lockboxDraft.href,
+    keywords: "nu7.1 lockbox dev fund zcg nsm 50000 50,000 financiamento tesouraria tesoreria activation ativacao activacion funding",
+    text: NU71_RESULT.funding, reviewedOn: NU71_RESULT.date,
   },
   {
     id: "governance", title: "OpenZcash governance and decision homes", url: "https://openzcash.org/governance",

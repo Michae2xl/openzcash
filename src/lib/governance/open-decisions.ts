@@ -1,16 +1,26 @@
 import type { SourceLink } from "./decisions";
 
-/**
- * The decision the network is taking now, shown as a calendar that points to
- * where it is happening. The page compares nothing and recommends nothing:
- * the proposals are linked, not summarised, because the ballot wording was
- * still being settled when this was written.
- *
- * Source: the organizers' timeline on the Zcash Community Forum (topic 58906,
- * first post of 2026-11-05; draft questions of 2026-11-10 and 2026-11-13).
- * Dates are UTC. Update this record when the organizers publish a change or
- * a result; `reviewedAt` is the day the sources were last read.
- */
+export const NU71_RESULT = {
+  date: "2026-12-01",
+  announcement: {
+    label: "Organizers’ decision",
+    href: "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/14",
+  },
+  lockboxDraft: {
+    label: "Lockbox draft",
+    href: "https://zips.z.cash/draft-mcgee-future-dev-legal-defense-fund",
+  },
+  blockTimeDraft: { label: "ZIP 223", href: "https://zips.z.cash/zip-0223" },
+  summary: "The five coordinating organizations found rough consensus for the Future Dev and Legal Defense Fund Lockbox and a 20-second block target. Engineering teams will coordinate implementation and set an activation date.",
+  funding: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. At NU7.1 activation, the 8% would start flowing into a separate lockbox through the third halving. ZCG would fund grants from its remaining treasury. The draft gives ZCG up to 30 days after mainnet activation to credit 50,000 ZEC to the Network Sustainability Mechanism.",
+  panels: "The lockbox drew 99.2% support by participating ZEC and a majority in four of five panels. ZecHub split 11 to 11 with one abstention. The organizers ruled out a runoff. All five panels and 98.5% of participating ZEC supported 20-second blocks. Of 38,451 blocks in the miner poll, 8,548 signaled opposition to that change and 29,901 carried no ballot.",
+};
+
+const timeline = {
+  label: "Polling timeline",
+  href: "https://forum.zcashcommunity.com/t/zcg-and-the-dev-fund-timeline-for-proposals-and-polling/58906",
+};
+
 export interface CalendarStep {
   /** The date as shown. */
   when: string;
@@ -20,6 +30,8 @@ export interface CalendarStep {
   to: string | null;
   /** The UTC time the step ends, when the organizers announced one. */
   endsAt?: string;
+  note?: string;
+  source?: SourceLink;
 }
 
 export interface Pointer {
@@ -36,7 +48,7 @@ export interface OpenDecision {
   /** The polling window as shown, and its first and last day. */
   window: string;
   opens: string;
-  closes: string;
+  closesAt: string;
   note: string;
   steps: CalendarStep[];
   pointers: Pointer[];
@@ -48,10 +60,10 @@ export const OPEN_DECISION: OpenDecision = {
   title: "ZCG's share of the Dev Fund",
   round: "NU7.1 poll",
   calendarName: "Dev Fund poll",
-  window: "Nov 16 to 30",
+  window: "Nov 16 – Dec 1",
   opens: "2026-11-16",
-  closes: "2026-11-30",
-  note: "Nothing is decided. Without rough consensus, the rules in force stay.",
+  closesAt: "2026-12-01T02:59:00Z",
+  note: NU71_RESULT.summary,
   steps: [
     {
       when: "Nov 8",
@@ -73,50 +85,31 @@ export const OPEN_DECISION: OpenDecision = {
       to: "2026-11-15",
     },
     {
-      when: "Nov 16 to 30",
+      when: "Nov 16 – Dec 1, 02:59 UTC",
       label: "Coinholders and panels vote",
       from: "2026-11-16",
-      to: "2026-11-30",
-      endsAt: "23:59 UTC",
+      to: NU71_RESULT.date,
     },
     {
-      when: "After Nov 30",
-      label: "Result read",
-      from: "2026-12-01",
-      to: null,
+      when: "Dec 1",
+      label: "Rough consensus announced",
+      from: NU71_RESULT.date,
+      to: NU71_RESULT.date,
+      note: NU71_RESULT.summary,
+      source: NU71_RESULT.announcement,
     },
   ],
   pointers: [
-    {
-      label: "Timeline and questions",
-      links: [
-        {
-          label: "Zcash Community Forum",
-          href: "https://forum.zcashcommunity.com/t/zcg-and-the-dev-fund-timeline-for-proposals-and-polling/58906",
-        },
-      ],
-    },
-    {
-      label: "Proposals to read",
-      links: [
-        { label: "PR 1423", href: "https://github.com/zcash/zips/pull/1423" },
-        { label: "PR 1428", href: "https://github.com/zcash/zips/pull/1428" },
-        { label: "PR 1431", href: "https://github.com/zcash/zips/pull/1431" },
-      ],
-    },
-    {
-      label: "Rules in force",
-      links: [
-        { label: "ZIP 1015", href: "https://zips.z.cash/zip-1015" },
-        { label: "ZIP 1016", href: "https://zips.z.cash/zip-1016" },
-      ],
-    },
+    { label: "Published results", links: [NU71_RESULT.announcement, { label: "Miner tally", href: "https://miner-poll.zfnd.org/" }] },
+    { label: "NU7.1 proposals", links: [NU71_RESULT.lockboxDraft, NU71_RESULT.blockTimeDraft] },
+    { label: "Poll and current rules", links: [
+      timeline,
+      { label: "ZIP 1015", href: "https://zips.z.cash/zip-1015" },
+      { label: "ZIP 1016", href: "https://zips.z.cash/zip-1016" },
+    ] },
   ],
-  source: {
-    label: "Timeline, forum",
-    href: "https://forum.zcashcommunity.com/t/zcg-and-the-dev-fund-timeline-for-proposals-and-polling/58906",
-  },
-  reviewedAt: "2026-11-14",
+  source: timeline,
+  reviewedAt: NU71_RESULT.date,
 };
 
 export type StepState = "done" | "now" | "next";
@@ -136,11 +129,11 @@ export function stepStates(
 export type PollStatus = "before" | "open" | "closed";
 
 export function pollStatus(
-  decision: Pick<OpenDecision, "opens" | "closes">,
+  decision: Pick<OpenDecision, "opens" | "closesAt">,
   today: string,
 ): PollStatus {
   if (today < decision.opens) return "before";
-  return today > decision.closes ? "closed" : "open";
+  return Date.parse(today) >= Date.parse(decision.closesAt) ? "closed" : "open";
 }
 
 export const POLL_STATUS_LABEL: Record<PollStatus, string> = {
@@ -148,8 +141,3 @@ export const POLL_STATUS_LABEL: Record<PollStatus, string> = {
   open: "polls open",
   closed: "polls closed",
 };
-
-/** The current day in UTC, as an ISO date. */
-export function todayUtc(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}

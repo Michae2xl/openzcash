@@ -68,7 +68,9 @@ export function lastDay(event: CalendarEvent): string {
   return event.end ?? event.start;
 }
 
-export function eventState(event: CalendarEvent, today: string): EventState {
+export function eventState(event: CalendarEvent, asOf: string): EventState {
+  const today = asOf.slice(0, 10);
+  if (event.closesAt && Date.parse(asOf) >= Date.parse(event.closesAt)) return { kind: "done", label: "Done" };
   // An open-ended step is never done by the calendar alone: only its record ends it.
   if (event.precision === "after") return { kind: "next", label: "Pending" };
   if (event.precision === "month") {
@@ -170,7 +172,8 @@ function monthRange(dated: CalendarEvent[], today: string): [string, string] {
   return [first, last];
 }
 
-function monthView(events: CalendarEvent[], today: string, requested?: string): MonthView {
+function monthView(events: CalendarEvent[], asOf: string, requested?: string): MonthView {
+  const today = asOf.slice(0, 10);
   const dated = events.filter((event) => event.precision === "day");
   const current = today.slice(0, 7);
   const [first, last] = monthRange(dated, today);
@@ -195,7 +198,7 @@ function monthView(events: CalendarEvent[], today: string, requested?: string): 
         !outside &&
         dated.some((event) =>
           event.end !== undefined && event.end !== event.start &&
-          event.end >= today && event.start <= date && date <= event.end),
+          eventState(event, asOf).kind !== "done" && event.start <= date && date <= event.end),
       marks: CALENDAR_CATEGORIES.filter((category) => onDay.has(category)).slice(0, 3),
     };
   });
@@ -211,11 +214,12 @@ function monthView(events: CalendarEvent[], today: string, requested?: string): 
 }
 
 /** Splits the calendar into what is open or coming and what just happened. */
-export function calendarView(events: CalendarEvent[], today: string, month?: string): CalendarView {
+export function calendarView(events: CalendarEvent[], asOf: string, month?: string): CalendarView {
+  const today = asOf.slice(0, 10);
   const pastFrom = addDays(today, -PAST_DAYS);
-  const upcomingEvents = events.filter((event) => eventState(event, today).kind !== "done");
+  const upcomingEvents = events.filter((event) => eventState(event, asOf).kind !== "done");
   const past = events
-    .filter((event) => eventState(event, today).kind === "done" && lastDay(event) >= pastFrom)
+    .filter((event) => eventState(event, asOf).kind === "done" && lastDay(event) >= pastFrom)
     .sort((a, b) => lastDay(b).localeCompare(lastDay(a)) || a.title.localeCompare(b.title));
   const counts = Object.fromEntries(
     CALENDAR_CATEGORIES.map((category) => [
@@ -228,6 +232,6 @@ export function calendarView(events: CalendarEvent[], today: string, month?: str
     past,
     upcomingCount: upcomingEvents.length,
     counts,
-    month: monthView(events, today, month),
+    month: monthView(events, asOf, month),
   };
 }

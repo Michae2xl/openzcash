@@ -33,8 +33,8 @@ function LinkIcon() {
   );
 }
 
-function Row({ event, today }: { event: CalendarEvent; today: string }) {
-  const state = eventState(event, today);
+function Row({ event, asOf }: { event: CalendarEvent; asOf: string }) {
+  const state = eventState(event, asOf);
   const { when, until } = whenLabel(event);
   const external = /^https?:/.test(event.link.href);
   return (
@@ -186,7 +186,7 @@ export function NewsCalendar({
   view,
   totals,
   type,
-  today,
+  asOf,
   links,
   unavailable,
 }: {
@@ -195,7 +195,7 @@ export function NewsCalendar({
   /** The whole calendar, for the counts in the filter. */
   totals: CalendarView;
   type?: CalendarCategory;
-  today: string;
+  asOf: string;
   links: SubscribeLinks;
   unavailable: string[];
 }) {
@@ -227,7 +227,7 @@ export function NewsCalendar({
 
       <div className={styles.layout}>
         <aside className={styles.side} aria-label="This month">
-          <MonthGrid view={view} type={type} today={today} />
+          <MonthGrid view={view} type={type} today={asOf.slice(0, 10)} />
           <Filters totals={totals} type={type} month={view.month.current ? null : view.month.key} />
         </aside>
         <div className={styles.agenda}>
@@ -235,13 +235,13 @@ export function NewsCalendar({
           {view.upcoming.map((group) => (
             <section key={group.label} aria-label={group.label}>
               <h2 className={styles.month}>{group.label}</h2>
-              {group.events.map((event) => <Row key={event.id} event={event} today={today} />)}
+              {group.events.map((event) => <Row key={event.id} event={event} asOf={asOf} />)}
             </section>
           ))}
           {view.past.length > 0 ? (
             <section aria-label="Past 30 days">
               <h2 className={styles.month}>Past 30 days</h2>
-              {view.past.map((event) => <Row key={event.id} event={event} today={today} />)}
+              {view.past.map((event) => <Row key={event.id} event={event} asOf={asOf} />)}
             </section>
           ) : null}
         </div>

@@ -41,7 +41,9 @@ describe("calendar events", () => {
     const vote = events.find(
       (event) => event.title === "Dev Fund poll: coinholders and panels vote",
     );
-    expect(vote).toMatchObject({ start: "2026-11-16", end: "2026-11-30" });
+    expect(vote).toMatchObject({ start: "2026-11-16", end: "2026-12-01" });
+    expect(eventState(vote!, "2026-12-01T02:58:59Z").kind).toBe("now");
+    expect(eventState(vote!, "2026-12-01T02:59:00Z").kind).toBe("done");
     expect(
       events.find((event) => event.title === "Dev Fund poll: proposals closed"),
     ).toMatchObject({
@@ -49,11 +51,11 @@ describe("calendar events", () => {
       end: undefined,
     });
     expect(
-      events.find((event) => event.title === "Dev Fund poll: result read"),
+      events.find((event) => event.title === "Dev Fund poll: rough consensus announced"),
     ).toMatchObject({
       start: "2026-12-01",
-      precision: "after",
-      note: "No date announced yet",
+      precision: "day",
+      link: { href: "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/14" },
     });
     expect(new Set(events.map((event) => event.id)).size).toBe(events.length);
   });
@@ -358,15 +360,16 @@ describe("calendar feed", () => {
       "UID:governance-nu7-1-poll-coinholders-and-panels-vote@openzcash.org",
     );
     expect(ics).toContain(
-      "DTSTART;VALUE=DATE:20261116\r\nDTEND;VALUE=DATE:20261201",
+      "DTSTART;VALUE=DATE:20261116\r\nDTEND;VALUE=DATE:20261202",
     );
     expect(ics).toContain("DTSTAMP:20261116T010000Z");
     expect(ics).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT6H");
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(
       OPEN_DECISION.steps.filter((step) => step.to !== null).length,
     );
-    // The result has no announced date, so the subscription does not invent one.
-    expect(ics).not.toContain("result read");
+    const result = ics.split("BEGIN:VEVENT").find(entry => entry.includes("rough-consensus-announced"));
+    expect(result).toContain("DTSTART;VALUE=DATE:20261201");
+    expect(result?.replaceAll("\r\n ", "")).toContain("https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/14");
   });
 
   it("leaves estimates out and never lets text start a new property", () => {
@@ -490,7 +493,7 @@ describe("network and governance dates", () => {
   it("gives the poll deadlines their announced UTC time", () => {
     const events = governanceEvents(OPEN_DECISION);
     expect(events.find((event) => event.title === "Dev Fund poll: coinholders and panels vote")?.note)
-      .toBe("ZCG's share of the Dev Fund · closes Nov 30, 23:59 UTC");
+      .toBe("General deadline Dec 1, 02:59 UTC");
     expect(events.find((event) => event.title === "Dev Fund poll: proposals closed")?.note).toBe("Deadline 23:59 UTC");
   });
 
