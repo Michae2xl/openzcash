@@ -8,6 +8,8 @@ import styles from "./ongoing-test.module.css";
 
 const FORUM = "https://forum.zcashcommunity.com/t/crosslink-incentivized-feature-net/55210";
 const RELEASE = releaseNotes;
+// Shielded Labs published the desktop walkthrough in the v17 notes.
+const DESKTOP_GUIDE = "https://github.com/ShieldedLabs/crosslink_monolith/releases/tag/v17";
 const ISSUES = "https://github.com/ShieldedLabs/crosslink_monolith/issues";
 const tabIcons: OngoingTestIconName[] = ["experiment", "tools", "rewards"];
 const tabs = ["Participate", "Community tools", "Incentives"] as const;
@@ -64,12 +66,12 @@ const participationPaths: { id: "test" | "build" | "operate"; title: string; det
 ];
 
 const steps = [
-  { title: "Install & back up", body: <>Download the build for your OS. Open the app and privately back up your test-wallet seed. Use cTAZ only. Shielded Labs ships weekly; only the current chain earns rewards, so upgrade within a week of each release.</>, check: "Record your OS and build.", href: RELEASE },
+  { title: "Install & back up", body: <>Download the build for your OS. Open the app and privately back up your test-wallet seed. Use cTAZ only. When upgrading from v18, keep your data directory. The v19 client stops at block 237,014 (estimated 8 December UTC).</>, check: "Record your OS and build.", href: RELEASE },
   { title: "Sync the network", body: <>Let the node catch up. Compare a block’s height and hash with a same-network explorer. Check that finalized height advances too.</>, check: "Matching chain. Advancing finality.", href: `${FORUM}/66` },
-  { title: "Get test funds", body: <>Request cTAZ from the app’s faucet, or mine. Desktop CPU mining starts after sync by default.</>, check: "Funds arrive in your own wallet.", href: RELEASE },
-  { title: "Choose a finalizer & stake", body: <>Check recent votes, then copy a finalizer’s identity. During a staking window: <b>Stake → Paste Identity → amount.</b></>, check: "Confirm the bond and destination.", href: RELEASE },
-  { title: "Change your delegation", body: <>Open <b>Edit Stake</b>, select a bond and retarget it to another finalizer. Retargeting also works outside staking windows.</>, check: "Same bond, new destination.", href: RELEASE },
-  { title: "Unstake & withdraw", body: <>Begin unbonding in <b>Edit Stake</b>. Once the bond is withdrawable, withdraw during an allowed window.</>, check: "Confirm the transaction and returned funds.", href: RELEASE },
+  { title: "Get test funds", body: <>Request cTAZ from the app’s faucet, or mine. Desktop CPU mining starts after sync by default.</>, check: "Funds arrive in your own wallet.", href: `${DESKTOP_GUIDE}#how-do-i-become-a-miner` },
+  { title: "Choose a finalizer & stake", body: <>Check recent votes, then copy a finalizer’s identity. During a staking window: <b>Stake → Paste Identity → amount.</b></>, check: "Confirm the bond and destination.", href: `${DESKTOP_GUIDE}#how-do-i-stake` },
+  { title: "Change your delegation", body: <>Open <b>Edit Stake</b>, select a bond and retarget it to another finalizer. Retargeting also works outside staking windows.</>, check: "Same bond, new destination.", href: `${DESKTOP_GUIDE}#how-do-i-redelegate-stake` },
+  { title: "Unstake & withdraw", body: <>Begin unbonding in <b>Edit Stake</b>. From block 213,000, wait for the unstaking block to reach finality, then withdraw in a later staking period.</>, check: "Confirm the transaction and returned funds.", href: RELEASE },
   { title: "Share what you found", body: <>Record version, OS, time, transaction IDs and expected versus actual behavior. Recheck after restarting. Remove secrets before reporting.</>, check: "Report desktop-app problems in the official issue tracker.", href: ISSUES },
 ];
 
@@ -169,10 +171,10 @@ export function CrosslinkGuide({ initialTab = "Participate" }: { initialTab?: Ta
             <p>Use the release instructions for your network. Keep your node online and verify its participation.</p>
             <ol className={styles.pathSteps}>
               <li><span>01</span><div><h4>Confirm the release</h4><p>Check your build and network before following operator instructions.</p><Source href={RELEASE}>{releaseTag} release notes</Source></div></li>
-              <li><span>02</span><div><h4>Set up your identity</h4><p>Review the documented delegation and finalizer setup.</p><Source href={RELEASE}>{releaseTag} finalizer instructions</Source></div></li>
+              <li><span>02</span><div><h4>Set up your identity</h4><p>Review the documented delegation and finalizer setup.</p><Source href={`${DESKTOP_GUIDE}#how-do-i-become-a-finalizer`}>Desktop finalizer walkthrough</Source></div></li>
               <li><span>03</span><div><h4>Observe participation</h4><p>Check roster membership, recent votes and advancing finality with same-network tools.</p><Source href="https://ctaz.cash/">Network diagnostics</Source></div></li>
             </ol>
-            <p className={styles.directoryNote}>OpenZcash summary of the linked {releaseTag} instructions. Follow the documentation for the release you run.</p>
+            <p className={styles.directoryNote}>The desktop walkthrough was published with v17. Download {releaseTag} and check its release notes for the current withdrawal rules.</p>
           </div>}
         </section>
         <aside className={styles.guideAside} aria-labelledby="test-essentials-heading">
@@ -188,7 +190,7 @@ export function CrosslinkGuide({ initialTab = "Participate" }: { initialTab?: Ta
           <div className={styles.asideOptions} hidden={path !== "test"}>
             <details className={styles.compactDetail}>
               <summary><span className={styles.optionIcon}><OngoingTestIcon name="finalizer" /></span><span>Running a finalizer?</span><span className={styles.disclosureArrow}><Icon name="chevron" /></span></summary>
-              <div className={styles.optionBody}><p>The {releaseTag} instructions describe copying your desktop finalizer identity and staking to it during a Staking Day. A finalizer must be online to participate.</p><Source href={RELEASE}>{releaseTag} finalizer instructions</Source></div>
+              <div className={styles.optionBody}><p>Copy your desktop finalizer identity and stake to it during a Staking Day. A finalizer must be online to participate.</p><Source href={`${DESKTOP_GUIDE}#how-do-i-become-a-finalizer`}>Desktop finalizer walkthrough</Source></div>
             </details>
             <details className={styles.compactDetail}>
               <summary><span className={styles.optionIcon}><OngoingTestIcon name="phone" /></span><span>Using a phone?</span><span className={styles.disclosureArrow}><Icon name="chevron" /></span></summary>
