@@ -7,7 +7,7 @@ import { ShellGate } from "./shell-gate";
 import { useThemeColor } from "./use-theme-color";
 
 const navigation = vi.hoisted(() => ({ pathname: "/zcg" }));
-vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname, useRouter: () => ({}) }));
 vi.mock("./zarvis/zarvis-dock", () => ({ ZarvisDock: () => null }));
 
 afterEach(() => { localStorage.clear(); });
