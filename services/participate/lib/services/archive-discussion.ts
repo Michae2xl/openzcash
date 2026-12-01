@@ -1,7 +1,7 @@
 import { decisionReceiptFromRows, reviewSummary } from "@/lib/decisions/publication";
 import { committeeOperationsEnabled } from "@/lib/auth/committee-policy";
 import { verifyPilotModeration } from "@/lib/auth/committee-admin";
-import { sourceCaptureSummary, verifySourceProposal } from "@/lib/archive/source-proposals";
+import { sourceCaptureView } from "./source-capture-view";
 import { createHash } from "node:crypto";
 import { Prisma, type ArchiveComment } from "@prisma/client";
 import { z } from "zod";
@@ -14,7 +14,7 @@ import type { DiscussionComment, DiscussionPolicy, DiscussionParticipation } fro
 import { debitParticipationCreditsAtCurrentPrice, usesDemoCredits } from "@/lib/services/participation-credits";
 import type { ProposalParticipationBoard, ProposalParticipation } from "@/lib/domain/proposal-participation";
 import { appendArchiveActivity, initializeArchiveActivity } from "@/lib/services/archive-activity";
-import { sha256, utf8, verifyArchivePackage, decodeFile } from "@/lib/archive/format";
+import { sha256, utf8 } from "@/lib/archive/format";
 import { abandonmentInclude, abandonmentView } from "./proposal-lifecycle";
 import { recordDiscussionNotification } from "./discussion-notifications";
 
@@ -263,43 +263,6 @@ export async function readProposalParticipationBoard(communityId: string, sessio
         commentCount: comments.find(row => row.archiveId === record.id)?._count._all ?? 0,
         likedByMe: mine.some(row => row.archiveId === record.id && row.liked), chargedBefore: mine.some(row => row.archiveId === record.id && row.chargedBefore) }))) };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
-}
-
-type SourceCaptureRevision = { packageJson: string; manifestHash: string };
-
-async function computeSourceCaptureView(revision: SourceCaptureRevision) {
-  const bundle = JSON.parse(revision.packageJson);
-  const kind = JSON.parse(bundle.manifest).kind;
-  if (kind === "NATIVE_PROPOSAL") {
-    const checked = await verifyArchivePackage(bundle, revision.manifestHash);
-    const file = checked.bundle.files.find(file => file.path === "application.json");
-    if (!file) throw new Error("NATIVE_APPLICATION_MISSING");
-    const application = z.object({ applicant: z.string(), requestedAmountUsd: z.string(), submittedAt: z.string().datetime(),
-      publication: z.enum(["PILOT_DEMO", "COMMUNITY_PUBLICATION"]) }).parse(JSON.parse(new TextDecoder().decode(decodeFile(file))));
-    return { application };
-  }
-  if (kind !== "SOURCE_PROPOSAL") return {};
-  // The board needs only the latest status; full source evidence loads with its selected revision.
-  return sourceCaptureSummary(await verifySourceProposal(bundle, revision.manifestHash));
-}
-
-type SourceCaptureView = Awaited<ReturnType<typeof computeSourceCaptureView>>;
-
-const SOURCE_CAPTURE_CACHE_MAX = 500;
-const SOURCE_CAPTURE_CACHE_TTL_MS = 10 * 60_000;
-const sourceCaptureCache = new Map<string, { value: SourceCaptureView; expiresAt: number }>();
-
-async function sourceCaptureView(revision?: SourceCaptureRevision): Promise<SourceCaptureView> {
-  if (!revision) return {};
-  const cached = sourceCaptureCache.get(revision.manifestHash);
-  if (cached && cached.expiresAt > Date.now()) return cached.value;
-  const value = await computeSourceCaptureView(revision);
-  if (sourceCaptureCache.size >= SOURCE_CAPTURE_CACHE_MAX) {
-    const oldest = sourceCaptureCache.keys().next().value;
-    if (oldest !== undefined) sourceCaptureCache.delete(oldest);
-  }
-  sourceCaptureCache.set(revision.manifestHash, { value, expiresAt: Date.now() + SOURCE_CAPTURE_CACHE_TTL_MS });
-  return value;
 }
 
 export async function setArchiveProposalLike(communityId: string, recordId: string, session: SessionPayload, input: unknown) {
