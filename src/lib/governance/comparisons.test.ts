@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { comparisons, comparisonsSchema, questionResult, formatVotingWeight, formatVoteShare } from "./comparisons";
 
-const round = comparisons.rounds[0];
+const round = comparisons.rounds.find(item => item.id === "2026-09-nu7-scope")!;
 describe("governance comparison denominators", () => {
   it("reconciles each question to its own total, including the skipped ZCAP response", () => {
     expect(round.questions.map(question => questionResult(question, "zcap", false).total)).toEqual(["135", "135", "134", "135", "135"]);
@@ -14,6 +14,15 @@ describe("governance comparison denominators", () => {
     expect(expressed.options[0].percent).toBe(47.5);
     expect(expressed.total).toBe("135"); expect(expressed.denominator).toBe("120");
     expect(expressed.options[3].percent).toBeNull();
+  });
+  it("reconciles the NU7.1 lockbox question and retains skipped ZCAP answers", () => {
+    const current = comparisons.rounds.find(item => item.id === "2026-12-nu71")!;
+    const question = current.questions[1];
+    expect(questionResult(question, "zechub", false).leaders).toEqual(["support", "oppose"]);
+    expect(questionResult(question, "coinholders", false).total).toBe("2302022375");
+    expect(current.questions.map(q => questionResult(q, "zcap", false).total)).toEqual(["145", "146", "145", "146", "145"]);
+    expect(questionResult(question, "brasil", false).total).toBe("18");
+    expect(questionResult(question, "espanol", false).total).toBe("16");
   });
   it("preserves different voting units and exact fractional ZEC", () => {
     expect(formatVotingWeight("2375932375", 3)).toBe("2,375,932.375");

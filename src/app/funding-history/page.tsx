@@ -1,3 +1,4 @@
+import { Nu71FundingNote } from "@/components/nu71-funding-note";
 import Link from "next/link";
 import { PageHeader, Stat, Mono } from "@/components/ui";
 import { SectionHeading, SourceNote } from "@/components/workspace";
@@ -86,6 +87,10 @@ export default async function FundingHistoryPage() {
         title="Zcash's Since block zero"
         subtitle="Every ZEC the protocol has paid outside mining since the genesis block, computed block by block from the consensus rules and valued at the ZEC/USD close of the day it was paid. Heights by day from Blockchair; daily closes from Bitfinex."
       />
+
+      <Nu71FundingNote>
+        The totals below follow the rules at each block height. At activation the 8% ZCG stream would move to the Future Dev and Legal Defense Fund Lockbox through the third halving. The 12% coinholder stream would continue separately.
+      </Nu71FundingNote>
 
       <section className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat

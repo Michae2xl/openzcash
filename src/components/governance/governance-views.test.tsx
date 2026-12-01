@@ -62,7 +62,7 @@ describe("governance views", () => {
     const marked = screen
       .getAllByRole("tab")
       .filter((tab) => tab.querySelector('span[aria-hidden="true"]'));
-    expect(marked.map((tab) => tab.textContent)).toEqual(["Being decided now"]);
+    expect(marked.map((tab) => tab.textContent)).toEqual(["Latest decision"]);
   });
 
   it("swaps the view in place and keeps it in the address", () => {
@@ -102,7 +102,7 @@ describe("governance views", () => {
     fireEvent.keyDown(list, { key: "ArrowRight" });
     expect(window.location.search).toBe("?view=now");
     rerender(views());
-    const now = screen.getByRole("tab", { name: "Being decided now" });
+    const now = screen.getByRole("tab", { name: "Latest decision" });
     expect(document.activeElement).toBe(now);
     expect(now.tabIndex).toBe(0);
     expect(screen.getByRole("tab", { name: "How it works" }).tabIndex).toBe(-1);

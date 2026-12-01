@@ -18,7 +18,7 @@ import { SourceRefresh } from "@/components/source-refresh";
 import { newsView, NEWS_SOURCES, NEW_WINDOW_MS, type NewsSearchParams } from "@/lib/news/view";
 import { getCalendarData } from "@/lib/calendar/source";
 import { calendarView } from "@/lib/calendar/view";
-import { CALENDAR_CATEGORIES, utcDay } from "@/lib/calendar/events";
+import { CALENDAR_CATEGORIES } from "@/lib/calendar/events";
 import { subscribeLinks } from "@/lib/calendar/subscribe";
 import { NewsCalendar } from "./news-calendar";
 import styles from "./news.module.css";
@@ -61,14 +61,14 @@ export default async function NewsPage({
   const calendarMode = (Array.isArray(params.view) ? params.view[0] : params.view) === "calendar";
   const [items, calendar] = await Promise.all([getNews(), getCalendarData()]);
   const now = nowMs();
-  const today = utcDay(now);
-  const everything = calendarView(calendar.events, today);
+  const asOf = new Date(now).toISOString();
+  const everything = calendarView(calendar.events, asOf);
   const rawType = Array.isArray(params.type) ? params.type[0] : params.type;
   const type = CALENDAR_CATEGORIES.find((category) => category === rawType);
   const month = Array.isArray(params.month) ? params.month[0] : params.month;
   const agenda = calendarView(
     type ? calendar.events.filter((event) => event.category === type) : calendar.events,
-    today,
+    asOf,
     month,
   );
   const { source, query, shown, counts, totalCount, newCount } = newsView(items, params, now);
@@ -113,7 +113,7 @@ export default async function NewsPage({
           view={agenda}
           totals={everything}
           type={type}
-          today={today}
+          asOf={asOf}
           links={subscribeLinks(SITE_URL)}
           unavailable={calendar.unavailable}
         />

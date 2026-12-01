@@ -47,6 +47,7 @@ export interface CalendarEvent {
    */
   precision: "day" | "month" | "after";
   estimated?: boolean;
+  closesAt?: string;
   link: CalendarLink;
 }
 
@@ -115,26 +116,26 @@ function lowerFirst(value: string): string {
  */
 export function governanceEvents(decision: OpenDecision): CalendarEvent[] {
   const name = decision.calendarName ?? decision.round;
+  const closes = decision.closesAt.slice(0, 10);
   return decision.steps.map((step) => {
     const window =
-      step.from === decision.opens && step.to === decision.closes;
+      step.from === decision.opens && step.to === closes;
     const day = step.to ?? step.from;
     const open = step.to === null;
+    let note = step.note;
+    if (window) note = `General deadline ${deadline(decision.closesAt)}`;
+    else if (open && !note) note = "No date announced yet";
+    else if (step.endsAt && !note) note = `Deadline ${step.endsAt}`;
     return {
       id: `governance-${slug(decision.round)}-${slug(step.label)}`,
       category: "governance",
       title: `${name}: ${lowerFirst(step.label)}`,
-      note: window
-        ? `${decision.title} · closes ${monthDay(decision.closes)}${step.endsAt ? `, ${step.endsAt}` : ""}`
-        : open
-          ? "No date announced yet"
-          : step.endsAt
-            ? `Deadline ${step.endsAt}`
-            : undefined,
+      note,
+      closesAt: window ? decision.closesAt : undefined,
       start: window ? step.from : day,
-      end: window ? decision.closes : undefined,
+      end: window ? closes : undefined,
       precision: open ? "after" : "day",
-      link: { label: "Forum", href: decision.source.href },
+      link: step.source ?? decision.source,
     };
   });
 }

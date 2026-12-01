@@ -34,12 +34,12 @@ export const DEPTH_AUTO_NOTE = "Auto, the default, adapts to the question: analy
 /** The annotated sample answer. Its figures are era-stable protocol arithmetic; the notice demonstrates what a withheld figure looks like. */
 export const ANATOMY = {
   question: "How is the Dev Fund split, and what changes at the next halving?",
-  answer: "The block subsidy is split 80% to miners and 20% to the Dev Fund. At the next halving the subsidy itself halves, so every one of those shares scales down together. What the Dev Fund pays for today, and what the rules say about what follows, is on this site's funding pages.",
+  answer: "Under NU7 the subsidy is split 80% to miners, 8% to ZCG and 12% to the coinholder lockbox. The NU7.1 proposal would redirect the 8% to a separate lockbox at activation. The current funding streams run to the third halving, when the scheduled subsidy also halves.",
   withheldFigures: 1,
-  retrievedAt: "2026-10-27T12:00:00Z",
+  retrievedAt: "2026-12-01T17:09:00Z",
   sources: [
     { title: "Funding history · OpenZcash", url: "https://openzcash.org/funding-history" },
-    { title: "ZIP 1014 · zips.zcash.org", url: "https://zips.zcash.org/zip-1014" },
+    { title: "NU7.1 funding proposal · ZIP draft", url: "https://zips.z.cash/draft-mcgee-future-dev-legal-defense-fund" },
   ],
 } as const;
 export const ANATOMY_LEGEND = [

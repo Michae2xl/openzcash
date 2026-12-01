@@ -1,3 +1,4 @@
+import { Nu71FundingNote } from "@/components/nu71-funding-note";
 import { getPaymentSchedule } from "@/lib/zcg/schedule-repo";
 import Link from "next/link";
 import { PageHeader, Stat } from "@/components/ui";
@@ -99,6 +100,10 @@ export default async function ZcgPage() {
         title="Zcash Community Grants"
         subtitle="Public accounting for Zcash Community Grants, imported from the official spreadsheet. An off-chain disbursement ledger that can be cross-referenced with the on-chain Lockbox/ZCG outflows."
       />
+
+      <Nu71FundingNote>
+        ZCG currently receives 8% of the block subsidy. At activation that share would go to a new lockbox. ZCG would continue making grants from its remaining treasury.
+      </Nu71FundingNote>
 
       <section className="zcg-overview-metrics" aria-label="Funding summary">
         <Stat

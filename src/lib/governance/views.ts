@@ -5,7 +5,7 @@
  */
 export const VIEWS = [
   { id: "how", label: "How it works" },
-  { id: "now", label: "Being decided now" },
+  { id: "now", label: "Latest decision" },
   { id: "polls", label: "Polls" },
   { id: "upgrades", label: "Network upgrades" },
   { id: "who", label: "Who does what" },
@@ -21,7 +21,7 @@ export const DEFAULT_VIEW: ViewId = "how";
  * parameter added there and missing here would open such a link on the
  * default view.
  */
-const POLL_PARAMETERS = ["round", "question", "basis"] as const;
+const POLL_PARAMETERS = ["round", "question", "basis", "panel"] as const;
 
 interface QueryReader {
   get(name: string): string | null;
