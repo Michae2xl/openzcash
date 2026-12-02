@@ -7,7 +7,7 @@ const feed = withLegalReadings({ items: [], sources: [], fetchedAt: null, pgpSta
 
 describe("legal reading copies", () => {
   it("lists a single report across editions with a received date and intersecting filters", () => {
-    const [report] = filterLegalItems(feed.items, { sourceId: "brazil-reports", region: "latam", topic: "Regulation", q: "Brasil" });
+    const [report] = filterLegalItems(feed.items, { sourceId: "brazil-reports", region: "latam", topic: "Regulation", q: "stablecoin sandwiches" });
     expect(report.reader).toBe(readingPath(brazilReports[0].item));
     expect(legalItemDate(report)).toMatch(/^Received /);
     expect(backOf(report.reader!)).toEqual({ href: "/legal", label: "Updates" });

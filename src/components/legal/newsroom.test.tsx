@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEGAL_ITEMS, LEGAL_SOURCES } from "@/lib/legal/curated";
-import { withLegalReadings } from "@/lib/legal/readings";
+import { brazilReports, withLegalReadings } from "@/lib/legal/readings";
 import type { LegalFeed } from "@/lib/legal/types";
 const location = vi.hoisted(() => ({ query: "" }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(location.query) }));
@@ -61,9 +61,9 @@ describe("Legal newsroom", () => {
 
   it("opens the English edition from the featured report and the unfiltered update title", () => {
     const html = renderToStaticMarkup(<LegalPage feed={feed}/>);
-    const link = '<a href="/legal/read/regulacao-crypto-no-brasil?lang=en">The beginning of crypto regulation in Brazil</a>';
+    const link = '<a href="/legal/read/stablecoin-sandwich-no-brasil?lang=en">Stablecoin sandwiches at the center of the debate</a>';
     expect(html.split(link)).toHaveLength(3);
-    expect(html).toMatch(/href="\/legal\/read\/regulacao-crypto-no-brasil" hrefLang="pt">Ler em português/i);
+    expect(html).toMatch(/href="\/legal\/read\/stablecoin-sandwich-no-brasil" hrefLang="pt">Ler em português/i);
     location.query = "language=pt&q=regulação";
     const list = renderToStaticMarkup(<LegalNewsroom feed={withLegalReadings(feed)}/>);
     expect(list).toContain("O início da regulação crypto no Brasil</a>");
@@ -72,7 +72,7 @@ describe("Legal newsroom", () => {
   it("shows both editions of a matching report once and keeps the language filter in reader links", () => {
     location.query = "source=brazil-reports&language=en";
     const html = renderToStaticMarkup(<LegalNewsroom feed={withLegalReadings(feed)}/>);
-    expect(html.match(/<article /g)).toHaveLength(1);
+    expect(html.match(/<article /g)).toHaveLength(brazilReports.length);
     expect(html).toMatch(/href="[^"]+source=brazil-reports&amp;language=en&amp;lang=en" hrefLang="en"/i);
     expect(html).toMatch(/href="[^"]+source=brazil-reports&amp;language=en" hrefLang="pt"/i);
     expect(html).toContain("🇧🇷</span></a>");

@@ -1,0 +1,264 @@
+{
+  "title": "Report sobre o mercado cripto – 2ª quinzena de novembro de 2026",
+  "pdf": "/legal/brasil/stablecoin-sandwich.pt.pdf",
+  "sections": [
+    {
+      "heading": "Stablecoins sandwich no centro do debate",
+      "blocks": [
+        "A segunda quinzena de novembro teve um único assunto: a chamada stablecoin sandwich. Para entender por que ela mobilizou o Banco Central, o Congresso e as associações do setor, vale começar pelo básico.",
+        "Stablecoins sandwich é o uso desses ativos como ponte em pagamentos internacionais: a moeda fiduciária é convertida em stablecoin, a stablecoin atravessa a fronteira e, no destino, é convertida novamente na moeda fiduciária local (em dólar ou euro). O resultado lembra uma remessa de câmbio, mas o caminho é outro, e costuma ser mais rápido e mais barato.",
+        "Esse caminho deixou de estar fora da regulação. Desde as Resoluções BCB nº 519, 520 e 521, de novembro de 2025, as prestadoras de serviços de ativos virtuais (PSAVs) precisam de autorização do Banco Central para realizarem remessas de dinheiro. A Resolução nº 521 foi além e trouxe para dentro do mercado de câmbio os pagamentos e as transferências internacionais feitos com ativos virtuais. Na prática, uma operação com stablecoin pode ser tratada como câmbio, com tudo o que isso exige de autorização, controles e reporte.",
+        "A pergunta que ficou no ar foi: até onde vai esse enquadramento? A última quinzena deu pistas de respostas em três momentos. No dia 13, veio a público uma fala de um representante do Banco Central que ligava as stablecoins sandwich à lavagem de dinheiro. Em seguida, o mercado reagiu e pediu explicações. E, no dia 19, o Banco Central reuniu as associações do setor e explicou o critério que usa para separar o que é câmbio do que não é.",
+        "Por fim, os números do relatório anual da Chainalysis ajudam a colocar o debate em perspectiva. Seguimos essa ordem, começando pela fala que acendeu o alerta."
+      ]
+    },
+    {
+      "heading": "“Dinheiro bom se torna ruim”: a frase que acendeu o alerta",
+      "blocks": [
+        "Em 13 de novembro, a imprensa publicou trechos de um evento fechado, promovido por uma exchange para empresas do setor de câmbio. Segundo as reportagens, quem disse a fatídica frase acima foi Gerson Romantini, chefe de divisão da área de câmbio do Banco Central, que relacionou as transações com stablecoins as transações chamadas dólar-cabo.",
+        "Para entender a fala, é preciso esclarecer o que é o dólar-cabo. O termo designa o mercado paralelo de remessas, em que doleiros enviam recursos ao exterior sem passar pelo sistema oficial de câmbio e, portanto, sem registro, sem identificação das partes e sem controle sobre a origem do dinheiro. Para o Banco Central, esse mercado não desapareceu: ele teria migrado para as stablecoins, dando origem ao que chamou de “criptocabo”. A stablecoin seria o instrumento preferido porque mantém paridade com o dólar e facilita a remessa ao exterior.",
+        "O ponto mais polêmico veio a seguir. Segundo ele, quem tem dinheiro de origem lícita e o faz transitar por esse circuito informal passa a carregar uma “marca de dinheiro ruim”, o que também caracterizaria lavagem. Em outras palavras, o simples caminho percorrido pelos recursos bastaria para contaminá-los.",
+        "A frase teve peso porque veio de dentro do órgão que regula e autoriza o mercado. Se a leitura do regulador for essa, operações hoje permitidas passam a carregar risco penal, e a insegurança jurídica atinge justamente quem está buscando se regularizar. Foi esse risco que motivou a reação do mercado."
+      ]
+    },
+    {
+      "heading": "A reação do mercado: instrumento de tecnologia não é crime",
+      "blocks": [
+        "A resposta veio do Instituto Livre Mercado (ILM) e da Bancada do Livre Mercado no Congresso, formada por deputados federais e senadores. O ILM se reuniu com a intenção de pedir formalmente ao Banco Central a ata do encontro e os documentos técnicos e jurídicos sobre o tema. Os parlamentares preparam um Requerimento de Informação, instrumento pelo qual o Congresso pede explicações oficiais ao Poder Executivo, para esclarecer as falas do representante do Banco Central e as desconfianças do regulador. Associações de defesa do mercado também pediram esclarecimento público.",
+        {
+          "markdown": "O argumento central do ILM é jurídico. A [Lei nº 9.613/1998](https://www.planalto.gov.br/ccivil_03/leis/l9613.htm), que tipifica a lavagem de dinheiro, exige dois elementos: bens ou valores provenientes de infração penal e a conduta de ocultar ou dissimular sua natureza, origem ou propriedade. Sem origem criminosa, não há o que lavar. E nenhum dos dois elementos decorre do uso de um instrumento que o próprio Banco Central regula e autoriza. Usar stablecoin, isoladamente, não caracteriza lavagem de dinheiro."
+        },
+        {
+          "markdown": "O ILM também cobra que decisões que afetem o setor tenham base em competência legal, justificativa técnica e avaliação de impacto econômico e concorrencial. É o que exige a [Lei da Liberdade Econômica](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13874.htm) (Lei nº 13.874/2019) para a atuação regulatória do Estado."
+        }
+      ]
+    },
+    {
+      "heading": "A reunião de 19 de novembro: chega de “sandwich”",
+      "blocks": [
+        "No dia 19, o Banco Central recebeu associações do mercado financeiro e de ativos virtuais. A imprensa especulava que o encontro poderia selar o fim das stablecoins sandwich nas fintechs, mas ele terminou sem nenhuma decisão ou novidade no setor. O que o regulador trouxe foi um critério sobre a distinção entre as operações envolvendo stablecoins, e esse critério responde a boa parte da pergunta deixada pela Resolução nº 521.",
+        "O primeiro recado foi sobre o nome. Um documento apresentado na reunião mapeou mais de 20 modelos diferentes de operação reunidos sob o rótulo “sandwich”, cada um com enquadramento próprio. Por isso, o Banco Central pediu que o termo seja abandonado, pois tratar tudo como uma coisa só atrapalha a análise de risco e o licenciamento.",
+        {
+          "markdown": "## Como verificar se uma operação é de Câmbio ou transferência internacional"
+        },
+        "O critério que decide é um só: quem assume a obrigação de entregar a moeda estrangeira no destino. A lógica decorre da própria Resolução nº 521. Uma PSAV pode fazer pagamentos e transferências internacionais com ativos virtuais e a operação termina quando o ativo chega ao destinatário. Já entregar dólar ou euro no exterior é operação de câmbio, que exige autorização específica para operar câmbio.",
+        "Assim, se a empresa brasileira organiza toda a operação e se compromete a fazer a moeda estrangeira chegar ao beneficiário, ela está fazendo câmbio, ainda que use stablecoins e um parceiro no exterior no meio do caminho.",
+        {
+          "markdown": "O terceiro modelo merece atenção especial quando envolve o eFX, o serviço de pagamento ou transferência internacional prestado por instituições autorizadas, usado, por exemplo, em compras em sites estrangeiros. Para ele, a regra já está escrita. A [Resolução BCB nº 561/2026](https://www.legisweb.com.br/legislacao/?id=495246), em vigor desde 1º de outubro, exige que o pagamento entre o prestador de eFX e a contraparte no exterior ocorra por operação de câmbio ou por conta em reais de não residente, vedado o uso de ativos virtuais."
+        },
+        "A tabela resume os três modelos apresentados:",
+        {
+          "table": [
+            [
+              "Modelo",
+              "Quem entrega o quê",
+              "Enquadramento"
+            ],
+            [
+              "Pagamento ou transferência internacional com ativo virtual",
+              "A PSAV vende a stablecoin e a envia a uma carteira no exterior; a operação termina quando o ativo chega",
+              "Permitido para as SPSAV’s"
+            ],
+            [
+              "Stablecoin como infraestrutura de câmbio",
+              "Instituição autorizada a operar câmbio usa stablecoins próprias para liquidar a remessa; o cliente contrata câmbio e não compra cripto",
+              "Permitido para quem opera câmbio"
+            ],
+            [
+              "Pacote estruturado de compra e revenda",
+              "A instituição vende a stablecoin ao cliente e organiza a revenda no exterior para entregar dólar ou euro ao beneficiário",
+              "Não permitido sem autorização de câmbio; vedado no eFX"
+            ]
+          ]
+        },
+        "Apesar do critério ajudar, não resolve tudo. A principal dúvida está na relação com o parceiro no exterior: não está claro como se dividem as responsabilidades entre a PSAV brasileira e a empresa estrangeira que converte o ativo em moeda. Uma parceria comercial ou uma integração tecnológica bastaria para tornar a operação “integrada” e, portanto, câmbio?",
+        "O Banco Central prometeu responder por escrito às dúvidas levantadas, ainda sem data. Também está prevista uma consulta pública sobre as operações entre participantes profissionais do mercado de ativos virtuais, como provedores de liquidez e tesourarias. E o regulador sinalizou uma análise mais profunda das contas em reais de não residentes usadas por empresas estrangeiras não autorizadas.",
+        "A regra, portanto, ficou mais clara, mas a premissa por trás da desconfiança do regulador continua de pé: a de que boa parte do uso de stablecoins no Brasil serviria a remessas irregulares. Os dados disponíveis ajudam a testar essa premissa."
+      ]
+    },
+    {
+      "heading": "O report da Chainalysis traz dados importantes para o Brasil",
+      "blocks": [
+        "A Chainalysis é uma empresa de análise de blockchain que acompanha as transações registradas nas redes e as atribui a países, serviços e tipos de uso. Todo ano, publica o relatório Geography of Cryptocurrency. A 7ª edição, que cobre o período de 1º de julho de 2025 a 30 de junho de 2026, coloca o Brasil em 1º lugar no mundo em adoção de cripto, com uma economia cripto de US$ 252,5 bilhões em 12 meses.",
+        "O índice da Chainalysis combina quatro medidas: o valor que entra em serviços como exchanges e protocolos DeFi, os saldos mantidos em cripto, as transferências diretas entre pessoas dentro do país (peer-to-peer, ou P2P) e os fluxos que cruzam fronteiras. O Brasil não ficou em 1º em nenhuma delas, mas ficou entre os quatro primeiros em todas. Como o índice usa uma média geométrica, ele premia a consistência: o Brasil usa cripto de muitas formas ao mesmo tempo.",
+        {
+          "table": [
+            [
+              "País",
+              "Índice geral",
+              "Fluxos totais",
+              "Saldos",
+              "P2P doméstico",
+              "Fluxos transfronteiriços"
+            ],
+            [
+              "Brasil",
+              "1",
+              "3",
+              "4",
+              "3",
+              "2"
+            ],
+            [
+              "Estados Unidos",
+              "2",
+              "1",
+              "1",
+              "20",
+              "11"
+            ],
+            [
+              "Nigéria",
+              "3",
+              "18",
+              "18",
+              "1",
+              "1"
+            ],
+            [
+              "Japão",
+              "4",
+              "4",
+              "7",
+              "10",
+              "4"
+            ],
+            [
+              "Coreia do Sul",
+              "5",
+              "5",
+              "2",
+              "12",
+              "12"
+            ],
+            [
+              "Índia",
+              "6",
+              "2",
+              "3",
+              "16",
+              "16"
+            ],
+            [
+              "Ucrânia",
+              "7",
+              "8",
+              "8",
+              "6",
+              "6"
+            ],
+            [
+              "Tailândia",
+              "8",
+              "25",
+              "6",
+              "5",
+              "8"
+            ],
+            [
+              "África do Sul",
+              "9",
+              "33",
+              "16",
+              "4",
+              "3"
+            ],
+            [
+              "Canadá",
+              "10",
+              "15",
+              "9",
+              "7",
+              "7"
+            ]
+          ]
+        },
+        "Posições entre 117 países. Fonte: Chainalysis.",
+        "O 2º lugar em fluxos transfronteiriços é o dado que mais conversa com o debate regulatório: o Brasil é um dos países que mais usam cripto para movimentar valor entre países, justamente o tipo de operação que a Resolução nº 521 trouxe para o mercado de câmbio.",
+        {
+          "markdown": "## Um mercado que resistiu à queda dos preços"
+        },
+        "O período analisado foi o pior mercado de baixa desde 2022. A capitalização total do mercado cripto caiu 50%, uma contração de US$ 2,1 trilhões. Ainda assim, a atividade econômica on-chain encolheu só 1,6%, de US$ 9,5 trilhões para US$ 9,4 trilhões.",
+        "A explicação da Chainalysis é que cripto deixou de ser só investimento. Quando o preço cai pela metade, a especulação encolhe junto; um pagamento em stablecoin, não. Ele é feito em dólar e acontece porque alguém precisa pagar alguém, com o mercado em alta ou em baixa.",
+        {
+          "image": "/legal/brasil/241ac8ec37ddf79ff8ed.webp",
+          "width": 1920,
+          "height": 1152,
+          "caption": "Gráfico 1 – Valor recebido na economia cripto global, por período de julho a junho. Fonte: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        {
+          "markdown": "## A América Latina na contramão"
+        },
+        "Esse uso para pagamentos aparece com força na nossa região. Apenas três regiões cresceram no período, e a América Latina foi a segunda que mais avançou, com alta de 9,8%, atrás apenas da África Subsaariana (13,4%). Segundo a Chainalysis, o crescimento veio da migração para stablecoins e do uso de cripto como proteção contra a volatilidade das moedas locais.",
+        {
+          "image": "/legal/brasil/b5f371a8e444be81ea34.webp",
+          "width": 1920,
+          "height": 1085,
+          "caption": "Gráfico 2 – Variação do valor recebido por serviços e carteiras pessoais, por região. Fonte: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        {
+          "markdown": "## Quem cresceu foi o pequeno usuário"
+        },
+        "Se o uso cresce por pagamentos, a pergunta seguinte é: pagamentos de quem? O relatório mostra que, quanto menor a transferência, maior o crescimento. Transferências abaixo de US$ 100 cresceram 78,4%, e as de US$ 100 a US$ 1.000, cerca de 58%. Já as acima de US$ 1 milhão caíram 7,2%. Foi o usuário de varejo que sustentou o mercado.",
+        {
+          "image": "/legal/brasil/e8d85ed19b4a686dfdc7.webp",
+          "width": 1854,
+          "height": 1036,
+          "caption": "Gráfico 3 – Variação do valor recebido por faixa de tamanho da transferência; abaixo de cada faixa, o total do período 2026. Fonte: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "As Stablecoins estão atravessando fronteiras! O valor de stablecoins que cruzou fronteiras subiu 77,5%, de US$ 124,2 bilhões para US$ 220,3 bilhões. O fluxo mensal mais que dobrou, de US$ 11 bilhões em janeiro de 2025 para US$ 24 bilhões em junho de 2026.",
+        {
+          "image": "/legal/brasil/017d8a3f7a93414566ec.webp",
+          "width": 1920,
+          "height": 1247,
+          "caption": "Gráfico 4 – Valor mensal de stablecoins que cruzam fronteiras (barras) e tamanho médio móvel de 3 meses das transferências (linha). Fonte: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "Outro dado muito relevante para o debate brasileiro, porém, é o tamanho médio dessas transferências que foi cerca de US$ 3.000.",
+        "Para a Chainalysis, é um valor pequeno demais para ser institucional e compatível com usos do dia a dia, como pagar um fornecedor no exterior ou enviar dinheiro para a família. É um perfil diferente do que se espera de um mercado de grandes remessas clandestinas.",
+        "Além disso, o crescimento se espalhou. Os corredores entre países que antes quase não tinham movimento foram os que mais cresceram e 4.708 corredores novos surgiram no período.",
+        {
+          "image": "/legal/brasil/3458b45d62e2492c72c8.webp",
+          "width": 1920,
+          "height": 1266,
+          "caption": "Gráfico 5 – Fluxos transfronteiriços de stablecoins por grupo de corredores, períodos 2025 e 2026, em escala logarítmica. Fonte: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        {
+          "markdown": "## O peer-to-peer disparou e essa é uma das maiores preocupações do regulador"
+        },
+        "Há um dado que ajuda a entender a preocupação do regulador com visibilidade. Enquanto o valor que entrou em exchanges e outros serviços caiu 4,3%, de US$ 9,30 trilhões para US$ 8,90 trilhões, o valor movimentado diretamente entre carteiras dentro de cada país cresceu 302,9%, de US$ 56,8 bilhões para US$ 228,7 bilhões. Hoje, 96% desse P2P é em stablecoins.",
+        "O P2P acontece fora das empresas reguladas, e é por isso que interessa à supervisão. Mas o próprio crescimento dele mostra que as stablecoins viraram dinheiro de uso cotidiano entre pessoas, e não apenas ferramenta de quem quer remeter recursos para fora.",
+        {
+          "image": "/legal/brasil/72a419eb998739696c68.webp",
+          "width": 1920,
+          "height": 1159,
+          "caption": "Gráfico 6 – Participação do P2P doméstico no valor recebido, por região, períodos 2025 e 2026. Fonte: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "Por fim, os dados trazem as stablecoins como âncoras e os saldos confirmam esse papel. Os saldos globais onchain caíram de US$ 0,86 trilhão, em setembro de 2025, para US$ 0,44 trilhão, em junho de 2026. Os saldos em stablecoins ficaram estáveis, entre US$ 98 bilhões e US$ 109 bilhões, e chegaram a 22,5% do total. Não porque se comprou mais, mas porque o resto perdeu valor. Em tempos de incerteza, a stablecoin funciona como reserva em dólar.",
+        {
+          "image": "/legal/brasil/3f805ed06bda3405a8de.webp",
+          "width": 1920,
+          "height": 1092,
+          "caption": "Gráfico 7 – Saldos globais em carteiras pessoais e serviços (barras) e participação das stablecoins no total (linha). Fonte: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "Somados, os números desenham um retrato claro: stablecoins usadas como meio de pagamento e reserva de valor, em transações pequenas e frequentes, por um número crescente de pessoas. É a partir desse retrato que fazemos a nossa leitura da quinzena."
+      ]
+    },
+    {
+      "heading": "Minha opinião",
+      "blocks": [
+        "Os dados da Chainalysis contrastam com a narrativa do “criptocabo” e com a ideia de que o uso de stablecoins, por si só, indicaria infração às normas de prevenção à lavagem de dinheiro. O perfil que aparece é de pagamentos pequenos, constantes e comerciais, e não de grandes remessas concentradas. Isso não significa que não haja uso ilícito, que existe em qualquer meio de pagamento. Significa que ele não pode ser presumido a partir do instrumento.",
+        "A quinzena também confirmou o que o report anterior antecipava: não há proibição às stablecoins. O que há é uma lupa sobre quem entrega a moeda estrangeira e sobre o que é reportado ao Banco Central. O foco do regulador é visibilidade, e essa é uma preocupação legítima, que se resolve com regras claras de reporte, e não com presunção de culpa.",
+        "O debate mostrou, ainda, um princípio que vale para todo o ecossistema, inclusive para as tecnologias de privacidade: regula-se a conduta dos atores, não a tecnologia. O ILM aplicou esse princípio às stablecoins, e ele vale igualmente para carteiras autocustodiadas e moedas com privacidade. Ferramentas de divulgação seletiva, como as viewing keys da Zcash, mostram que é possível dar visibilidade ao regulador sem expor tudo a todos.",
+        "Nas próximas semanas, vou acompanhar os esclarecimentos por escrito prometidos pelo Banco Central, a consulta pública sobre operações entre participantes profissionais e a resposta ao pedido do ILM e da Bancada do Livre Mercado. No Congresso, sigo de olho no PL nº 4.308/2024."
+      ]
+    },
+    {
+      "heading": "Fontes",
+      "blocks": [
+        {
+          "markdown": "- [Cointribune – O Banco Central sob pressão após suas declarações sobre stablecoins (16/11/2026)](https://www.cointribune.com/pt-br/brasil-o-banco-central-sob-pressao-apos-suas-declaracoes-sobre-stablecoins-e-lavagem-de-dinheiro/)\n- [AVNews – Cripto: BC detalha regra cambial ao setor (23/11/2026)](https://www.ativovirtual.com.br/avnews/artigos/cripto-bc-detalha-regra-cambial-ao-setor)\n- [Mirian Gasparin – Reunião do BC sobre stablecoins expõe divergências (23/11/2026)](https://miriangasparin.com.br/2026/11/reuniao-do-bc-sobre-stablecoins-expoe-divergencias-e-reforca-necessidade-de-clareza-regulatoria/)\n- [Lei nº 9.613/1998 – Lei de Lavagem de Dinheiro (Planalto)](https://www.planalto.gov.br/ccivil_03/leis/l9613.htm)\n- [Lei nº 13.874/2019 – Lei da Liberdade Econômica (Planalto)](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13874.htm)\n- [Resolução BCB nº 561/2026 (texto reproduzido pela Legisweb)](https://www.legisweb.com.br/legislacao/?id=495246)\n- [Atlas Público – tramitação do PL nº 4.308/2024](https://atlaspublico.com.br/camara/noticias/comissao-de-desenvolvimento-economico-de-1-7-debate-64252)\n- Chainalysis – The 2026 Geography of Cryptocurrency Report, versão em português ([divulgação pela The Block, 23/09/2026](https://theblock.co/news/ecosystems/2026-09-23-crypto-economy-fell-just-1-6-in-12-months-despite-2-1-trillion-market-cap-rout-chainalysis-says-416150))"
+        }
+      ]
+    }
+  ]
+}
