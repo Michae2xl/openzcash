@@ -6,11 +6,35 @@ import { ReadingLink } from "@/components/legal/reading-link";
 import { isReadingLanguage, legalDate, readingLanguages } from "@/lib/legal/presentation";
 import { brazilDeskName, brazilReports, forumReadings, readingPath } from "@/lib/legal/readings";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+type Block = string | { markdown: string } | { table: string[][] }
+  | { image: string; caption: string; width: number; height: number };
+
 type Report = {
   title: string;
-  subtitle: string;
-  sections: { heading: string; blocks: (string | { image: string; caption: string; width: number; height: number })[] }[];
+  subtitle?: string;
+  pdf?: string;
+  sections: { heading: string; blocks: Block[] }[];
 };
+
+function ReportBlock({ block, heading }: { block: Block; heading: string }) {
+  if (typeof block === "string") return <p>{block}</p>;
+  if ("markdown" in block) return <ProposalMarkdown>{block.markdown}</ProposalMarkdown>;
+  if ("table" in block) {
+    const [headers, ...rows] = block.table;
+    return <div className={styles.tableScroll} role="region" aria-label={heading} tabIndex={0}>
+      <table>
+        <thead><tr>{headers.map((cell, i) => <th key={i} scope="col">{cell}</th>)}</tr></thead>
+        <tbody>{rows.map(([label, ...cells], i) => <tr key={i}>
+          <th scope="row">{label}</th>{cells.map((cell, j) => <td key={j}>{cell}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>;
+  }
+  return <figure>
+    <a href={block.image} target="_blank" rel="noopener noreferrer"><Image src={block.image} alt={block.caption} width={block.width} height={block.height} unoptimized/></a>
+    <figcaption>{block.caption}</figcaption>
+  </figure>;
+}
 
 // Edition keys come exclusively from the reviewed report catalog.
 async function loadEdition(key: string): Promise<Report> {
@@ -66,8 +90,9 @@ export default async function Page({ params, searchParams }: Props) {
   const { record, item } = entry;
   const isEnglish = Boolean(record.english) && query.lang === "en";
   const originalLanguage = isReadingLanguage(record.originalLanguage) ? record.originalLanguage : undefined;
-  const pdfLabel = isEnglish ? "Original PDF" : "PDF original";
   const report = await loadEdition(isEnglish ? record.english : record.portuguese);
+  const pdfLanguage = report.pdf ? (isEnglish ? "en" : "pt") : originalLanguage;
+  const pdfLabel = report.pdf ? "PDF" : (isEnglish ? "Original PDF" : "PDF original");
   const enParams = new URLSearchParams(filters);
   enParams.set("lang", "en");
   const path = readingPath(item);
@@ -76,15 +101,15 @@ export default async function Page({ params, searchParams }: Props) {
     <header className={styles.heading}>
       <p className={styles.label}>{brazilDeskName} · {isEnglish ? "Country report" : "Relatório"}</p>
       <h1>{report.title}</h1>
-      <p>{report.subtitle}</p>
+      {report.subtitle && <p>{report.subtitle}</p>}
       <p>{isEnglish ? "By" : "Por"} {record.author} · {record.byline}</p>
       <div className={styles.actions}>
         <nav aria-label={isEnglish ? "Report language" : "Idioma do relatório"}>
           <a href={path + suffix} hrefLang="pt-BR" lang="pt-BR" aria-current={!isEnglish ? "page" : undefined}>{readingLanguages.pt.name} <span aria-hidden="true">{readingLanguages.pt.flag}</span></a>
           {record.english && <a href={path + "?" + enParams} hrefLang="en" lang="en" aria-current={isEnglish ? "page" : undefined}>{readingLanguages.en.name} <span aria-hidden="true">{readingLanguages.en.flag}</span></a>}
         </nav>
-        <ReadingLink href={record.original} external language={originalLanguage}
-          label={originalLanguage ? pdfLabel + " (" + originalLanguage.toUpperCase() + ")" : pdfLabel}/>
+        <ReadingLink href={report.pdf ?? record.original} external language={pdfLanguage}
+          label={pdfLanguage ? pdfLabel + " (" + pdfLanguage.toUpperCase() + ")" : pdfLabel}/>
       </div>
     </header>
     <div className={styles.layout}>
@@ -94,11 +119,7 @@ export default async function Page({ params, searchParams }: Props) {
       </nav>
       <div className={styles.prose}>{report.sections.map((section, index) => <section key={section.heading} id={"section-" + (index + 1)}>
         <h2>{section.heading}</h2>
-        {section.blocks.map((block, i) => typeof block === "string" ? <p key={i}>{block}</p> :
-          <figure key={i}>
-            <a href={block.image} target="_blank" rel="noopener noreferrer"><Image src={block.image} alt={block.caption} width={block.width} height={block.height} unoptimized/></a>
-            <figcaption>{block.caption}</figcaption>
-          </figure>)}
+        {section.blocks.map((block, i) => <ReportBlock key={i} block={block} heading={section.heading}/>)}
       </section>)}
         {record.reference && <aside className={styles.references}><h2>{isEnglish ? "Official reference" : "Referência oficial"}</h2>
           <a href={record.reference} target="_blank" rel="noopener noreferrer">{record.referenceLabel} ↗</a>

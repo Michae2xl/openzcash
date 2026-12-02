@@ -1,0 +1,264 @@
+{
+  "title": "Crypto Market Report – 2nd Half of November 2026",
+  "pdf": "/legal/brasil/stablecoin-sandwich.en.pdf",
+  "sections": [
+    {
+      "heading": "Stablecoin sandwiches at the center of the debate",
+      "blocks": [
+        "The second half of November had a single topic: the so-called stablecoin sandwich. To understand why it mobilized the Central Bank, Congress and industry associations, it is worth starting with the basics.",
+        "A stablecoin sandwich is the use of these assets as a bridge in international payments: fiat currency is converted into a stablecoin, the stablecoin crosses the border and, at the destination, is converted back into the local fiat currency (into dollars or euros). The result resembles a foreign exchange remittance, but the path is different, and it tends to be faster and cheaper.",
+        "This path is no longer outside regulation. Since BCB Resolutions Nos. 519, 520 and 521, from November 2025, virtual asset service providers (VASPs) need authorization from the Central Bank to carry out money remittances. Resolution No. 521 went further and brought international payments and transfers made with virtual assets into the foreign exchange market. In practice, a stablecoin transaction may be treated as foreign exchange, with everything that entails in terms of authorization, controls and reporting.",
+        "The question left hanging was: how far does this classification go? The past two weeks offered clues to the answers at three moments. On the 13th, a statement by a Central Bank representative linking stablecoin sandwiches to money laundering became public. Next, the market reacted and asked for explanations. And, on the 19th, the Central Bank met with industry associations and explained the criterion it uses to separate what is foreign exchange from what is not.",
+        "Finally, the figures from the annual Chainalysis report help put the debate into perspective. We follow this order, starting with the statement that raised the alarm."
+      ]
+    },
+    {
+      "heading": "“Good money becomes bad”: the phrase that raised the alarm",
+      "blocks": [
+        "On November 13, the press published excerpts from a closed event, hosted by an exchange for companies in the foreign exchange sector. According to the reports, the person who said the fateful phrase above was Gerson Romantini, division head in the Central Bank’s foreign exchange department, who linked stablecoin transactions to so-called dólar-cabo transactions.",
+        "To understand the statement, it is necessary to clarify what dólar-cabo is. The term refers to the parallel remittance market, in which black-market money changers send funds abroad without going through the official foreign exchange system and, therefore, without registration, without identification of the parties and without control over the origin of the money. For the Central Bank, this market has not disappeared: it allegedly migrated to stablecoins, giving rise to what it called “criptocabo.” The stablecoin would be the preferred instrument because it maintains parity with the dollar and facilitates remittances abroad.",
+        "The most controversial point came next. According to him, anyone who has money of lawful origin and routes it through this informal circuit comes to carry a “mark of bad money,” which would also constitute laundering. In other words, the mere path taken by the funds would be enough to taint them.",
+        "The statement carried weight because it came from within the body that regulates and authorizes the market. If this is the regulator’s interpretation, transactions that are permitted today come to carry criminal risk, and the legal uncertainty hits precisely those who are seeking to become compliant. It was this risk that prompted the market’s reaction."
+      ]
+    },
+    {
+      "heading": "The market’s reaction: a technology instrument is not a crime",
+      "blocks": [
+        "The response came from the Instituto Livre Mercado (ILM) and the Free Market Caucus in Congress, made up of federal deputies and senators. The ILM met with the intention of formally requesting from the Central Bank the minutes of the meeting and the technical and legal documents on the subject. The lawmakers are preparing a Request for Information, the instrument through which Congress asks the Executive Branch for official explanations, to clarify the statements of the Central Bank representative and the regulator’s suspicions. Market advocacy associations also requested public clarification.",
+        {
+          "markdown": "The ILM’s central argument is legal. [Law No. 9,613/1998](https://www.planalto.gov.br/ccivil_03/leis/l9613.htm), which criminalizes money laundering, requires two elements: assets or values derived from a criminal offense and the conduct of concealing or disguising their nature, origin or ownership. Without a criminal origin, there is nothing to launder. And neither of the two elements arises from the use of an instrument that the Central Bank itself regulates and authorizes. Using stablecoins, in isolation, does not constitute money laundering."
+        },
+        {
+          "markdown": "The ILM also demands that decisions affecting the sector be based on legal authority, technical justification and an assessment of economic and competitive impact. This is what is required by the [Economic Freedom Law](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13874.htm) (Law No. 13,874/2019) for the State’s regulatory action."
+        }
+      ]
+    },
+    {
+      "heading": "The November 19 meeting: no more “sandwich”",
+      "blocks": [
+        "On the 19th, the Central Bank received financial market and virtual asset associations. The press speculated that the meeting could seal the end of stablecoin sandwiches at fintechs, but it ended without any decision or news for the sector. What the regulator brought was a criterion for distinguishing between transactions involving stablecoins, and this criterion answers a good part of the question left by Resolution No. 521.",
+        "The first message was about the name. A document presented at the meeting mapped more than 20 different transaction models grouped under the “sandwich” label, each with its own classification. For this reason, the Central Bank asked that the term be abandoned, since treating everything as one and the same thing hinders risk analysis and licensing.",
+        {
+          "markdown": "## How to determine whether a transaction is Foreign Exchange or an international transfer"
+        },
+        "There is only one deciding criterion: who assumes the obligation to deliver the foreign currency at the destination. The logic stems from Resolution No. 521 itself. A VASP may make international payments and transfers with virtual assets and the transaction ends when the asset reaches the recipient. Delivering dollars or euros abroad, on the other hand, is a foreign exchange transaction, which requires specific authorization to operate in foreign exchange.",
+        "Thus, if the Brazilian company organizes the entire transaction and commits to making the foreign currency reach the beneficiary, it is conducting foreign exchange, even if it uses stablecoins and a partner abroad along the way.",
+        {
+          "markdown": "The third model deserves special attention when it involves eFX, the international payment or transfer service provided by authorized institutions, used, for example, for purchases on foreign websites. For it, the rule is already written. [BCB Resolution No. 561/2026](https://www.legisweb.com.br/legislacao/?id=495246), in force since October 1, requires that payment between the eFX provider and the counterparty abroad take place through a foreign exchange transaction or through a non-resident account in reais, with the use of virtual assets prohibited."
+        },
+        "The table summarizes the three models presented:",
+        {
+          "table": [
+            [
+              "Model",
+              "Who delivers what",
+              "Classification"
+            ],
+            [
+              "International payment or transfer with a virtual asset",
+              "The VASP sells the stablecoin and sends it to a wallet abroad; the transaction ends when the asset arrives",
+              "Permitted for SPSAVs"
+            ],
+            [
+              "Stablecoin as foreign exchange infrastructure",
+              "An institution authorized to operate in foreign exchange uses its own stablecoins to settle the remittance; the client contracts foreign exchange and does not buy crypto",
+              "Permitted for those that operate in foreign exchange"
+            ],
+            [
+              "Structured purchase and resale package",
+              "The institution sells the stablecoin to the client and arranges the resale abroad to deliver dollars or euros to the beneficiary",
+              "Not permitted without foreign exchange authorization; prohibited in eFX"
+            ]
+          ]
+        },
+        "Although the criterion helps, it does not solve everything. The main question lies in the relationship with the partner abroad: it is not clear how responsibilities are divided between the Brazilian VASP and the foreign company that converts the asset into currency. Would a commercial partnership or a technological integration be enough to make the transaction “integrated” and, therefore, foreign exchange?",
+        "The Central Bank promised to respond in writing to the questions raised, still with no date set. A public consultation is also planned on transactions between professional virtual asset market participants, such as liquidity providers and treasury desks. And the regulator signaled a deeper analysis of non-resident accounts in reais used by unauthorized foreign companies.",
+        "The rule, therefore, has become clearer, but the premise behind the regulator’s distrust still stands: that a large part of stablecoin use in Brazil would serve irregular remittances. The available data help test this premise."
+      ]
+    },
+    {
+      "heading": "The Chainalysis report brings important data for Brazil",
+      "blocks": [
+        "Chainalysis is a blockchain analytics company that tracks the transactions recorded on networks and attributes them to countries, services and types of use. Every year, it publishes the Geography of Cryptocurrency report. The 7th edition, covering the period from July 1, 2025 to June 30, 2026, ranks Brazil 1st in the world in crypto adoption, with a crypto economy of US$252.5 billion over 12 months.",
+        "The Chainalysis index combines four measures: the value flowing into services such as exchanges and DeFi protocols, the balances held in crypto, direct transfers between people within the country (peer-to-peer, or P2P) and flows that cross borders. Brazil did not rank 1st in any of them, but it ranked among the top four in all of them. Because the index uses a geometric mean, it rewards consistency: Brazil uses crypto in many ways at the same time.",
+        {
+          "table": [
+            [
+              "Country",
+              "Overall index",
+              "Total flows",
+              "Balances",
+              "Domestic P2P",
+              "Cross-border flows"
+            ],
+            [
+              "Brazil",
+              "1",
+              "3",
+              "4",
+              "3",
+              "2"
+            ],
+            [
+              "United States",
+              "2",
+              "1",
+              "1",
+              "20",
+              "11"
+            ],
+            [
+              "Nigeria",
+              "3",
+              "18",
+              "18",
+              "1",
+              "1"
+            ],
+            [
+              "Japan",
+              "4",
+              "4",
+              "7",
+              "10",
+              "4"
+            ],
+            [
+              "South Korea",
+              "5",
+              "5",
+              "2",
+              "12",
+              "12"
+            ],
+            [
+              "India",
+              "6",
+              "2",
+              "3",
+              "16",
+              "16"
+            ],
+            [
+              "Ukraine",
+              "7",
+              "8",
+              "8",
+              "6",
+              "6"
+            ],
+            [
+              "Thailand",
+              "8",
+              "25",
+              "6",
+              "5",
+              "8"
+            ],
+            [
+              "South Africa",
+              "9",
+              "33",
+              "16",
+              "4",
+              "3"
+            ],
+            [
+              "Canada",
+              "10",
+              "15",
+              "9",
+              "7",
+              "7"
+            ]
+          ]
+        },
+        "Rankings among 117 countries. Source: Chainalysis.",
+        "The 2nd place in cross-border flows is the data point that speaks most directly to the regulatory debate: Brazil is one of the countries that use crypto the most to move value between countries, precisely the type of transaction that Resolution No. 521 brought into the foreign exchange market.",
+        {
+          "markdown": "## A market that withstood the price drop"
+        },
+        "The period analyzed was the worst bear market since 2022. Total crypto market capitalization fell 50%, a contraction of US$2.1 trillion. Even so, on-chain economic activity shrank only 1.6%, from US$9.5 trillion to US$9.4 trillion.",
+        "Chainalysis’s explanation is that crypto is no longer just an investment. When the price falls by half, speculation shrinks along with it; a stablecoin payment does not. It is made in dollars and happens because someone needs to pay someone, whether the market is up or down.",
+        {
+          "image": "/legal/brasil/241ac8ec37ddf79ff8ed.webp",
+          "width": 1920,
+          "height": 1152,
+          "caption": "Chart 1 – Value received in the global crypto economy, by period from July to June. Source: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        {
+          "markdown": "## Latin America bucking the trend"
+        },
+        "This use for payments shows up strongly in our region. Only three regions grew during the period, and Latin America was the second-fastest growing, up 9.8%, behind only Sub-Saharan Africa (13.4%). According to Chainalysis, the growth came from the migration to stablecoins and the use of crypto as protection against the volatility of local currencies.",
+        {
+          "image": "/legal/brasil/b5f371a8e444be81ea34.webp",
+          "width": 1920,
+          "height": 1085,
+          "caption": "Chart 2 – Change in value received by services and personal wallets, by region. Source: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        {
+          "markdown": "## It was the small user who grew"
+        },
+        "If usage is growing through payments, the next question is: whose payments? The report shows that the smaller the transfer, the greater the growth. Transfers below US$100 grew 78.4%, and those from US$100 to US$1,000, about 58%. Those above US$1 million, on the other hand, fell 7.2%. It was the retail user who sustained the market.",
+        {
+          "image": "/legal/brasil/e8d85ed19b4a686dfdc7.webp",
+          "width": 1854,
+          "height": 1036,
+          "caption": "Chart 3 – Change in value received by transfer size band; below each band, the total for the 2026 period. Source: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "Stablecoins are crossing borders! The value of stablecoins that crossed borders rose 77.5%, from US$124.2 billion to US$220.3 billion. The monthly flow more than doubled, from US$11 billion in January 2025 to US$24 billion in June 2026.",
+        {
+          "image": "/legal/brasil/017d8a3f7a93414566ec.webp",
+          "width": 1920,
+          "height": 1247,
+          "caption": "Chart 4 – Monthly value of stablecoins crossing borders (bars) and 3-month moving average transfer size (line). Source: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "Another highly relevant data point for the Brazilian debate, however, is that the average size of these transfers was about US$3,000.",
+        "For Chainalysis, this is an amount too small to be institutional and one consistent with everyday uses, such as paying a supplier abroad or sending money to family. It is a different profile from what one would expect of a market of large clandestine remittances.",
+        "In addition, the growth spread out. Corridors between countries that previously had almost no activity were the ones that grew the most and 4,708 new corridors emerged during the period.",
+        {
+          "image": "/legal/brasil/3458b45d62e2492c72c8.webp",
+          "width": 1920,
+          "height": 1266,
+          "caption": "Chart 5 – Cross-border stablecoin flows by corridor group, 2025 and 2026 periods, on a logarithmic scale. Source: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        {
+          "markdown": "## Peer-to-peer soared and this is one of the regulator’s biggest concerns"
+        },
+        "There is one data point that helps explain the regulator’s concern with visibility. While the value flowing into exchanges and other services fell 4.3%, from US$9.30 trillion to US$8.90 trillion, the value moved directly between wallets within each country grew 302.9%, from US$56.8 billion to US$228.7 billion. Today, 96% of this P2P is in stablecoins.",
+        "P2P takes place outside regulated companies, and that is why it is of interest to supervisors. But its very growth shows that stablecoins have become everyday money between people, and not merely a tool for those who want to send funds abroad.",
+        {
+          "image": "/legal/brasil/72a419eb998739696c68.webp",
+          "width": 1920,
+          "height": 1159,
+          "caption": "Chart 6 – Share of domestic P2P in value received, by region, 2025 and 2026 periods. Source: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "Finally, the data present stablecoins as anchors and the balances confirm this role. Global onchain balances fell from US$0.86 trillion, in September 2025, to US$0.44 trillion, in June 2026. Stablecoin balances remained stable, between US$98 billion and US$109 billion, and reached 22.5% of the total. Not because more was bought, but because everything else lost value. In times of uncertainty, the stablecoin works as a dollar reserve.",
+        {
+          "image": "/legal/brasil/3f805ed06bda3405a8de.webp",
+          "width": 1920,
+          "height": 1092,
+          "caption": "Chart 7 – Global balances in personal wallets and services (bars) and stablecoins’ share of the total (line). Source: Chainalysis, The 2026 Geography of Cryptocurrency Report. © 2026 Chainalysis."
+        },
+        "Taken together, the numbers paint a clear picture: stablecoins used as a means of payment and store of value, in small and frequent transactions, by a growing number of people. It is from this picture that we draw our reading of these two weeks."
+      ]
+    },
+    {
+      "heading": "My opinion",
+      "blocks": [
+        "The Chainalysis data contrast with the “criptocabo” narrative and with the idea that the use of stablecoins, in itself, would indicate a violation of anti-money laundering rules. The profile that emerges is one of small, constant and commercial payments, and not of large concentrated remittances. This does not mean there is no illicit use, which exists in any means of payment. It means that it cannot be presumed from the instrument.",
+        "The two weeks also confirmed what the previous report anticipated: there is no ban on stablecoins. What there is is a magnifying glass on who delivers the foreign currency and on what is reported to the Central Bank. The regulator’s focus is visibility, and this is a legitimate concern, one that is resolved with clear reporting rules, and not with a presumption of guilt.",
+        "The debate also revealed a principle that applies to the entire ecosystem, including privacy technologies: what is regulated is the conduct of the actors, not the technology. The ILM applied this principle to stablecoins, and it applies equally to self-custodial wallets and privacy coins. Selective disclosure tools, such as Zcash’s viewing keys, show that it is possible to give the regulator visibility without exposing everything to everyone.",
+        "In the coming weeks, I will be following the written clarifications promised by the Central Bank, the public consultation on transactions between professional participants and the response to the request from the ILM and the Free Market Caucus. In Congress, I am keeping an eye on Bill No. 4,308/2024."
+      ]
+    },
+    {
+      "heading": "Sources",
+      "blocks": [
+        {
+          "markdown": "- [Cointribune – The Central Bank under pressure after its statements on stablecoins (11/16/2026)](https://www.cointribune.com/pt-br/brasil-o-banco-central-sob-pressao-apos-suas-declaracoes-sobre-stablecoins-e-lavagem-de-dinheiro/)\n- [AVNews – Crypto: Central Bank details foreign exchange rule to the sector (11/23/2026)](https://www.ativovirtual.com.br/avnews/artigos/cripto-bc-detalha-regra-cambial-ao-setor)\n- [Mirian Gasparin – Central Bank meeting on stablecoins exposes disagreements (11/23/2026)](https://miriangasparin.com.br/2026/11/reuniao-do-bc-sobre-stablecoins-expoe-divergencias-e-reforca-necessidade-de-clareza-regulatoria/)\n- [Law No. 9,613/1998 – Money Laundering Law (Planalto)](https://www.planalto.gov.br/ccivil_03/leis/l9613.htm)\n- [Law No. 13,874/2019 – Economic Freedom Law (Planalto)](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13874.htm)\n- [BCB Resolution No. 561/2026 (text reproduced by Legisweb)](https://www.legisweb.com.br/legislacao/?id=495246)\n- [Atlas Público – legislative progress of Bill No. 4,308/2024](https://atlaspublico.com.br/camara/noticias/comissao-de-desenvolvimento-economico-de-1-7-debate-64252)\n- Chainalysis – The 2026 Geography of Cryptocurrency Report, Portuguese version ([released by The Block, 09/23/2026](https://theblock.co/news/ecosystems/2026-09-23-crypto-economy-fell-just-1-6-in-12-months-despite-2-1-trillion-market-cap-rout-chainalysis-says-416150))"
+        }
+      ]
+    }
+  ]
+}

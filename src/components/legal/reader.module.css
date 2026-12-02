@@ -25,6 +25,10 @@
 .prose img { display: block; max-width: 100%; height: auto; margin: auto; }
 .prose figcaption { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; }
 .prose a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tableScroll { max-width: 100%; overflow-x: auto; margin-bottom: 16px; }
+.tableScroll table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.tableScroll :is(th,td) { padding: 8px 10px; border: 1px solid var(--line); text-align: start; vertical-align: top; }
+.tableScroll th { font-weight: 650; background: var(--surface); }
 .prose li { margin: 5px 0; }
 .prose ul,.prose ol { padding-left: 24px; margin: 12px 0; list-style: revert; }
 .prose blockquote { border-left: 3px solid var(--line-strong); padding-left: 16px; }

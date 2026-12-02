@@ -1,5 +1,37 @@
 [
   {
+    "slug": "stablecoin-sandwich-no-brasil",
+    "title": "Stablecoins sandwich no centro do debate",
+    "summary": "Miris Bensiman examines how Brazil’s central bank and market participants interpret the use of stablecoins in cross-border payments, alongside new Chainalysis data.",
+    "received": "2026-12-02",
+    "byline": "Open Zcash Brasil",
+    "portuguese": "stablecoin-sandwich.pt",
+    "english": "stablecoin-sandwich.en",
+    "englishTitle": "Stablecoin sandwiches at the center of the debate",
+    "original": "/legal/brasil/stablecoin-sandwich.en.pdf",
+    "originalLanguage": "en",
+    "reference": "https://www.planalto.gov.br/ccivil_03/leis/l9613.htm",
+    "referenceLabel": "Lei nº 9.613/1998 · Presidência da República",
+    "topics": [
+      "Regulation",
+      "Policy"
+    ],
+    "author": "Miris Bensiman",
+    "watermark": "/legal/brasil/report-watermark.webp",
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "url": "https://br.linkedin.com/in/miris-bensiman-digitalassetslawyer",
+        "icon": "/logos/social/linkedin.svg"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/miris_bensiman/",
+        "icon": "/logos/social/instagram.svg"
+      }
+    ]
+  },
+  {
     "slug": "regulacao-crypto-no-brasil",
     "title": "O início da regulação crypto no Brasil",
     "summary": "The report examines how Brazil’s central bank regulates crypto providers and how the new rules affect the use of stablecoins.",
