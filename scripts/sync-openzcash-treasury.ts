@@ -4,6 +4,7 @@ import { z } from "zod";
 import { TREASURY_ACCOUNT } from "../src/lib/openzcash-treasury/account";
 import { populateTreasuryFees } from "../src/lib/openzcash-treasury/fees";
 import { buildTreasurySnapshot } from "../src/lib/openzcash-treasury/ledger";
+import { assertExistingScanStart, chooseScanStart, scanCutoffSeconds } from "../src/lib/openzcash-treasury/scan-start";
 import { readTreasuryFeed, treasurySnapshotPath, writeTreasuryFeed } from "../src/lib/openzcash-treasury/store";
 import { acquireTreasuryLock, TreasuryLockLostError, TREASURY_SYNC_TIMEOUT_MS } from "../src/lib/openzcash-treasury/sync-lock";
 import { getBlockTime } from "../src/lib/zcash/real/lwd/lwd-client";
@@ -33,37 +34,27 @@ async function gql(query: string, variables: Record<string, unknown> = {}, timeo
   return body.data;
 }
 
-async function startHeight(tip: number) {
-  const supplied = process.env.OPENZCASH_TREASURY_BIRTHDAY_HEIGHT;
-  let height = supplied ? Number(supplied) : Math.max(419_200, tip - 10_000);
-  if (!Number.isSafeInteger(height) || height < 419_200 || height >= tip) throw new Error("Invalid treasury birthday height");
-  // Cover the whole owner-confirmed creation day, with an extra UTC day margin.
-  const before = Date.parse(`${TREASURY_ACCOUNT.createdOn}T00:00:00Z`) / 1000 - 86_400;
-  for (;;) {
-    const time = await getBlockTime(indexerGrpc, height);
-    if (!Number.isSafeInteger(time) || time <= 0) throw new Error("Could not verify the scan start block");
-    if (time <= before) return height;
-    if (supplied || height === 419_200) throw new Error("Scan start does not cover the account creation date");
-    height = Math.max(419_200, height - 10_000);
-  }
-}
-
 async function prepareAccount() {
   const { currentHeight } = z.object({ currentHeight: z.number().int().positive() }).parse(await gql("query { currentHeight }"));
-  const birth = await startHeight(currentHeight);
+  const cutoff = scanCutoffSeconds(TREASURY_ACCOUNT.createdOn);
+  const blockTime = (height: number) => getBlockTime(indexerGrpc, height);
   const { accounts } = z.object({ accounts: z.array(z.object({ id: z.number().int().positive(), birth: z.number().int().nonnegative(), incomingOnly: z.literal(false) })) }).parse(await gql("query ($name: String!) { accounts(accountFilter: { name: $name }) { id birth incomingOnly } }", { name }));
   if (accounts.length > 1) throw new Error("Ambiguous treasury account");
   let id: number;
+  let birth: number;
   if (accounts.length === 0) {
+    birth = await chooseScanStart({ tip: currentHeight, supplied: process.env.OPENZCASH_TREASURY_BIRTHDAY_HEIGHT, cutoff, blockTime });
     const result = z.object({ createAccount: z.number().int().positive() }).parse(await gql("mutation ($account: NewAccount!) { createAccount(newAccount: $account) }", { account: { name, key: TREASURY_ACCOUNT.viewingKey, aindex: 0, birth, useInternal: true } }));
     id = result.createAccount;
   } else {
     id = accounts[0].id;
-    if (accounts[0].birth > birth) throw new Error("Existing scan starts too late; use a fresh dedicated engine database");
+    birth = accounts[0].birth;
+    // Judged by its own block time: a start recomputed from today's tip moves and is not comparable.
+    await assertExistingScanStart({ birth, cutoff, blockTime });
   }
   const identity = z.object({ unifiedFullViewingKey: z.literal(TREASURY_ACCOUNT.viewingKey), addressByAccount: z.object({ orchard: z.literal(TREASURY_ACCOUNT.address) }) }).parse(await gql("query ($id: Int!) { unifiedFullViewingKey(idAccount: $id, pools: 7, incoming: false) addressByAccount(idAccount: $id, pools: 4) { orchard } }", { id }));
   if (!identity) throw new Error("Treasury identity mismatch");
-  console.log(`Verified public viewing key and donation address. Account ${id}; scan starts at ${accounts[0]?.birth ?? birth}.`);
+  console.log(`Verified public viewing key and donation address. Account ${id}; scan starts at ${birth}.`);
   return id;
 }
 
