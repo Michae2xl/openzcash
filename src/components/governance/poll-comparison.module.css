@@ -51,7 +51,8 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.picker select {
+/* Override the shell’s fixed form-field height so the whole picker is interactive. */
+:global(#poll-comparison) .picker select {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -98,44 +99,110 @@
   color: var(--stage-ink);
   display: grid;
   align-content: center;
+  container: voting-groups / inline-size;
 }
-.ballots > h3 {
+.pairHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 10px;
+}
+.pairHeading h3 {
+  color: var(--stage-ink);
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.pairHeading button {
   color: var(--stage-dim);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 650;
+  padding: 5px 4px;
+  margin-block: -6px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pairHeading button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 .pair {
-  margin-top: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 7px 6px;
 }
 .series {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-  padding-block: 8px;
+  grid-template-rows: subgrid;
+  grid-row: 1 / span 2;
+  min-width: 0;
 }
-.series + .series {
-  border-top: 1px solid var(--stage-line);
+.series[data-series="0"] { grid-column: 1; }
+.series[data-series="1"] { grid-column: 3; }
+.versus {
+  grid-area: 1 / 2;
+  align-self: center;
+  color: var(--stage-dim);
+  font-size: 12px;
 }
 .panelName {
+  min-width: 0;
   font-size: 16px;
   line-height: 1.25;
   font-weight: 550;
 }
+.panelName .picker {
+  width: 100%;
+  height: 100%;
+  min-height: 46px;
+  padding: 9px 10px;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--stage-dim) 68%, var(--stage));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--stage-ink) 7%, var(--stage));
+}
+.panelName .picker::before,
+.columnName::before,
+.mobileName::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--stage-dim);
+}
+[data-series="1"] .picker::before { background: var(--gold); }
+.columnName::before,
+.mobileName::before {
+  margin-inline-end: 6px;
+  vertical-align: 0.1em;
+  background: var(--muted);
+}
+[data-series="1"] :is(.columnName, .mobileName)::before { background: var(--accent); }
+.panelName .picker:hover,
 .panelName .picker:has(select:focus-visible) {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--stage-ink) 13%, var(--stage));
   outline-color: var(--gold);
 }
+.panelName .picker:hover > span { text-decoration: none; }
 .panelName .chevron {
-  color: var(--stage-dim);
+  color: var(--stage-ink);
+  margin-inline: auto 2px;
 }
 .amount {
-  font-size: clamp(18px, 2.15cqi, 27px);
+  font-size: clamp(17px, 5.4cqi, 26px);
   line-height: 1.25;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   font-weight: 550;
-  text-align: end;
+  overflow-wrap: anywhere;
 }
 .amount small {
   font-size: 12px;
@@ -144,9 +211,7 @@
   color: var(--stage-dim);
   white-space: nowrap;
 }
-.series[data-series="1"] .amount {
-  color: var(--gold);
-}
+.series[data-series="1"] .amount { color: var(--gold); }
 .roster {
   border-top: 1px solid var(--stage-line);
   margin-top: 8px;
@@ -369,34 +434,6 @@
   .ballots {
     padding: 14px 18px;
   }
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 1px;
-  }
-  .series {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    gap: 2px;
-    padding: 0;
-    min-width: 0;
-  }
-  .series + .series {
-    border-top: 0;
-    border-inline-start: 1px solid var(--stage-line);
-    padding-inline-start: 12px;
-  }
-  .panelName {
-    font-size: 15px;
-  }
-  .amount {
-    font-size: clamp(17px, 4.55cqi, 24px);
-    text-align: start;
-    overflow-wrap: anywhere;
-  }
   .sources {
     padding: 0;
     border-inline-start: 0;
@@ -468,31 +505,26 @@
   }
 }
 
-/* Give long ZEC totals a full line beside the name on the narrowest phones. */
-@container views (max-width: 340px) {
+@container voting-groups (max-width: 335px) {
+  .panelName { font-size: 14px; }
+  .panelName .picker { padding-inline: 8px; gap: 5px; }
+  .pairHeading h3 { font-size: 17px; }
+}
+@container voting-groups (max-width: 275px) {
   .pair {
-    display: block;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
-  .series {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+  .pair .series {
+    grid-area: auto;
+    grid-template: auto / minmax(0, 1fr) minmax(0, 0.9fr);
     align-items: center;
-    gap: 6px;
-    min-height: 44px;
+    gap: 8px;
   }
-  .series + .series {
-    border-inline-start: 0;
-    border-top: 1px solid var(--stage-line);
-    padding-inline-start: 0;
-  }
-  .amount {
-    font-size: 16px;
-    white-space: nowrap;
-  }
-  .panelName .picker,
-  .basis .picker {
-    gap: 5px;
-  }
+  .versus { display: none; }
+  .amount { text-align: end; font-size: 16px; }
+}
+@container views (max-width: 340px) {
   .basis .picker {
     font-size: 12px;
     padding-inline: 7px;

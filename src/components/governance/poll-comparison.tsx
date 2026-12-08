@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   type ComparisonRound,
@@ -21,12 +21,14 @@ const publishedDate = new Intl.DateTimeFormat("en-US", {
 // Keep the native picker (including its mobile sheet and keyboard behavior)
 // over a wrapping label so a long question or panel name is always legible.
 function Picker({
+  selectRef,
   label,
   value,
   text,
   onChange,
   children,
 }: {
+  selectRef?: Ref<HTMLSelectElement>;
   label: string;
   value: string;
   text: string;
@@ -38,6 +40,7 @@ function Picker({
       <span aria-hidden="true">{text}</span>
       <i className={styles.chevron} aria-hidden="true" />
       <select
+        ref={selectRef}
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -50,21 +53,28 @@ function Picker({
 
 function panelPair(
   round: ComparisonRound,
-  params: Pick<URLSearchParams, "get">,
+  params?: Pick<URLSearchParams, "get">,
 ) {
   const first =
-    round.bodies.find((body) => body.id === params.get("panel")) ??
+    round.bodies.find((body) => body.id === params?.get("panel")) ??
+    round.bodies.find((body) => body.id === "zcap") ??
     round.bodies.find((body) => body.unit === "votes") ??
     round.bodies[0];
   const otherBodies = round.bodies.filter((body) => body !== first);
   const second =
-    otherBodies.find((body) => body.id === params.get("compare")) ??
+    otherBodies.find((body) => body.id === params?.get("compare")) ??
+    otherBodies.find((body) => body.id === "coinholders") ??
     otherBodies.find((body) => body.unit === "ZEC") ??
     otherBodies[0];
   return [first, second] as const;
 }
 
+function showComparison(next: URLSearchParams) {
+  window.history.replaceState(null, "", `?${next.toString()}#poll-comparison`);
+}
+
 export function PollComparison() {
+  const firstPicker = useRef<HTMLSelectElement>(null);
   const params = useSearchParams();
   const exclude = params.get("basis") === "expressed";
   const namedRound = comparisons.rounds.find(
@@ -80,6 +90,8 @@ export function PollComparison() {
     round.questions.find((item) => item.id === questionId) ??
     round.questions[0];
   const bodies = panelPair(round, params);
+  const defaultPair = panelPair(round);
+  const customPair = bodies.some((body, index) => body !== defaultPair[index]);
   const results = bodies.map((body) => ({
     body,
     ...questionResult(question, body.id, exclude),
@@ -112,6 +124,14 @@ export function PollComparison() {
   else if (sharedLeader)
     comparison = `“${sharedLeader.label}” leads in both panels.`;
 
+  function resetPair() {
+    const next = new URLSearchParams(window.location.search);
+    next.delete("panel");
+    next.delete("compare");
+    firstPicker.current?.focus();
+    showComparison(next);
+  }
+
   function select(key: string, value: string) {
     const next = new URLSearchParams(window.location.search);
     if (key === "panel" || key === "compare") {
@@ -126,11 +146,7 @@ export function PollComparison() {
       next.delete("panel");
       next.delete("compare");
     }
-    window.history.replaceState(
-      null,
-      "",
-      `?${next.toString()}#poll-comparison`,
-    );
+    showComparison(next);
   }
 
   return (
@@ -179,8 +195,16 @@ export function PollComparison() {
           </h2>
         </header>
         <section className={styles.ballots} aria-labelledby="comparison-panels">
-          <h3 id="comparison-panels">Compare voting groups</h3>
+          <div className={styles.pairHeading}>
+            <h3 id="comparison-panels">Choose two groups to compare</h3>
+            {customPair && (
+              <button type="button" onClick={resetPair} aria-label="Reset voting groups">
+                Reset
+              </button>
+            )}
+          </div>
           <div className={styles.pair}>
+            <span className={styles.versus} aria-hidden="true">vs</span>
             {results.map((result, index) => {
               const choices = round.bodies.filter(
                 (body) => body !== bodies[1 - index],
@@ -190,6 +214,7 @@ export function PollComparison() {
                   <div className={styles.panelName}>
                     {choices.length > 1 ? (
                       <Picker
+                        selectRef={index === 0 ? firstPicker : undefined}
                         label={index === 0 ? "First panel" : "Second panel"}
                         value={result.body.id}
                         text={result.body.name}
@@ -268,9 +293,9 @@ export function PollComparison() {
             <th role="columnheader" scope="col">
               Option
             </th>
-            {bodies.map((body) => (
-              <th role="columnheader" scope="col" key={body.id}>
-                {body.name}
+            {bodies.map((body, side) => (
+              <th role="columnheader" scope="col" key={body.id} data-series={side}>
+                <span className={styles.columnName}>{body.name}</span>
               </th>
             ))}
           </tr>

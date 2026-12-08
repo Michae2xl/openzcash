@@ -36,6 +36,28 @@ function shares(option: string) {
 }
 
 describe("governance poll comparison", () => {
+  it("opens each round with ZCAP and Coinholders and resets only the pair", () => {
+    const select = open("view=polls&question=future-fund&basis=expressed");
+    const pairing = () => ["First panel", "Second panel"].map(
+      (name) => (screen.getByRole("combobox", { name }) as HTMLSelectElement).value,
+    );
+    expect(pairing()).toEqual(["zcap", "coinholders"]);
+    select("First panel", "zechub");
+    select("Second panel", "brasil");
+    fireEvent.click(screen.getByRole("button", { name: "Reset voting groups" }));
+    expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "First panel" }));
+    const params = new URLSearchParams(window.location.search);
+    expect([...params.entries()]).toEqual([
+      ["view", "polls"], ["question", "future-fund"], ["basis", "expressed"],
+    ]);
+    cleanup();
+    const choose = open(params.toString());
+    for (const round of ["2026-09-nu7-scope", "2026-02-nu7-features", "2025-05-dev-fund"]) {
+      choose("Published round", round);
+      expect(pairing()).toEqual(["zcap", "coinholders"]);
+    }
+  });
+
   it("compares two community panels and keeps the question and both panels in the URL", () => {
     const select = open("view=polls&round=2026-12-nu71&question=future-fund");
     expect(shares("Support")).toEqual(["54.1%", "99.2%"]);
