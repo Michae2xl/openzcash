@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { OPEN_DECISION } from "@/lib/governance/open-decisions";
+import { OpenDecisionView } from "./open-decision";
 import { GovernanceViews, ViewLink } from "./governance-views";
 
 vi.mock("next/navigation", () => ({
@@ -72,6 +80,32 @@ describe("governance views", () => {
     expect(window.location.search).toBe("?view=who");
     rerender(views());
     expect(visiblePanels()).toEqual(["who"]);
+  });
+
+  it("links each NU7.1 result to the tally for that question", () => {
+    render(
+      <OpenDecisionView
+        decision={OPEN_DECISION}
+        today="2026-12-08"
+        earlierPolls={10}
+      />,
+    );
+    const table = screen.getByRole("table", { name: "How the panels voted" });
+    for (const [proposal, question, share, panels] of [
+      ["Dev & Legal Defense lockbox", "future-fund", "99.2%", "4 of 5"],
+      ["20-second block target", "20-second-blocks", "98.5%", "5 of 5"],
+    ]) {
+      const row = within(table).getByRole("row", {
+        name: new RegExp(proposal),
+      });
+      expect(within(row).getByRole("cell", { name: share })).toBeTruthy();
+      expect(within(row).getByRole("cell", { name: panels })).toBeTruthy();
+      expect(
+        within(row).getByRole("link", { name: proposal }).getAttribute("href"),
+      ).toBe(
+        `/governance?view=polls&round=2026-12-nu71&question=${question}#poll-comparison`,
+      );
+    }
   });
 
   it("opens a shared poll comparison link on the polls", () => {

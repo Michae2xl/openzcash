@@ -111,9 +111,6 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.subWide {
-  max-width: none;
-}
 .link {
   color: var(--accent-ink);
   font-size: 13px;
@@ -295,46 +292,6 @@
 .cell .link {
   display: inline-block;
   margin-top: 8px;
-}
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
-  margin: 10px 0 0;
-  font-size: 13.5px;
-}
-.links a {
-  color: var(--accent-ink);
-  white-space: nowrap;
-}
-
-/* Being decided now */
-.now {
-  grid-column: span 12;
-  padding: 28px 30px 30px;
-}
-.nowHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-}
-.when {
-  text-align: right;
-}
-.when strong {
-  display: block;
-  font-size: 28px;
-  font-weight: 520;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-}
-.when span {
-  color: var(--muted);
-  font-size: 13px;
 }
 .calendar {
   display: grid;
@@ -560,12 +517,6 @@
   }
   .answer {
     font-size: 19px;
-  }
-  .now {
-    padding: 22px 18px;
-  }
-  .when {
-    text-align: left;
   }
   .calendar {
     grid-template-columns: minmax(0, 1fr);
