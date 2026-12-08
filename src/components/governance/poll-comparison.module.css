@@ -436,3 +436,37 @@
     padding-block: 12px;
   }
 }
+
+/* Give long ZEC totals a full line beside the name on the narrowest phones. */
+@container views (max-width: 340px) {
+  .pair {
+    display: block;
+  }
+  .series {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .series + .series {
+    border-inline-start: 0;
+    border-top: 1px solid var(--stage-line);
+    padding-inline-start: 0;
+  }
+  .amount {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .panelName .picker,
+  .basis .picker {
+    gap: 5px;
+  }
+  .basis .picker {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .resultsHead {
+    column-gap: 7px;
+  }
+}
