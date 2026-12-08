@@ -1,5 +1,38 @@
 [
   {
+    "slug": "open-brl-privacidade-de-dados",
+    "title": "Open BRL e a privacidade de dados",
+    "summary": "Miris Bensiman examines who could see trades settled in Open BRL, the stablecoin announced by B3 and six financial institutions, and how Zcash viewing keys could protect investors’ positions while giving supervisors access.",
+    "received": "2026-12-08",
+    "byline": "Open Zcash Brasil",
+    "portuguese": "open-brl-data-privacy.pt",
+    "english": "open-brl-data-privacy.en",
+    "englishTitle": "Open BRL and data privacy",
+    "original": "/legal/brasil/open-brl-data-privacy.en.pdf",
+    "originalLanguage": "en",
+    "reference": "https://b3.com.br/pt_br/noticias/bolsa-e-seis-instituicoes-financeiras-se-unem-para-criar-stablecoin-em-reais.htm",
+    "referenceLabel": "B3 · Bolsa e seis instituições financeiras se unem para criar stablecoin em reais",
+    "topics": [
+      "Privacy",
+      "Regulation",
+      "Policy"
+    ],
+    "author": "Miris Bensiman",
+    "watermark": "/legal/brasil/report-watermark.webp",
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "url": "https://br.linkedin.com/in/miris-bensiman-digitalassetslawyer",
+        "icon": "/logos/social/linkedin.svg"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/miris_bensiman/",
+        "icon": "/logos/social/instagram.svg"
+      }
+    ]
+  },
+  {
     "slug": "stablecoin-sandwich-no-brasil",
     "title": "Stablecoins sandwich no centro do debate",
     "summary": "Miris Bensiman examines how Brazil’s central bank and market participants interpret the use of stablecoins in cross-border payments, alongside new Chainalysis data.",
