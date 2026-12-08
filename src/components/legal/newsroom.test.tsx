@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEGAL_ITEMS, LEGAL_SOURCES } from "@/lib/legal/curated";
-import { brazilReports, withLegalReadings } from "@/lib/legal/readings";
+import { brazilReports, readingPath, withLegalReadings } from "@/lib/legal/readings";
 import type { LegalFeed } from "@/lib/legal/types";
 const location = vi.hoisted(() => ({ query: "" }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(location.query) }));
@@ -61,9 +61,11 @@ describe("Legal newsroom", () => {
 
   it("opens the English edition from the featured report and the unfiltered update title", () => {
     const html = renderToStaticMarkup(<LegalPage feed={feed}/>);
-    const link = '<a href="/legal/read/stablecoin-sandwich-no-brasil?lang=en">Stablecoin sandwiches at the center of the debate</a>';
+    const { item } = brazilReports[0];
+    const path = readingPath(item);
+    const link = renderToStaticMarkup(<a href={path + "?lang=en"}>{item.title}</a>);
     expect(html.split(link)).toHaveLength(3);
-    expect(html).toMatch(/href="\/legal\/read\/stablecoin-sandwich-no-brasil" hrefLang="pt">Ler em português/i);
+    expect(html).toContain(`href="${path}" hrefLang="pt">Ler em português`);
     location.query = "language=pt&q=regulação";
     const list = renderToStaticMarkup(<LegalNewsroom feed={withLegalReadings(feed)}/>);
     expect(list).toContain("O início da regulação crypto no Brasil</a>");
