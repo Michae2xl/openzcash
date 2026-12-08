@@ -6,8 +6,9 @@ export const comparisonsSchema = z.object({
   schemaVersion: z.literal(1), checkedAt: z.iso.date(),
   rounds: z.array(z.object({
     id: z.string(), title: z.string(), resultDate: z.iso.date(), note: z.string(), defaultQuestion: z.string().optional(),
-    bodies: z.array(z.object({ id: z.string(), name: z.string(), unit: z.enum(["votes", "ZEC"]), decimals: z.number().int().min(0).max(8), rule: z.string(), participation: z.string(), sourceUrl: https, tallyUrl: https })),
-    questions: z.array(z.object({ id: z.string(), title: z.string(), options: z.array(z.object({ id: z.string(), label: z.string(), abstention: z.boolean().optional() })), weights: z.record(z.string(), z.array(z.string().regex(/^\d+$/).nullable())) })),
+    source: z.object({ label: z.string(), href: https }),
+    bodies: z.array(z.object({ id: z.string(), name: z.string(), unit: z.enum(["votes", "ZEC", "blocks"]), decimals: z.number().int().min(0).max(8), rule: z.string(), participation: z.string(), sourceUrl: https, tallyUrl: https })),
+    questions: z.array(z.object({ id: z.string(), title: z.string(), multipleSelections: z.boolean().optional(), options: z.array(z.object({ id: z.string(), label: z.string(), abstention: z.boolean().optional(), nonresponse: z.boolean().optional(), appliesTo: z.array(z.string()).min(1).optional() })), weights: z.record(z.string(), z.array(z.string().regex(/^\d+$/).nullable())) })),
   })),
 }).superRefine(({ rounds, checkedAt }, context) => {
   if (new Set(rounds.map(round => round.id)).size !== rounds.length) context.addIssue({ code: "custom", message: "Duplicate round" });
@@ -16,11 +17,21 @@ export const comparisonsSchema = z.object({
     if (round.defaultQuestion && !round.questions.some(question => question.id === round.defaultQuestion)) context.addIssue({ code: "custom", message: "Unknown default question" });
     const bodyIds = round.bodies.map(body => body.id);
     if (new Set(bodyIds).size !== bodyIds.length || bodyIds.length < 2) context.addIssue({ code: "custom", message: "A comparison needs distinct bodies" });
-    for (const body of round.bodies) if (body.unit === "votes" && body.decimals !== 0) context.addIssue({ code: "custom", message: "Member votes must be integers" });
+    for (const body of round.bodies) if (body.unit !== "ZEC" && body.decimals !== 0) context.addIssue({ code: "custom", message: "Member votes and blocks must be integers" });
     if (new Set(round.questions.map(question => question.id)).size !== round.questions.length) context.addIssue({ code: "custom", message: "Duplicate question" });
     for (const question of round.questions) {
       if (new Set(question.options.map(option => option.id)).size !== question.options.length) context.addIssue({ code: "custom", message: "Duplicate option" });
       if (Object.keys(question.weights).some(id => !bodyIds.includes(id))) context.addIssue({ code: "custom", message: "Unknown voting body" });
+      question.options.forEach((option, index) => {
+        const groups = option.appliesTo;
+        if (!groups) return;
+        if (new Set(groups).size !== groups.length || groups.some(id => !bodyIds.includes(id))) {
+          context.addIssue({ code: "custom", message: "Invalid groups for an option" });
+        }
+        if (bodyIds.some(id => !groups.includes(id) && question.weights[id]?.[index] !== null)) {
+          context.addIssue({ code: "custom", message: "An option outside a group's tally must have a null weight" });
+        }
+      });
       for (const id of bodyIds) if (question.weights[id]?.length !== question.options.length) context.addIssue({ code: "custom", message: "Every option needs a weight or explicit null" });
     }
   }
@@ -32,16 +43,21 @@ export type ComparisonQuestion = ComparisonRound["questions"][number];
 /** Each body keeps its own units and denominator; null is never an abstention. */
 export function questionResult(question: ComparisonQuestion, bodyId: string, excludeAbstentions: boolean) {
   const weights = question.weights[bodyId];
-  const complete = !!weights && weights.length === question.options.length && weights.every(weight => weight !== null);
-  const total = complete ? weights.reduce((sum, weight) => sum + BigInt(weight!), 0n) : null;
-  const denominator = total === null ? null : weights.reduce((sum, weight, index) => sum + (excludeAbstentions && question.options[index].abstention ? 0n : BigInt(weight!)), 0n);
-  const options = question.options.map((option, index) => {
-    const weight = weights?.[index] ?? null;
-    const included = !(excludeAbstentions && option.abstention);
-    const percent = included && denominator !== null && denominator > 0n && weight !== null ? Number((BigInt(weight) * 1000n + denominator / 2n) / denominator) / 10 : null;
-    return { ...option, weight, percent, included };
+  const rows = question.options.map((option, index) => {
+    const applicable = option.appliesTo?.includes(bodyId) ?? true;
+    const expressed = !option.abstention && !option.nonresponse;
+    return { ...option, weight: weights?.[index] ?? null, applicable, expressed, included: applicable && (!excludeAbstentions || expressed) };
   });
-  const candidates = complete ? options.filter(option => !option.abstention && option.weight !== null) : [];
+  const applicableRows = rows.filter(row => row.applicable);
+  const complete = applicableRows.length > 0 && applicableRows.every(row => row.weight !== null);
+  const total = complete ? applicableRows.reduce((sum, row) => sum + BigInt(row.weight!), 0n) : null;
+  const denominator = complete ? applicableRows.reduce((sum, row) => row.included ? sum + BigInt(row.weight!) : sum, 0n) : null;
+  const options = rows.map(row => {
+    const percent = row.included && denominator !== null && denominator > 0n && row.weight !== null
+      ? Number((BigInt(row.weight) * 1000n + denominator / 2n) / denominator) / 10 : null;
+    return { ...row, percent };
+  });
+  const candidates = complete ? options.filter(option => option.applicable && option.expressed) : [];
   const max = candidates.reduce((highest, option) => BigInt(option.weight!) > highest ? BigInt(option.weight!) : highest, 0n);
   const leaders = max > 0n ? candidates.filter(option => BigInt(option.weight!) === max).map(option => option.id) : [];
   return { total: total?.toString() ?? null, denominator: denominator?.toString() ?? null, options, leaders };

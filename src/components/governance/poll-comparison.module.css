@@ -147,6 +147,37 @@
 .series[data-series="1"] .amount {
   color: var(--gold);
 }
+.roster {
+  border-top: 1px solid var(--stage-line);
+  margin-top: 8px;
+  font-size: 13px;
+}
+.roster summary,
+.roster a {
+  min-height: 44px;
+  align-content: center;
+  padding-block: 10px;
+}
+.roster summary {
+  cursor: pointer;
+  color: var(--stage-dim);
+}
+.roster ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.roster a {
+  display: block;
+  color: var(--stage-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.roster > a { color: var(--gold); }
+.roster :is(summary, a):focus-visible { outline-color: var(--gold); }
 .resultsHead {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

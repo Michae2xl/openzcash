@@ -84,6 +84,15 @@ export function PollComparison() {
     body,
     ...questionResult(question, body.id, exclude),
   }));
+  const hasMiners = bodies.some((body) => body.unit === "blocks");
+  const unitFor = (body: ComparisonRound["bodies"][number]) =>
+    question.multipleSelections && body.unit === "votes" ? "selections" : body.unit;
+  const visibleOptions = question.options
+    .map((option, index) => ({ option, index }))
+    .filter(({ index }) => results.some((result) => result.options[index].applicable));
+  const hasBasisChoice = visibleOptions.some(
+    ({ option }) => option.abstention || option.nonresponse,
+  );
   const [left, right] = results;
   const aligned =
     left.leaders.length === 1 &&
@@ -94,7 +103,9 @@ export function PollComparison() {
     : undefined;
   const tied = results.filter((result) => result.leaders.length > 1);
   let comparison = "The panels have different leading options.";
-  if (results.some((result) => result.leaders.length === 0))
+  if (hasMiners)
+    comparison = "Miner sentiment is measured in blocks. Each block could signal once per question.";
+  else if (results.some((result) => result.leaders.length === 0))
     comparison = "A leading option could not be established for both panels.";
   else if (tied.length)
     comparison = `Tied for the lead in ${tied.map((result) => result.body.name).join(" and ")}.`;
@@ -168,7 +179,7 @@ export function PollComparison() {
           </h2>
         </header>
         <section className={styles.ballots} aria-labelledby="comparison-panels">
-          <h3 id="comparison-panels">Compare panels</h3>
+          <h3 id="comparison-panels">Compare voting groups</h3>
           <div className={styles.pair}>
             {results.map((result, index) => {
               const choices = round.bodies.filter(
@@ -204,7 +215,7 @@ export function PollComparison() {
                     {result.denominator !== null && (
                       <>
                         {" "}
-                        <small>{result.body.unit}</small>
+                        <small>{unitFor(result.body)}</small>
                       </>
                     )}
                   </p>
@@ -212,21 +223,38 @@ export function PollComparison() {
               );
             })}
           </div>
+          <details className={styles.roster} key={round.id}>
+            <summary>All {round.bodies.length} voting groups</summary>
+            <ul>
+              {round.bodies.map((body) => (
+                <li key={body.id}>
+                  <a href={body.sourceUrl} target="_blank" rel="noreferrer">
+                    {body.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href={round.source.href} target="_blank" rel="noreferrer">
+              {round.source.label} ↗
+            </a>
+          </details>
         </section>
       </div>
       <div className={styles.resultsHead}>
         <h3>Vote shares</h3>
-        <div className={styles.basis}>
-          <Picker
-            label="Percentage basis"
-            value={exclude ? "expressed" : "recorded"}
-            text={exclude ? "Exclude abstentions" : "Include abstentions"}
-            onChange={(value) => select("basis", value)}
-          >
-            <option value="recorded">Include abstentions</option>
-            <option value="expressed">Exclude abstentions</option>
-          </Picker>
-        </div>
+        {hasBasisChoice && (
+          <div className={styles.basis}>
+            <Picker
+              label="Percentage basis"
+              value={exclude ? "expressed" : "recorded"}
+              text={exclude ? "Expressed choices" : "All recorded"}
+              onChange={(value) => select("basis", value)}
+            >
+              <option value="recorded">All recorded</option>
+              <option value="expressed">Expressed choices</option>
+            </Picker>
+          </div>
+        )}
         <p role="status">{comparison}</p>
       </div>
       <table
@@ -248,9 +276,9 @@ export function PollComparison() {
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {question.options.map(
-            (option, index) =>
-              (!exclude || !option.abstention) && (
+          {visibleOptions.map(
+            ({ option, index }) =>
+              results.some((result) => result.options[index].included) && (
                 <tr role="row" key={option.id}>
                   <th role="rowheader" scope="row">
                     {option.label}
@@ -263,11 +291,11 @@ export function PollComparison() {
                           {result.body.name}
                         </span>
                         <strong>
-                          {formatVoteShare(
+                          {value.applicable ? formatVoteShare(
                             value.percent,
                             value.weight,
                             result.denominator,
-                          )}
+                          ) : "Not tallied"}
                         </strong>
                         {value.percent !== null && (
                           <span className={styles.track} aria-hidden="true">
@@ -288,41 +316,42 @@ export function PollComparison() {
         </tbody>
       </table>
       <p id="comparison-basis" className={styles.note}>
-        Each percentage uses that panel’s{" "}
-        {exclude
-          ? "total excluding abstentions"
-          : "total including abstentions"}{" "}
-        for this question. A participant could vote on multiple questions.
+        {question.multipleSelections
+          ? "Member percentages use all model selections. A member could select several models. Coinholder percentages use the ZEC cast on this question."
+          : hasMiners && !exclude
+            ? "Miner percentages use all eligible blocks, including explicit abstentions and blocks without an answer. Each other group uses its own recorded total."
+            : exclude
+              ? "Percentages use the expressed choices in each group. Abstentions and unanswered ballots or blocks are excluded."
+              : "Percentages use each group’s recorded total for this question, including any tallied abstentions."}
       </p>
       <details className={styles.details}>
         <summary>
-          Verify the numbers <span>Exact tallies, rules &amp; sources</span>
+          Verify the numbers <span>Published tallies, rules &amp; sources</span>
         </summary>
         <div className={styles.evidence}>
           <table className={styles.raw}>
             <caption>
-              {question.title} · all options, including abstentions
+              {question.title} · all options
             </caption>
             <thead>
               <tr>
                 <th scope="col">Option</th>
                 {bodies.map((body) => (
                   <th scope="col" key={body.id}>
-                    {body.name} · {body.unit}
+                    {body.name} · {unitFor(body)}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {question.options.map((option, index) => (
+              {visibleOptions.map(({ option, index }) => (
                 <tr key={option.id}>
                   <th scope="row">{option.label}</th>
-                  {bodies.map((body) => (
+                  {results.map(({ body, options }) => (
                     <td key={body.id}>
-                      {formatVotingWeight(
-                        question.weights[body.id][index],
-                        body.decimals,
-                      )}
+                      {options[index].applicable
+                        ? formatVotingWeight(options[index].weight, body.decimals)
+                        : "Not tallied"}
                     </td>
                   ))}
                 </tr>

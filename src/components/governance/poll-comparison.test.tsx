@@ -65,6 +65,37 @@ describe("governance poll comparison", () => {
     expect(raw.textContent).toContain("Abstain");
   });
 
+  it("links the complete NU7.1 roster and shows unanswered blocks only for miners", () => {
+    const select = open("view=polls&question=future-fund");
+    const roster = screen.getByText("All 7 voting groups").closest("details")!;
+    fireEvent.click(roster.querySelector("summary")!);
+    expect(within(roster).getByRole("link", { name: "Miners" }).getAttribute("href")).toContain("#miner-sentiment");
+    expect(within(roster).getByRole("link", { name: /Shielded Labs/ }).getAttribute("href")).toContain("#poll-results");
+    const table = screen.getByRole("table", { name: /Option shares/ });
+    expect(within(table).queryByText("No answer")).toBeNull();
+    select("Second panel", "miners");
+    expect(shares("No answer")).toEqual(["Not tallied", "77.8%"]);
+    const raw = screen.getByRole("table", { name: /all options/, hidden: true });
+    expect(raw.textContent).toContain("29,901");
+    select("Percentage basis", "expressed");
+    expect(within(table).queryByText("No answer")).toBeNull();
+    expect(shares("Support")).toEqual(["60.8%", "100.0%"]);
+    expect(raw.textContent).toContain("29,901");
+  });
+
+  it("keeps the group-specific tally labels and multiple-selection units visible", () => {
+    const select = open("view=polls&round=2026-09-nu7-scope&question=blocks&compare=brasil");
+    expect(shares("Abstention")).toEqual(["15.6%", "Not tallied"]);
+    select("Published round", "2025-05-dev-fund");
+    expect(screen.getByText("selections")).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: "Percentage basis" })).toBeNull();
+    select("Second panel", "zac");
+    expect(shares("Community and Coinholder")).toEqual(["32.3%", "38.9%"]);
+    select("Question", "devfund-priority");
+    expect(screen.getByRole("combobox", { name: "Percentage basis" })).toBeTruthy();
+    expect(shares("Yes")).toEqual(["51.6%", "54.2%"]);
+  });
+
   it("keeps both selections when a second change precedes the URL rerender", () => {
     open("view=polls");
     fireEvent.change(screen.getByRole("combobox", { name: "First panel" }), {
