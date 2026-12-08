@@ -198,6 +198,7 @@
   margin-inline: auto 2px;
 }
 .amount {
+  text-align: center;
   font-size: clamp(17px, 5.4cqi, 26px);
   line-height: 1.25;
   letter-spacing: -0.035em;
@@ -511,18 +512,9 @@
   .pairHeading h3 { font-size: 17px; }
 }
 @container voting-groups (max-width: 275px) {
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .pair .series {
-    grid-area: auto;
-    grid-template: auto / minmax(0, 1fr) minmax(0, 0.9fr);
-    align-items: center;
-    gap: 8px;
-  }
-  .versus { display: none; }
-  .amount { text-align: end; font-size: 16px; }
+  .pair { column-gap: 4px; }
+  .panelName .picker { padding-inline: 6px; gap: 4px; }
+  .amount { font-size: 16px; }
 }
 @container views (max-width: 340px) {
   .basis .picker {
