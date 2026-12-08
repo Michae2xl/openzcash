@@ -40,6 +40,7 @@ describe("governance views", () => {
 
   it("keeps shared poll comparison links on the polls view", () => {
     expect(resolveView(params("question=sprout"))).toBe("polls");
+    expect(resolveView(params("compare=zechub"))).toBe("polls");
     expect(resolveView(params("basis=expressed"))).toBe("polls");
     expect(resolveView(params("round=nu7-scope"))).toBe("polls");
   });

@@ -39,7 +39,7 @@
   flex: 0 1 310px;
 }
 
-.page:has([data-view="now"]:not([hidden])) .decision {
+.page:has(:is([data-view="now"], [data-view="polls"]):not([hidden])) .decision {
   display: none;
 }
 

@@ -21,7 +21,7 @@ export const DEFAULT_VIEW: ViewId = "how";
  * parameter added there and missing here would open such a link on the
  * default view.
  */
-const POLL_PARAMETERS = ["round", "question", "basis", "panel"] as const;
+const POLL_PARAMETERS = ["round", "question", "basis", "panel", "compare"] as const;
 
 interface QueryReader {
   get(name: string): string | null;

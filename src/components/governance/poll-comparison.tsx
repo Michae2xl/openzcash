@@ -1,129 +1,358 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { comparisons, formatVotingWeight, formatVoteShare, questionResult } from "@/lib/governance/comparisons";
+import {
+  type ComparisonRound,
+  comparisons,
+  formatVotingWeight,
+  formatVoteShare,
+  questionResult,
+} from "@/lib/governance/comparisons";
 import styles from "./poll-comparison.module.css";
+
+const publishedDate = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// Keep the native picker (including its mobile sheet and keyboard behavior)
+// over a wrapping label so a long question or panel name is always legible.
+function Picker({
+  label,
+  value,
+  text,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  text: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <span className={styles.picker}>
+      <span aria-hidden="true">{text}</span>
+      <i className={styles.chevron} aria-hidden="true" />
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {children}
+      </select>
+    </span>
+  );
+}
+
+function panelPair(
+  round: ComparisonRound,
+  params: Pick<URLSearchParams, "get">,
+) {
+  const first =
+    round.bodies.find((body) => body.id === params.get("panel")) ??
+    round.bodies.find((body) => body.unit === "votes") ??
+    round.bodies[0];
+  const otherBodies = round.bodies.filter((body) => body !== first);
+  const second =
+    otherBodies.find((body) => body.id === params.get("compare")) ??
+    otherBodies.find((body) => body.unit === "ZEC") ??
+    otherBodies[0];
+  return [first, second] as const;
+}
 
 export function PollComparison() {
   const params = useSearchParams();
   const exclude = params.get("basis") === "expressed";
-  const namedRound = comparisons.rounds.find(item => item.id === params.get("round"));
+  const namedRound = comparisons.rounds.find(
+    (item) => item.id === params.get("round"),
+  );
   // Older links selected a question before there was a round selector.
-  const linkedRound = comparisons.rounds.find(item => item.questions.some(q => q.id === params.get("question")));
+  const linkedRound = comparisons.rounds.find((item) =>
+    item.questions.some((q) => q.id === params.get("question")),
+  );
   const round = namedRound ?? linkedRound ?? comparisons.rounds[0];
   const questionId = params.get("question") ?? round.defaultQuestion;
-  const question = round.questions.find(item => item.id === questionId) ?? round.questions[0];
-  const panels = round.bodies.filter(body => body.unit === "votes");
-  const selected = panels.find(body => body.id === params.get("panel")) ?? panels[0];
-  const bodies = round.bodies.filter(body => body.unit === "ZEC" || body === selected);
-  const results = bodies.map(body => ({ body, ...questionResult(question, body.id, exclude) }));
-  const complete = results.every(result => result.leaders.length === 1);
-  const aligned = complete && results.every(result => result.leaders[0] === results[0].leaders[0]);
+  const question =
+    round.questions.find((item) => item.id === questionId) ??
+    round.questions[0];
+  const bodies = panelPair(round, params);
+  const results = bodies.map((body) => ({
+    body,
+    ...questionResult(question, body.id, exclude),
+  }));
+  const [left, right] = results;
+  const aligned =
+    left.leaders.length === 1 &&
+    right.leaders.length === 1 &&
+    left.leaders[0] === right.leaders[0];
+  const sharedLeader = aligned
+    ? question.options.find((option) => option.id === left.leaders[0])
+    : undefined;
+  const tied = results.filter((result) => result.leaders.length > 1);
+  let comparison = "The panels have different leading options.";
+  if (results.some((result) => result.leaders.length === 0))
+    comparison = "A leading option could not be established for both panels.";
+  else if (tied.length)
+    comparison = `Tied for the lead in ${tied.map((result) => result.body.name).join(" and ")}.`;
+  else if (sharedLeader)
+    comparison = `“${sharedLeader.label}” leads in both panels.`;
 
   function select(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
+    if (key === "panel" || key === "compare") {
+      // A second native change can arrive before Next renders the first one.
+      const [first, second] = panelPair(round, next);
+      next.set("panel", first.id);
+      next.set("compare", second.id);
+    }
     next.set(key, value);
     if (key === "round") {
       next.delete("question");
       next.delete("panel");
+      next.delete("compare");
     }
-    window.history.replaceState(null, "", `?${next.toString()}#poll-comparison`);
+    window.history.replaceState(
+      null,
+      "",
+      `?${next.toString()}#poll-comparison`,
+    );
   }
 
   return (
-    <section className={styles.panel} id="poll-comparison" aria-labelledby="comparison-title">
-      <div className={styles.heading}>
-        <div>
-          <h2 id="comparison-title">How the panels voted</h2>
-          {comparisons.rounds.length === 1 && <p>{round.title}</p>}
-        </div>
-        <span className={styles.reviewed}>Results published <time dateTime={round.resultDate}>{round.resultDate}</time></span>
+    <section
+      className={styles.panel}
+      id="poll-comparison"
+      aria-label="How the panels voted"
+    >
+      <div className={styles.hero}>
+        <header className={styles.intro}>
+          <div className={styles.round}>
+            <Picker
+              label="Published round"
+              value={round.id}
+              text={round.title}
+              onChange={(value) => select("round", value)}
+            >
+              {comparisons.rounds.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </Picker>
+          </div>
+          <p className={styles.metadata}>
+            Question {round.questions.indexOf(question) + 1} of{" "}
+            {round.questions.length}
+            <span aria-hidden="true"> · </span> Published{" "}
+            <time dateTime={round.resultDate}>
+              {publishedDate.format(new Date(round.resultDate))}
+            </time>
+          </p>
+          <h2 aria-label={question.title} className={styles.question}>
+            <Picker
+              label="Question"
+              value={question.id}
+              text={question.title}
+              onChange={(value) => select("question", value)}
+            >
+              {round.questions.map((item, index) => (
+                <option key={item.id} value={item.id}>
+                  Q{index + 1} · {item.title}
+                </option>
+              ))}
+            </Picker>
+          </h2>
+        </header>
+        <section className={styles.ballots} aria-labelledby="comparison-panels">
+          <h3 id="comparison-panels">Compare panels</h3>
+          <div className={styles.pair}>
+            {results.map((result, index) => {
+              const choices = round.bodies.filter(
+                (body) => body !== bodies[1 - index],
+              );
+              return (
+                <div key={index} className={styles.series} data-series={index}>
+                  <div className={styles.panelName}>
+                    {choices.length > 1 ? (
+                      <Picker
+                        label={index === 0 ? "First panel" : "Second panel"}
+                        value={result.body.id}
+                        text={result.body.name}
+                        onChange={(value) =>
+                          select(index === 0 ? "panel" : "compare", value)
+                        }
+                      >
+                        {choices.map((body) => (
+                          <option key={body.id} value={body.id}>
+                            {body.name}
+                          </option>
+                        ))}
+                      </Picker>
+                    ) : (
+                      <span>{result.body.name}</span>
+                    )}
+                  </div>
+                  <p className={styles.amount}>
+                    {formatVotingWeight(
+                      result.denominator,
+                      result.body.decimals,
+                    )}
+                    {result.denominator !== null && (
+                      <>
+                        {" "}
+                        <small>{result.body.unit}</small>
+                      </>
+                    )}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
-
-      <div className={styles.controls}>
-        {comparisons.rounds.length > 1 && (
-          <label>Published round
-            <select value={round.id} onChange={event => select("round", event.target.value)}>
-              {comparisons.rounds.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-          </label>
-        )}
-        <label>Question
-          <select value={question.id} onChange={event => select("question", event.target.value)}>
-            {round.questions.map((item, index) => <option key={item.id} value={item.id}>Q{index + 1} · {item.title}</option>)}
-          </select>
-        </label>
-        {panels.length > 1 && <label>Compare coinholders with
-          <select value={selected.id} onChange={event => select("panel", event.target.value)}>
-            {panels.map(panel => <option key={panel.id} value={panel.id}>{panel.name}</option>)}
-          </select>
-        </label>}
-        <label>Percentage basis
-          <select value={exclude ? "expressed" : "recorded"} onChange={event => select("basis", event.target.value)}>
+      <div className={styles.resultsHead}>
+        <h3>Vote shares</h3>
+        <div className={styles.basis}>
+          <Picker
+            label="Percentage basis"
+            value={exclude ? "expressed" : "recorded"}
+            text={exclude ? "Exclude abstentions" : "Include abstentions"}
+            onChange={(value) => select("basis", value)}
+          >
             <option value="recorded">Include abstentions</option>
             <option value="expressed">Exclude abstentions</option>
-          </select>
-        </label>
-      </div>
-
-      <div className={styles.readout} aria-live="polite" aria-atomic="true">
-        <h3>{question.title}</h3>
-        <span>{complete ? aligned ? "Same leading option" : "Different leading options" : "No single leader established"}</span>
-      </div>
-
-      <div className={styles.chart}>
-        <table aria-label={`Option shares for ${question.title}`} aria-describedby="comparison-basis comparison-caveat">
-          <colgroup><col className={styles.optionColumn} />{results.map(result => <col key={result.body.id} />)}</colgroup>
-          <thead>
-            <tr>
-              <th scope="col" className={styles.optionHeader}>Option<span>Share within each panel</span></th>
-              {results.map(result => (
-                <th scope="col" key={result.body.id} data-body={result.body.id}>
-                  <span className={styles.bodyName}><i aria-hidden="true" />{result.body.name}</span>
-                  <strong className={styles.total}>{formatVotingWeight(result.denominator, result.body.decimals)} <small>{result.body.unit}</small></strong>
-                  <span className={styles.rule}>{result.body.unit === "votes" ? "Member ballots" : "ZEC-weighted"}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {question.options.filter(option => !exclude || !option.abstention).map(option => (
-              <tr key={option.id} data-abstention={option.abstention || undefined}>
-                <th scope="row">{option.label}</th>
-                {results.map(result => {
-                  const value = result.options.find(item => item.id === option.id)!;
-                  const leading = result.leaders.includes(option.id);
-                  return (
-                    <td key={result.body.id} data-body={result.body.id} data-leading={leading || undefined}>
-                      <div className={styles.barRow}>
-                        <div className={styles.track} aria-hidden="true"><i style={{ width: `${value.percent ?? 0}%`, minWidth: value.percent !== null && value.weight !== null && BigInt(value.weight) > 0n ? 1 : 0 }} /></div>
-                        <strong>{formatVoteShare(value.percent, value.weight, result.denominator)}</strong>
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p id="comparison-basis" className={styles.basis}>Totals and percentages {exclude ? "exclude" : "include"} abstentions for this question.</p>
-      <p id="comparison-caveat" className={styles.caveat}>Each column uses its own total. A participant could vote on multiple questions.</p>
-
-      <details className={styles.details}>
-        <summary>Verify the numbers <span>Exact tallies, rules & sources</span></summary>
-        <div className={styles.rawTable}>
-          <table>
-            <caption>{question.title} · all options, including abstentions</caption>
-            <thead><tr><th scope="col">Option</th>{bodies.map(body => <th scope="col" key={body.id}>{body.name} · {body.unit}</th>)}</tr></thead>
-            <tbody>{question.options.map((option, index) => <tr key={option.id}><th scope="row">{option.label}</th>{bodies.map(body => <td key={body.id}>{formatVotingWeight(question.weights[body.id][index], body.decimals)}</td>)}</tr>)}</tbody>
-          </table>
+          </Picker>
         </div>
-        <div className={styles.sourceGrid}>
-          {bodies.map(body => <div key={body.id}><h3>{body.name}</h3><p>{body.rule} {body.participation}</p><a href={body.sourceUrl} target="_blank" rel="noreferrer">Published results ↗</a> · <a href={body.tallyUrl} target="_blank" rel="noreferrer">Original tally ↗</a></div>)}
+        <p role="status">{comparison}</p>
+      </div>
+      <table
+        className={styles.shares}
+        role="table"
+        aria-label={`Option shares for ${question.title}`}
+        aria-describedby="comparison-basis"
+      >
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">
+              Option
+            </th>
+            {bodies.map((body) => (
+              <th role="columnheader" scope="col" key={body.id}>
+                {body.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {question.options.map(
+            (option, index) =>
+              (!exclude || !option.abstention) && (
+                <tr role="row" key={option.id}>
+                  <th role="rowheader" scope="row">
+                    {option.label}
+                  </th>
+                  {results.map((result, side) => {
+                    const value = result.options[index];
+                    return (
+                      <td role="cell" key={result.body.id} data-series={side}>
+                        <span className={styles.mobileName} aria-hidden="true">
+                          {result.body.name}
+                        </span>
+                        <strong>
+                          {formatVoteShare(
+                            value.percent,
+                            value.weight,
+                            result.denominator,
+                          )}
+                        </strong>
+                        {value.percent !== null && (
+                          <span className={styles.track} aria-hidden="true">
+                            <i
+                              style={{
+                                width: `${value.percent}%`,
+                                minWidth: value.weight !== "0" ? 1 : 0,
+                              }}
+                            />
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ),
+          )}
+        </tbody>
+      </table>
+      <p id="comparison-basis" className={styles.note}>
+        Each percentage uses that panel’s{" "}
+        {exclude
+          ? "total excluding abstentions"
+          : "total including abstentions"}{" "}
+        for this question. A participant could vote on multiple questions.
+      </p>
+      <details className={styles.details}>
+        <summary>
+          Verify the numbers <span>Exact tallies, rules &amp; sources</span>
+        </summary>
+        <div className={styles.evidence}>
+          <table className={styles.raw}>
+            <caption>
+              {question.title} · all options, including abstentions
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                {bodies.map((body) => (
+                  <th scope="col" key={body.id}>
+                    {body.name} · {body.unit}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {question.options.map((option, index) => (
+                <tr key={option.id}>
+                  <th scope="row">{option.label}</th>
+                  {bodies.map((body) => (
+                    <td key={body.id}>
+                      {formatVotingWeight(
+                        question.weights[body.id][index],
+                        body.decimals,
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className={styles.sources}>
+            {bodies.map((body) => (
+              <section key={body.id} aria-label={body.name}>
+                <h4>{body.name}</h4>
+                <p>
+                  {body.rule} {body.participation}
+                </p>
+                <a href={body.sourceUrl} target="_blank" rel="noreferrer">
+                  Published results ↗
+                </a>
+                <a href={body.tallyUrl} target="_blank" rel="noreferrer">
+                  Original tally ↗
+                </a>
+              </section>
+            ))}
+          </div>
         </div>
         <p>{round.note}</p>
-        <p>Do not add weights across questions: the same voting weight may participate more than once. These shares do not represent all Zcash users. Matching choices or amounts do not identify voters or establish coordination.</p>
+        <p>
+          Do not add weights across questions: the same voting weight may
+          participate more than once. These shares do not represent all Zcash
+          users. Matching choices or amounts do not identify voters or establish
+          coordination.
+        </p>
       </details>
     </section>
   );
