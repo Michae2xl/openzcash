@@ -39,6 +39,10 @@
   flex: 0 1 310px;
 }
 
+.page:has([data-view="now"]:not([hidden])) .decision {
+  display: none;
+}
+
 .heading .decision > p {
   display: flex;
   flex-wrap: wrap;

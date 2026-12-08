@@ -1,6 +1,13 @@
 import type { SourceLink } from "./decisions";
 
+const lockboxTerm = "ZCG would fund grants from its remaining treasury. The draft gives ZCG up to 30 days after mainnet activation to credit 50,000 ZEC to the Network Sustainability Mechanism.";
+const panelSplit = "ZecHub split 11 to 11 on the lockbox, with one abstention. The organizers ruled out a runoff.";
+const minerSignals = "Of 38,451 blocks in the miner poll, 8,548 signaled opposition to the 20-second target and 29,901 carried no ballot.";
+
 export const NU71_RESULT = {
+  lockboxTerm,
+  panelSplit,
+  minerSignals,
   date: "2026-12-01",
   announcement: {
     label: "Organizers’ decision",
@@ -12,8 +19,8 @@ export const NU71_RESULT = {
   },
   blockTimeDraft: { label: "ZIP 223", href: "https://zips.z.cash/zip-0223" },
   summary: "The five coordinating organizations found rough consensus for the Future Dev and Legal Defense Fund Lockbox and a 20-second block target. Engineering teams will coordinate implementation and set an activation date.",
-  funding: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. At NU7.1 activation, the 8% would start flowing into a separate lockbox through the third halving. ZCG would fund grants from its remaining treasury. The draft gives ZCG up to 30 days after mainnet activation to credit 50,000 ZEC to the Network Sustainability Mechanism.",
-  panels: "The lockbox drew 99.2% support by participating ZEC and a majority in four of five panels. ZecHub split 11 to 11 with one abstention. The organizers ruled out a runoff. All five panels and 98.5% of participating ZEC supported 20-second blocks. Of 38,451 blocks in the miner poll, 8,548 signaled opposition to that change and 29,901 carried no ballot.",
+  funding: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. At NU7.1 activation, the 8% would start flowing into a separate lockbox through the third halving. " + lockboxTerm,
+  panels: "The lockbox drew 99.2% support by participating ZEC and a majority in four of five panels. " + panelSplit + " All five panels and 98.5% of participating ZEC supported 20-second blocks. " + minerSignals,
 };
 
 const timeline = {

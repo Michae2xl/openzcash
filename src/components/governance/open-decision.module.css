@@ -1,0 +1,332 @@
+.brief {
+  --pad: clamp(20px, 3.3cqi, 42px);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.lead,
+.evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+.lead {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.intro,
+.funding {
+  padding: var(--pad);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.meta > span,
+.funding h3,
+.sources dt {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.meta > span {
+  padding-inline-end: 12px;
+  border-inline-end: 1px solid var(--line-strong);
+  color: var(--accent-ink);
+}
+.intro h2 {
+  max-width: 17ch;
+  margin: 17px 0 12px;
+  font-size: clamp(32px, 4.25cqi, 52px);
+  line-height: 1.03;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid var(--accent-muted);
+  border-radius: 20px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.summary {
+  max-width: 55ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 17px 0 16px;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.brief a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.brief :is(a, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.funding {
+  background: var(--stage);
+  color: var(--stage-ink);
+}
+.funding h3 {
+  color: var(--stage-dim);
+}
+.amount {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+}
+.amount strong {
+  color: var(--gold);
+  font-size: clamp(52px, 5.5cqi, 68px);
+  font-weight: 550;
+  letter-spacing: -0.07em;
+  line-height: 1.1;
+}
+.amount strong span {
+  font-size: 0.58em;
+  margin-inline-start: 3px;
+}
+.amount > span,
+.funding > p {
+  color: var(--stage-dim);
+  font-size: 13px;
+}
+.scale {
+  height: 8px;
+  margin: 9px 0 19px;
+  background: linear-gradient(to right, var(--gold) 8%, var(--stage-line) 8%);
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(4% - 2px),
+    transparent calc(4% - 2px) 4%
+  );
+}
+.route {
+  display: grid;
+  gap: 12px;
+}
+.route > div {
+  position: relative;
+  padding-inline-start: 18px;
+}
+.route > div::before {
+  position: absolute;
+  content: "";
+  top: 5px;
+  inset-inline-start: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: var(--stage);
+}
+.route > div:first-child::before {
+  background: var(--gold);
+}
+.route > div:first-child::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 15px;
+  bottom: -14px;
+  border-inline-start: 1px dotted var(--stage-dim);
+}
+.route dt {
+  color: var(--stage-dim);
+  font-size: 12px;
+}
+.route dd {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 550;
+  margin-top: 2px;
+}
+.funding > p {
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+.details > summary {
+  width: fit-content;
+  padding-block: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 550;
+  list-style: revert;
+}
+.details > p {
+  max-width: 66ch;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.funding .details > p {
+  color: var(--stage-dim);
+}
+.evidence {
+  gap: var(--pad);
+  padding: 28px 0;
+}
+.evidence h3,
+.history h3 {
+  margin: 0;
+  font-size: clamp(21px, 2.3cqi, 27px);
+  font-weight: 590;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.votes {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+}
+.votes thead th,
+.sources dt {
+  color: var(--muted);
+}
+.votes thead th {
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+.votes :is(td, th) {
+  padding: 9px 0 9px 12px;
+  text-align: end;
+  background: transparent;
+  letter-spacing: normal;
+  border-bottom: 1px solid var(--line);
+}
+.votes tr > :first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.votes tbody th {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+.votes a {
+  display: inline-block;
+  color: var(--ink);
+  padding-block: 4px;
+}
+.votes a span {
+  color: var(--accent-ink);
+}
+.votes td {
+  font-size: clamp(20px, 2.2cqi, 26px);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.denominator {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--muted);
+}
+.note,
+.historyHead p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sources {
+  padding-inline-start: var(--pad);
+  border-inline-start: 1px solid var(--line);
+}
+.sources dl {
+  margin: 16px 0 9px;
+  display: grid;
+  gap: 10px;
+}
+.sources dt {
+  margin-bottom: 2px;
+}
+.sources dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.sources a {
+  display: inline-block;
+  padding-block: 3px;
+  color: var(--accent-ink);
+  font-size: 14px;
+}
+.history {
+  border-top: 1px solid var(--line-strong);
+  padding: 22px 0 8px;
+}
+.historyHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.historyHead span {
+  padding-inline: 3px;
+}
+@container views (max-width: 700px) {
+  .lead,
+  .evidence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro h2 {
+    max-width: 23ch;
+  }
+  .intro,
+  .funding {
+    padding: 20px;
+  }
+  .summary {
+    margin: 12px 0 5px;
+  }
+  .evidence {
+    gap: 20px;
+    padding-block: 22px;
+  }
+  .sources {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+    padding: 20px 0 0;
+  }
+  .votes :is(td, th) {
+    padding-inline-start: 6px;
+  }
+  .votes thead th {
+    max-width: 9ch;
+  }
+  .sources a,
+  .details > summary {
+    padding-block: 12px;
+  }
+}
