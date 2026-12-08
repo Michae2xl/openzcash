@@ -82,9 +82,8 @@ function VotingResults({ round }: { round: ComparisonRound }) {
                 <td>
                   {complete ? (
                     <>
-                      {inFavor}
+                      {inFavor}{" "}
                       <span className={styles.denominator}>
-                        {" "}
                         of {panels.length}
                       </span>
                     </>
