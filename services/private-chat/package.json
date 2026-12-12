@@ -17,10 +17,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@matrix-org/matrix-sdk-crypto-wasm": "19.0.1",
+    "@matrix-org/matrix-sdk-crypto-wasm": "19.2.0",
     "@nymproject/nym-client-wasm": "1.4.1",
     "libsodium-wrappers": "^0.8.4",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
@@ -35,12 +35,12 @@
     "@types/react-dom": "^19",
     "@types/ws": "8.18.2",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "fake-indexeddb": "6.2.8",
+    "eslint-config-next": "16.5.1",
+    "fake-indexeddb": "6.2.9",
     "jsdom": "31.0.1",
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
