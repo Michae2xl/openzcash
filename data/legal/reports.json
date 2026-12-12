@@ -1,5 +1,38 @@
 [
   {
+    "slug": "stablecoins-regulacao-privacidade-camara",
+    "title": "Stablecoins, regulação e privacidade",
+    "summary": "Miris Bensiman covers the stablecoin debate in Brazil’s Chamber of Deputies and explains how viewing keys let users share transactions with auditors while keeping their financial records private.",
+    "received": "2026-12-12",
+    "byline": "Open Zcash Brasil",
+    "portuguese": "stablecoins-public-hearing.pt",
+    "english": "stablecoins-public-hearing.en",
+    "englishTitle": "Stablecoins, regulation and privacy",
+    "original": "/legal/brasil/stablecoins-public-hearing.en.pdf",
+    "originalLanguage": "en",
+    "reference": "https://www.camara.leg.br/evento-legislativo/85547",
+    "referenceLabel": "Câmara dos Deputados · Comissão de Finanças e Tributação · Audiência pública de 10/12/2026",
+    "topics": [
+      "Privacy",
+      "Regulation",
+      "Policy"
+    ],
+    "author": "Miris Bensiman",
+    "watermark": "/legal/brasil/report-watermark.webp",
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "url": "https://br.linkedin.com/in/miris-bensiman-digitalassetslawyer",
+        "icon": "/logos/social/linkedin.svg"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/miris_bensiman/",
+        "icon": "/logos/social/instagram.svg"
+      }
+    ]
+  },
+  {
     "slug": "open-brl-privacidade-de-dados",
     "title": "Open BRL e a privacidade de dados",
     "summary": "Miris Bensiman examines who could see trades settled in Open BRL, the stablecoin announced by B3 and six financial institutions, and how Zcash viewing keys could protect investors’ positions while giving supervisors access.",

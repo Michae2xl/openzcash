@@ -1,0 +1,57 @@
+{
+  "title": "Stablecoins regulação e privacidade: o que foi debatido na Audiência Pública na Câmara dos Deputados",
+  "pdf": "/legal/brasil/stablecoins-public-hearing.pt.pdf",
+  "sections": [
+    {
+      "heading": "A audiência na Câmara dos Deputados",
+      "blocks": [
+        "No dia 10 de dezembro de 2026, a Comissão de Finanças e Tributação da Câmara dos Deputados realizou uma audiência pública para discutir os impactos econômicos, regulatórios, tributários e concorrenciais das inovações normativas relativas aos ativos virtuais no Brasil, disciplinadas pelas Resoluções BCB 519, 520 e 521.",
+        "O foco da audiência pública foi o uso de stablecoins no mercado de câmbio como infraestrutura de liquidação, de pagamentos e de transferências internacionais. O requerimento foi do deputado Murilo Galdino (Republicanos-PB), e a sessão foi conduzida pelo deputado Capitão Alberto Neto (PL-AM). Apesar de convidados e de serem de extrema importância para o debate, o Banco Central, a Comissão de Valores Mobiliários, a Receita Federal, o Ministério da Fazenda e o Ministério Público Federal declinaram do convite.",
+        "Estiveram presentes Rodrigo Saraiva Marinho (diretor do Instituto Livre Mercado), Regina Pedroso (diretora-executiva da ABToken), Guilherme Jameli (coordenador-geral de articulação institucional do Departamento de Recuperação de Ativos e Cooperação Jurídica Internacional do Ministério da Justiça e Segurança Pública), Vitor Estevam Seriacopi (membro da Comissão Especial de Direito Bancário do Conselho Federal da OAB), Rodrigo Cavalcanti (professor e representante do Grupo de Estudos em Direito e Regulação Financeira da Universidade de Brasília) e Julia Rosin (diretora-presidente da ABCripto).",
+        "O que se viu ao longo de uma hora e meia foi uma disputa sobre a medida da regulação. Ninguém pediu um mercado sem regras. Até o representante do Instituto Livre Mercado, Rodrigo Saraiva Marinho, fez questão de dizer que \"a gente não tá pedindo para não ter a regulação\", mas sim para calibrá-la. O impasse foi resumido com precisão por Julia Rosin, presidente da ABCripto: todos defendem regulação proporcional ao risco, mas \"ninguém consegue entrar em acordo sobre qual exatamente é o tamanho desse risco\"."
+      ]
+    },
+    {
+      "heading": "Custos e limites das novas regras",
+      "blocks": [
+        "Para os representantes do mercado, o Banco Central errou na dose. A crítica mais concreta foi ao capital mínimo, que, segundo Marinho, ficou muito acima do patamar de R$ 1 milhão a R$ 3 milhões sinalizado na consulta pública, um peso que as grandes empresas absorvem e as pequenas não.",
+        "Somou-se a isso a assimetria de prazos entre o que o Banco Central concede ao mercado e o que concede a si mesmo. O mercado havia pedido uma prorrogação de 120 dias para se adaptar, o que foi negado. Em contrapartida, o regulador ampliou de 360 para 540 dias o próprio prazo para analisar os pedidos de autorização.",
+        "O setor apontou também dois efeitos das regras. O primeiro é a saída de empresas. Regina Pedroso, da ABToken, relatou casos de empresas que decidiram encerrar suas operações no Brasil. O segundo é a concentração do mercado nos bancos, risco destacado por Julia Rosin, para quem regras criadas por medo de um sistema novo acabam deixando parte do mercado de fora.",
+        "Os representantes do mercado apontaram três exigências que consideram excessivas. A primeira são os limites para transferências por operação ou por dia. A segunda é a retenção de 24 horas nos envios para prestadores no exterior e para carteiras autocustodiadas. A terceira é a travel rule, que no Brasil não tem valor mínimo para o envio de dados, ao contrário do que prevê a Recomendação 16 do GAFI.",
+        "Sobre a retenção, Regina Pedroso não questionou o objetivo de prevenir fraudes, mas pediu dados \"precisamos saber quantas fraudes a medida evita, qual o impacto sobre pagamentos legítimos e quais critérios orientam a liberação dos recursos\". No fim, o pedido comum do setor foi por previsibilidade, por regras compatíveis com as de outros países e por diálogo antes da edição de novas normas."
+      ]
+    },
+    {
+      "heading": "A natureza jurídica das stablecoins",
+      "blocks": [
+        "Outra discussão levantada na audiência pública foi sobre a natureza jurídica da stablecoin. Marinho insistiu que a Lei 14.478/2022 trata esses ativos como ativos virtuais, e não como moeda, e que uma resolução não pode ir além da lei. Do outro lado, Vitor Estevam Seriacopi, da Comissão Especial de Direito Bancário da OAB, e o professor Rodrigo Cavalcanti, da UnB, defenderam que stablecoins com função monetária recebam o regime de moeda eletrônica, inclusive para proteger o consumidor e evitar a dolarização da economia. Seriacopi apontou a lacuna central, que é a emissão, ou seja, quem pode emitir, com qual lastro e sob quais garantias, e propôs regras, e eventual vedação, para a remuneração de quem apenas mantém o token em carteira.",
+        "Julia Rosin alertou que o caminho da moeda eletrônica foi o do MiCA europeu e, segundo ela, travou o desenvolvimento das stablecoins em euro. Vários expositores apontaram o PL 4.308/2024 como o lugar certo para resolver a questão."
+      ]
+    },
+    {
+      "heading": "Segurança pública e o papel do Congresso",
+      "blocks": [
+        "A perspectiva da segurança pública atravessou a audiência desde o início. O presidente da sessão lembrou as operações envolvendo PCC, Comando Vermelho, criptomoedas e fintechs, e ouviu de Marinho a frase que mais se repetiria ao longo da manhã: \"quem tem que ser punido é o criminoso, não o meio\".",
+        "Guilherme Jameli, do Ministério da Justiça, trouxe o contraponto técnico. Explicou que o sistema de prevenção à lavagem de dinheiro não sufoca setores de risco, mas lhes atribui o papel de gatekeepers, que identificam clientes, monitoram transações e comunicam operações suspeitas ao Coaf. Anunciou ainda um grupo de trabalho na ENCCLA, capitaneado pelo Banco Central e pela Receita Federal e aberto ao setor, para mapear riscos e atualizar normas.",
+        "Em certo momento, Regina Pedroso citou um estudo da Chainalysis segundo o qual apenas 1% das atividades no ambiente digital teria sido objeto de ilícitos, Jameli ponderou que o número mede só o que já foi identificado e tende a subestimar o fenômeno. Citou ainda as criptomoedas de privacidade, como o Monero, como ativos que não podem ser rastreados e que têm, segundo ele, uso muito grande em lavagem de dinheiro e financiamento do terrorismo.",
+        "Do lado parlamentar, o argumento foi de que o tema é novo, sério e ainda pouco debatido. O deputado Capitão Alberto Neto defendeu que o Congresso se debruce mais sobre o assunto, levantou a preocupação com os efeitos da computação quântica sobre a segurança desses ativos e reservou suas palavras mais duras para a ausência das autoridades: \"isso para mim é uma afronta ao Congresso\".",
+        "A ideia de que cabe ao Legislativo, e não ao regulador, definir os conceitos centrais apareceu também nas falas de Marinho e de Cavalcanti. Este último criticou a sucessão de resoluções alterando obrigações e prazos e defendeu uma lei que dê estabilidade ao setor, lembrando que \"a livre iniciativa não quer dizer ausência de Estado\"."
+      ]
+    },
+    {
+      "heading": "Minha opinião",
+      "blocks": [
+        "Considero que a ausência do Banco Central, da CVM, da Receita Federal, do Ministério da Fazenda e do Ministério Público Federal na audiência pública prejudicou a discussão. As perguntas mais objetivas, sobre o salto do capital mínimo, a assimetria de prazos e a eficácia da retenção de 24 horas, ficaram sem resposta de quem poderia dá-la, e um debate sobre as regras do regulador sem o regulador tende a virar monólogo.",
+        "Quanto ao mérito, sustento desde a edição da Resolução BCB 521 que, quando uma stablecoin é usada para pagar ou transferir valores ao exterior, o que ocorre, economicamente, é uma operação de câmbio, e foi coerente que o Banco Central a tratasse como tal. O problema que a audiência expôs não está nesse perímetro, mas na calibragem e na transparência. Um capital mínimo muito acima do sinalizado em consulta pública, prazos que se estendem para o regulador e não para o regulado, uma retenção sem métricas públicas de eficácia e uma travel rule sem patamar mínimo não condizem com uma regulação proporcional e revelam distância da realidade operacional desse mercado.",
+        "Há, por fim, um ponto que considero o mais preocupante da audiência. Na rodada final, os ativos de privacidade foram apresentados quase como sinônimo de crime. O representante do Ministério da Justiça, Guilherme Jameli, descreveu criptomoedas de privacidade, citando o Monero, como ativos que não podem ser rastreados e as associou à lavagem de dinheiro e ao financiamento do terrorismo. Logo depois, o professor Rodrigo Cavalcanti afirmou que mixers e o Monero seriam proibidos no Brasil. Nenhuma dessas falas recebeu contraponto. Isso é perigoso, porque é em espaços como esse que o legislador forma a sua compreensão sobre o tema. E o regulador, ausente, não estava lá para qualificar o debate.",
+        "A premissa de que privacidade impede o rastreamento está errada. Privacidade não é o mesmo que ocultação. Há tecnologias de privacidade que permitem, por meio das chamadas chaves de visualização, que o titular revele suas transações a quem tem legitimidade para vê-las, como um auditor, uma prestadora de serviços ou uma autoridade. Essas informações, porém, não ficam expostas a qualquer pessoa no mundo.",
+        "Em outras palavras, o rastreamento é possível, sim. O que não acontece é a exposição pública e permanente de todas as operações. É a mesma lógica do sistema bancário: as autoridades conseguem acessar a movimentação de uma conta, mas ninguém tem o seu extrato publicado na internet. Além disso, o próprio modelo de prevenção à lavagem de dinheiro explicado na audiência não depende de um blockchain totalmente transparente. O controle acontece nas prestadoras de serviços de ativos virtuais, que identificam clientes, aplicam a travel rule e comunicam operações suspeitas ao Coaf.",
+        "A transparência total também tem custo. Em um blockchain público, qualquer pessoa pode ver pagamentos a fornecedores, salários e hábitos de consumo, o que expõe cidadãos e empresas a golpes, extorsão e espionagem comercial.",
+        "A Constituição protege a intimidade e a vida privada (art. 5º, X) e reconhece a proteção de dados pessoais como direito fundamental (art. 5º, LXXIX). A LGPD exige que o tratamento de dados se limite ao mínimo necessário (art. 6º, III).",
+        "Num país com esse ordenamento, tratar a privacidade financeira como indício de crime é inverter a sua lógica. Se o legislador e o regulador partirem dessa premissa, o resultado provável não será menos crime, e sim mais exposição de informações sensíveis.",
+        "A pergunta certa não é se a privacidade deve existir, mas como desenhá-la para que conviva com a identificação de clientes, a travel rule e a comunicação de operações suspeitas. Essa discussão exige conhecimento técnico, não presunção de culpa.",
+        "A audiência deixou claro que o maior obstáculo para uma boa regulação ainda é o desconhecimento das autoridades sobre esse mercado e sobre a privacidade, e só a educação evitará que tratemos como ameaça aquilo que pode ser parte da solução."
+      ]
+    }
+  ]
+}
