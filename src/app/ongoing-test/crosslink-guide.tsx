@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { categories, communityTools, type ToolCategory } from "./community-tools";
-import { history, paidRounds, releaseNotes, releaseTag, reportedPaid, sourcesChecked } from "./crosslink-history";
+import { history, paidRounds, releaseNotes, releaseTag, reportedPaid, roundThreeUpdate, seedMigration, sourcesChecked } from "./crosslink-history";
 import { OngoingTestIcon, type OngoingTestIconName } from "@/components/ongoing-test-icons";
 import styles from "./ongoing-test.module.css";
 
@@ -65,13 +65,20 @@ const participationPaths: { id: "test" | "build" | "operate"; title: string; det
   { id: "operate", title: "Operate", detail: "Run a finalizer", icon: "finalizer" },
 ];
 
+function UpgradeNotes() {
+  return <>
+    <p className="mt-2">If you run <b>v20</b>, stop the node, replace the binary and restart with the same data directory. Upgrade before block <b>262,984</b> (around 15 December UTC).</p>
+    <p className="mt-2">If you still use <b>v19</b>, stop the node and back up its data directory and seed first. Follow the <Source href={seedMigration}>v20 seed migration</Source> instructions before starting the new version.</p>
+  </>;
+}
+
 const steps = [
-  { title: "Install & back up", body: <>Download the build for your OS. Open the app and privately back up your test-wallet seed. Use cTAZ only. When upgrading from v18, keep your data directory. The v19 client stops at block 237,014 (estimated 8 December UTC).</>, check: "Record your OS and build.", href: RELEASE },
+  { title: "Install & back up", body: <>Download {releaseTag} for your OS. Compare the file’s SHA-256 with the checksum on the release page. Use only cTAZ and keep a private backup of your test wallet seed.</>, extra: <UpgradeNotes />, check: "Record your OS and build.", href: RELEASE },
   { title: "Sync the network", body: <>Let the node catch up. Compare a block’s height and hash with a same-network explorer. Check that finalized height advances too.</>, check: "Matching chain. Advancing finality.", href: `${FORUM}/66` },
   { title: "Get test funds", body: <>Request cTAZ from the app’s faucet, or mine. Desktop CPU mining starts after sync by default.</>, check: "Funds arrive in your own wallet.", href: `${DESKTOP_GUIDE}#how-do-i-become-a-miner` },
   { title: "Choose a finalizer & stake", body: <>Check recent votes, then copy a finalizer’s identity. During a staking window: <b>Stake → Paste Identity → amount.</b></>, check: "Confirm the bond and destination.", href: `${DESKTOP_GUIDE}#how-do-i-stake` },
   { title: "Change your delegation", body: <>Open <b>Edit Stake</b>, select a bond and retarget it to another finalizer. Retargeting also works outside staking windows.</>, check: "Same bond, new destination.", href: `${DESKTOP_GUIDE}#how-do-i-redelegate-stake` },
-  { title: "Unstake & withdraw", body: <>Begin unbonding in <b>Edit Stake</b>. From block 213,000, wait for the unstaking block to reach finality, then withdraw in a later staking period.</>, check: "Confirm the transaction and returned funds.", href: RELEASE },
+  { title: "Unstake & withdraw", body: <>Begin unbonding in <b>Edit Stake</b>. Wait for the unstaking block to reach finality. The bond row shows when you can withdraw in a later staking period.</>, check: "Confirm the transaction and returned funds.", href: RELEASE },
   { title: "Share what you found", body: <>Record version, OS, time, transaction IDs and expected versus actual behavior. Recheck after restarting. Remove secrets before reporting.</>, check: "Report desktop-app problems in the official issue tracker.", href: ISSUES },
 ];
 
@@ -155,7 +162,7 @@ export function CrosslinkGuide({ initialTab = "Participate" }: { initialTab?: Ta
               <label className={styles.check}><input type="checkbox" checked={done.includes(index)} onChange={() => setDone((old) => old.includes(index) ? old.filter((n) => n !== index) : [...old, index])} aria-label={`Complete step ${index + 1}: ${step.title}`} /><span aria-hidden="true">{done.includes(index) ? <Icon name="check" /> : String(index + 1).padStart(2,"0")}</span></label>
               <button type="button" className={styles.stepButton} aria-expanded={openStep === index} aria-controls={`step-${index}`} onClick={() => setOpenStep((current) => current === index ? null : index)}>{step.title}<ToggleMark /></button>
             </div>
-            <div id={`step-${index}`} hidden={openStep !== index} className={styles.stepBody}><p>{step.body}</p><div className={styles.verify}><Icon name="check" /><span>{step.check}</span></div><Source href={step.href}>Source instructions</Source></div>
+            <div id={`step-${index}`} hidden={openStep !== index} className={styles.stepBody}><p>{step.body}</p>{step.extra}<div className={styles.verify}><Icon name="check" /><span>{step.check}</span></div><Source href={step.href}>Source instructions</Source></div>
           </li>)}</ol>
           <div className={styles.progressFoot}><span>{done.length === 7 ? "Cycle complete." : "Progress saved for this visit."}</span>{done.length > 0 && <button onClick={() => setDone([])}>Reset</button>}</div>
           </> : path === "build" ? <div className={styles.pathContent}>
@@ -170,11 +177,11 @@ export function CrosslinkGuide({ initialTab = "Participate" }: { initialTab?: Ta
             <div className={styles.sectionHeading}><h3 id="path-heading">Prepare your finalizer.</h3></div>
             <p>Use the release instructions for your network. Keep your node online and verify its participation.</p>
             <ol className={styles.pathSteps}>
-              <li><span>01</span><div><h4>Confirm the release</h4><p>Check your build and network before following operator instructions.</p><Source href={RELEASE}>{releaseTag} release notes</Source></div></li>
+              <li><span>01</span><div><h4>Confirm the release</h4><p>Check your build and network before following operator instructions.</p><UpgradeNotes /><Source href={RELEASE}>{releaseTag} release notes</Source></div></li>
               <li><span>02</span><div><h4>Set up your identity</h4><p>Review the documented delegation and finalizer setup.</p><Source href={`${DESKTOP_GUIDE}#how-do-i-become-a-finalizer`}>Desktop finalizer walkthrough</Source></div></li>
               <li><span>03</span><div><h4>Observe participation</h4><p>Check roster membership, recent votes and advancing finality with same-network tools.</p><Source href="https://ctaz.cash/">Network diagnostics</Source></div></li>
             </ol>
-            <p className={styles.directoryNote}>The desktop walkthrough was published with v17. Download {releaseTag} and check its release notes for the current withdrawal rules.</p>
+            <p className={styles.directoryNote}>The desktop walkthrough uses v17. In v21, look for Trailing Finality Certificates (TFCs) in logs and chain exports. RPC field names still use “bft”.</p>
           </div>}
         </section>
         <aside className={styles.guideAside} aria-labelledby="test-essentials-heading">
@@ -251,7 +258,7 @@ export function CrosslinkGuide({ initialTab = "Participate" }: { initialTab?: Ta
           <details className={styles.paymentNotes}><summary>Details & sources<ToggleMark /></summary><p>{round.recipients} mining and staking recipients. {round.note}</p><p>Claims closed {round.claim}.</p><div><Source href={round.source}>Payout report</Source><Source href={round.claimSource}>Claim announcement</Source></div></details>
         </li>)}</ol>
       </section>
-      <div className={styles.roundStatus}><span><b>Round 3</b> · Running on the {releaseTag} network; reward amount and claim dates pending.</span><Source href={`${FORUM}/101`}>Follow the round</Source></div>
+      <div className={styles.roundStatus}><span><b>Round 3</b> · On 9 December, Shielded Labs said it planned to publish payout instructions the following week.</span><Source href={roundThreeUpdate}>Round 3 update</Source></div>
       <div className={styles.rewardDetails}><section><h4>Earned cTAZ counts.</h4><p>Mining and staking earnings determine the proportional reward. Simply holding faucet or transferred funds does not qualify.</p><Source href={`${FORUM}/39`}>Eligibility</Source></section><section><h4>Claims stay with Shielded Labs.</h4><p>Wait for the round’s private submission instructions. Previous claims used test-wallet viewing keys and a mainnet payout address. Never share a seed or spending key.</p><Source href={`${FORUM}/94`}>Previous claim process</Source></section></div>
       <section className={styles.historySection} aria-labelledby="history-heading">
         <div className={styles.sectionHeading}><h3 id="history-heading">Timeline</h3><Source href={FORUM}>Forum</Source></div>

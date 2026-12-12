@@ -3,12 +3,14 @@ const forum = "https://forum.zcashcommunity.com/t/crosslink-incentivized-feature
 // Single source of truth for the guide's freshness stamp, imported by the
 // footer and checked by scripts/check-crosslink-sources.mjs. Update it only
 // after re-verifying every curated link against its original source.
-export const sourcesChecked = "1 Dec 2026";
+export const sourcesChecked = "12 Dec 2026";
 // Reference release the participation steps and hero CTA point at. Shielded
 // Labs ships weekly and only recognizes the current chain for rewards, so
 // this must track the repository's latest release.
-export const releaseTag = "v19";
+export const releaseTag = "v21";
 export const releaseNotes = `https://github.com/ShieldedLabs/crosslink_monolith/releases/tag/${releaseTag}`;
+export const seedMigration = "https://github.com/ShieldedLabs/crosslink_monolith/releases/tag/v20";
+export const roundThreeUpdate = `${forum}/129`;
 
 export const paidRounds = [
   { round: 1, total: 25, earned: 11.2, discretionary: 13.8, reported: "27 Jun 2026", recipients: 22, claim: "17 Jun 2026 · 23:59 UTC", source: `${forum}/49`, claimSource: `${forum}/47`, note: "Unclaimed proportional rewards were reassigned to community contributors and active testers. Payments were reported as distributed during that week." },
@@ -35,4 +37,7 @@ export const history = [
   { date: "5 Nov 2026", title: "v17 · required update", detail: "Version 17 runs on the same chain and network as v16 until a network upgrade scheduled for block 165000: replace the binary and restart, keeping existing data. It turns on RPC cookie authentication by default, limits the lightwallet server port to localhost, fixes two node crashes and moves the sync checkpoint to PoW height 125202. If the versions diverge, Shielded Labs recognizes only the Version 17 chain for rewards.", source: "https://github.com/ShieldedLabs/crosslink_monolith/releases/tag/v17", kind: "Network" },
   { date: "17 Nov 2026", title: "v18 · required update", detail: "Version 18 replaces Version 17 on the same data directory: chain, wallet and finalizer key carry over. It uses new networking that cannot talk to Version 17 nodes, so each node switches over completely on restart. The FeaturenetUpgrade3 network upgrade at block 189000 follows Version 17's end of support at 188376, and every node and wallet must run Version 18 before then. Shielded Labs recognizes only the Version 18 chain for rewards.", source: "https://github.com/ShieldedLabs/crosslink_monolith/releases/tag/v18", kind: "Network" },
   { date: "24 Nov 2026", title: "v19 · finality before withdrawal", detail: "Operators upgrading from v18 can keep their data directory. The v18 client stops at block 212,568. The v19 client warns at 212,822 and stops at 237,014 (estimated 8 December UTC). From block 213,000, the unstaking block must reach finality before a later staking period can process the withdrawal.", source: "https://github.com/ShieldedLabs/crosslink_monolith/releases/tag/v19", kind: "Network" },
+  { date: "2 Dec 2026", title: "v20 · one-time seed migration", detail: "Version 20 moves the wallet and finalizer seed outside the chain cache. The migrate-seed command also renames the chain directory. Back up the seed before and after migration. Never reopen the migrated directory with v19.", source: seedMigration, kind: "Network" },
+  { date: "8 Dec 2026", title: "v21 · finality and wallet updates", detail: "Version 21 keeps v20 data and peer compatibility. Logs and chain exports now call BFT blocks Trailing Finality Certificates (TFCs). RPC field names keep bft. The wallet shows when a bond can be withdrawn. Version 21 warns at block 263,292 and stops at 287,484 (around 22 December UTC).", source: "https://github.com/ShieldedLabs/crosslink_monolith/releases/tag/v21", kind: "Network" },
+  { date: "9 Dec 2026", title: "Round 3 · payout update", detail: "Shielded Labs said it planned to publish Round 3 payout instructions the following week. The update gave no claim deadline or payout total.", source: roundThreeUpdate, kind: "Program" },
 ] as const;
