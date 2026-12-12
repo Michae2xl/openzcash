@@ -1,8 +1,17 @@
 import type { SourceLink } from "./decisions";
 
-const lockboxTerm = "ZCG would fund grants from its remaining treasury. The draft gives ZCG up to 30 days after mainnet activation to credit 50,000 ZEC to the Network Sustainability Mechanism.";
+const lockboxTerm = "ZCG would fund grants from its remaining treasury. The draft gives ZCG up to 30 days after Mainnet activation to credit 50,000 ZEC to the Network Sustainability Mechanism.";
 const panelSplit = "ZecHub split 11 to 11 on the lockbox, with one abstention. The organizers ruled out a runoff.";
 const minerSignals = "Of 38,451 blocks in the miner poll, 8,548 signaled opposition to the 20-second target and 29,901 carried no ballot.";
+
+export const NU8 = {
+  testnetDate: "2026-12-11",
+  status: "NU8 activated on public Testnet at block 4,726,000. Mainnet has no scheduled activation height.",
+  scope: "The NU8 draft includes the lockbox (ZIP 1018). The 20-second block target (ZIP 223) remains a separate proposal.",
+  reviewedAt: "2026-12-12",
+  deployment: { label: "Draft NU8 deployment (ZIP 280)", href: "https://zips.z.cash/zip-0280" },
+  testnet: { label: "Public Testnet status", href: "https://zakura.com/nu8/" },
+};
 
 export const NU71_RESULT = {
   lockboxTerm,
@@ -14,12 +23,13 @@ export const NU71_RESULT = {
     href: "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/14",
   },
   lockboxDraft: {
-    label: "Lockbox draft",
-    href: "https://zips.z.cash/draft-mcgee-future-dev-legal-defense-fund",
+    label: "Lockbox draft (ZIP 1018)",
+    href: "https://zips.z.cash/zip-1018",
   },
   blockTimeDraft: { label: "ZIP 223", href: "https://zips.z.cash/zip-0223" },
-  summary: "The five coordinating organizations found rough consensus for the Future Dev and Legal Defense Fund Lockbox and a 20-second block target. Engineering teams will coordinate implementation and set an activation date.",
-  funding: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. At NU7.1 activation, the 8% would start flowing into a separate lockbox through the third halving. " + lockboxTerm,
+  summary: "The five coordinating organizations found rough consensus for the Future Dev and Legal Defense Fund Lockbox and a 20-second block target.",
+  implementation: NU8.status + " " + NU8.scope,
+  funding: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. If ZIP 1018 activates on Mainnet, the 8% would start flowing into a separate lockbox through the third halving. " + lockboxTerm,
   panels: "The lockbox drew 99.2% support by participating ZEC and a majority in four of five panels. " + panelSplit + " All five panels and 98.5% of participating ZEC supported 20-second blocks. " + minerSignals,
 };
 
@@ -109,6 +119,7 @@ export const OPEN_DECISION: OpenDecision = {
   pointers: [
     { label: "Published results", links: [NU71_RESULT.announcement, { label: "Miner tally", href: "https://miner-poll.zfnd.org/" }] },
     { label: "NU7.1 proposals", links: [NU71_RESULT.lockboxDraft, NU71_RESULT.blockTimeDraft] },
+    { label: "Implementation", links: [NU8.testnet, NU8.deployment] },
     { label: "Poll and current rules", links: [
       timeline,
       { label: "ZIP 1015", href: "https://zips.z.cash/zip-1015" },
@@ -116,7 +127,7 @@ export const OPEN_DECISION: OpenDecision = {
     ] },
   ],
   source: timeline,
-  reviewedAt: NU71_RESULT.date,
+  reviewedAt: NU8.reviewedAt,
 };
 
 export type StepState = "done" | "now" | "next";

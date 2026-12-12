@@ -19,7 +19,7 @@ import {
   sortDecisions,
   type RecordPoll,
 } from "@/lib/governance/decisions";
-import { NU71_RESULT, OPEN_DECISION } from "@/lib/governance/open-decisions";
+import { NU71_RESULT, NU8, OPEN_DECISION } from "@/lib/governance/open-decisions";
 import {
   PENDING_TOPICS,
   UPGRADES,
@@ -158,14 +158,28 @@ export default async function GovernancePage() {
 
       <SectionHeading
         title="Pending activation and proposals"
-        description="The NU7.1 implementation and other protocol work discussed on Arborist calls."
+        description="NU8 on public Testnet, the NU7.1 poll and other protocol work discussed on Arborist calls."
       />
       <ol className={styles.timeline}>
         <li>
+          <time dateTime={NU8.testnetDate}>{shortDate(NU8.testnetDate)}</time>
+          <span>
+            <strong>NU8 · Deployment</strong>
+            <span className={styles.muted}> · {NU8.status}</span>
+          </span>
+          <span className={styles.links}>
+            {[NU8.testnet, NU8.deployment].map((link) => (
+              <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+                {link.label} ↗
+              </a>
+            ))}
+          </span>
+        </li>
+        <li>
           <time dateTime={NU71_RESULT.date}>{shortDate(NU71_RESULT.date)}</time>
           <span>
-            <strong>NU7.1 · Lockbox and 20-second blocks</strong>
-            <span className={styles.muted}> · Rough consensus. Activation pending.</span>
+            <strong>NU7.1 poll · Rough consensus</strong>
+            <span className={styles.muted}> · {NU8.scope}</span>
           </span>
           <span className={styles.links}>
             <a

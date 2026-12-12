@@ -1,4 +1,4 @@
-import { NU71_RESULT } from "@/lib/governance/open-decisions";
+import { NU71_RESULT, NU8 } from "@/lib/governance/open-decisions";
 import { APPS } from "@/lib/design-routes";
 import type { ZarvisSource } from "./types";
 import { safeXPostUrl } from "./x-research-policy";
@@ -81,7 +81,7 @@ export const KNOWLEDGE: KnowledgeNote[] = [
   {
     id: "funding", title: "ZIP 214: development funding rules", url: "https://zips.z.cash/zip-0214",
     keywords: "dev fund development lockbox funding zcg mining reward fundo subsidio alocacao",
-    text: "Funding rules have changed across upgrades. OpenZcash's current consensus model uses 8% of block subsidy for ZCG and 12% for the Lockbox in the NU6/NU6.1 era, continuing under ZIP 214 revision 3 until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Transaction fees are separate. NU7.1 has reached rough consensus. The 8% redirection and 20-second block target take effect only at activation.", reviewedOn: NU71_RESULT.date,
+    text: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. ZIP 214 revision 3 schedules these streams until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Transaction fees are separate. If ZIP 1018 activates on Mainnet, the 8% would go to a second lockbox. ZIP 223 is a separate proposal.", reviewedOn: NU8.reviewedAt,
   },
   {
     id: "ledger", title: "OpenZcash sources and methodology", url: "https://openzcash.org/zcg/methodology",
@@ -124,9 +124,14 @@ export const KNOWLEDGE: KnowledgeNote[] = [
     text: NU71_RESULT.summary + " " + NU71_RESULT.panels, reviewedOn: NU71_RESULT.date,
   },
   {
-    id: "nu71-funding", title: "NU7.1 · funding at activation", url: NU71_RESULT.lockboxDraft.href,
-    keywords: "nu7.1 lockbox dev fund zcg nsm 50000 50,000 financiamento tesouraria tesoreria activation ativacao activacion funding",
-    text: NU71_RESULT.funding, reviewedOn: NU71_RESULT.date,
+    id: "nu8-deployment", title: NU8.deployment.label, url: NU8.deployment.href,
+    keywords: "nu8 nu7.1 testnet mainnet activation ativacao activacion 280 1018 223 20 seconds segundos lockbox",
+    text: NU71_RESULT.implementation, reviewedOn: NU8.reviewedAt,
+  },
+  {
+    id: "nu71-funding", title: "ZIP 1018 · proposed Mainnet funding change", url: NU71_RESULT.lockboxDraft.href,
+    keywords: "nu7.1 nu8 1018 lockbox dev fund zcg nsm 50000 50,000 financiamento tesouraria tesoreria activation ativacao activacion funding",
+    text: NU71_RESULT.funding, reviewedOn: NU8.reviewedAt,
   },
   {
     id: "governance", title: "OpenZcash governance and decision homes", url: "https://openzcash.org/governance",

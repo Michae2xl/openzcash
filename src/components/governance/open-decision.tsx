@@ -144,9 +144,10 @@ export function OpenDecisionView({
           <h2 id="governance-open-decision">{decision.title}</h2>
           <p className={styles.status}>
             <i aria-hidden="true" />
-            Activation pending
+            Mainnet activation pending
           </p>
           <p className={styles.summary}>{decision.note}</p>
+          <p className={styles.summary}>{NU71_RESULT.implementation}</p>
           <a
             className={styles.action}
             href={NU71_RESULT.announcement.href}
@@ -171,7 +172,7 @@ export function OpenDecisionView({
               <dd>Zcash Community Grants</dd>
             </div>
             <div>
-              <dt>At NU7.1 activation</dt>
+              <dt>If ZIP 1018 activates on Mainnet</dt>
               <dd>Future Dev and Legal Defense Fund Lockbox</dd>
             </div>
           </dl>

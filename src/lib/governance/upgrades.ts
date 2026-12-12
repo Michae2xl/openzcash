@@ -138,9 +138,9 @@ export const PENDING_TOPICS: {
   {
     label: "Network Sustainability Mechanism · voluntary removals",
     status:
-      "NU7 activated the fee removal (ZIP 235) and the reissuance (ZIP 237); ZIP 233, the field for voluntary removals, is a draft and was not deployed",
+      "NU7 activated fee removal (ZIP 235) and reissuance (ZIP 237). The NU8 draft includes voluntary removals (ZIP 233), pending Mainnet activation",
     topics: [/\bnsm\b/i, /sustainability mechanism/i],
-    sources: [zipLink(233), zipLink(259)],
+    sources: [zipLink(233), zipLink(259), zipLink(280)],
   },
 ];
 
