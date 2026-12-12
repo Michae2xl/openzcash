@@ -176,7 +176,7 @@ export default async function NsmPage() {
       />
 
       <Nu71FundingNote>
-        The draft gives ZCG up to 30 days after mainnet activation to credit 50,000 ZEC to the NSM. The balance below follows the network.
+        ZIP 1018 would give ZCG up to 30 days after Mainnet activation to credit 50,000 ZEC to the NSM. The balance below follows the network.
       </Nu71FundingNote>
 
       <NsmLiveFeed
@@ -242,8 +242,8 @@ export default async function NsmPage() {
         </Card>
       </div>
       <p className="mb-8 text-xs leading-relaxed text-stone-600">
-        Not deployed: <ZipLink n={233} />, a transaction field for voluntary
-        removals, is a draft and was left out of NU7. <ZipLink n={234} />,
+        The NU8 draft (<ZipLink n={280} />) includes <ZipLink n={233} /> for voluntary
+        removals. Mainnet activation is pending. <ZipLink n={234} />,
         issuance smoothing, was replaced by ZIP 237, which keeps the halvings.
       </p>
 

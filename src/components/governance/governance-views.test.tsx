@@ -82,6 +82,20 @@ describe("governance views", () => {
     expect(visiblePanels()).toEqual(["who"]);
   });
 
+  it("separates the NU7.1 poll from Testnet and pending Mainnet activation", () => {
+    render(
+      <OpenDecisionView decision={OPEN_DECISION} today="2026-12-12" earlierPolls={10} />,
+    );
+    expect(screen.getByText(/NU8 activated on public Testnet at block 4,726,000/).textContent)
+      .toContain("Mainnet has no scheduled activation height");
+    expect(screen.getByText(/ZIP 223.*remains a separate proposal/)).toBeTruthy();
+    expect(screen.getByText("If ZIP 1018 activates on Mainnet")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Draft NU8 deployment/ }).getAttribute("href"))
+      .toBe("https://zips.z.cash/zip-0280");
+    expect(screen.getByRole("link", { name: /Lockbox draft/ }).getAttribute("href"))
+      .toBe("https://zips.z.cash/zip-1018");
+  });
+
   it("links each NU7.1 result to the tally for that question", () => {
     render(
       <OpenDecisionView

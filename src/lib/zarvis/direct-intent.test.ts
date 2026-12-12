@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { faqAnswer } from "./direct-faq";
 import { directIntent, normalizeQuestion } from "./direct-intent";
 import { STARTERS } from "./sources";
 import type { ChatMessage } from "./types";
@@ -6,6 +7,16 @@ const user = (content: string): ChatMessage => ({ role: "user", content });
 const history = (...questions: string[]) => questions.flatMap((q) => [user(q), { role: "assistant" as const, content: "A sourced answer." }]).slice(0, -1);
 
 describe("Direct answer coverage and conservative routing", () => {
+  it.each(["en", "pt", "es"] as const)("keeps both NU7.1 proposals distinct in %s", (lang) => {
+    const { text } = faqAnswer("nu71", lang);
+    expect(text).toMatch(/NU8.*Testnet.*4[.,]726[.,]000/);
+    expect(text).toMatch(/Mainnet.*25/);
+    expect(text).toMatch(/ZIP 223.*20/);
+    expect(text).toMatch(/50[.,]000 ZEC/);
+    for (const id of ["nu71", "lockbox", "funding"] as const) {
+      expect(faqAnswer(id, lang).text).toMatch(/ZIP 1018.*Mainnet.*8%/);
+    }
+  });
   it.each([
     ["What is ZEC?", "zcash"], ["O que é Zcash?", "zcash"],
     ["What makes a Zcash transaction private? Explain it simply.", "privacy"],

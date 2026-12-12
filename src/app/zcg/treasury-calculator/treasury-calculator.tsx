@@ -436,7 +436,7 @@ export function TreasuryCalculator({
           <p className="max-w-64 text-xs leading-relaxed text-stone-500">How does ZEC’s price change the value and spending coverage of these funds?</p>
         </header>
         <p className="px-5 pt-4 text-xs leading-relaxed text-stone-600 sm:px-6">
-          The starting balance combines ZCG and the existing coinholder lockbox. The proposed 50,000 ZEC NSM contribution would be due within 30 days of NU7.1 mainnet activation.{" "}
+          The starting balance combines ZCG and the existing coinholder lockbox. If ZIP 1018 activates on Mainnet, ZCG would have 30 days to credit 50,000 ZEC to the NSM.{" "}
           <a className="underline" href="/governance?view=now">NU7.1 results</a>
         </p>
 
