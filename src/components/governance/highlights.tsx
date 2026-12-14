@@ -74,21 +74,23 @@ function ActivationTiming() {
   return <span>{nu8Timing(tip)}</span>;
 }
 
-export function Highlights({ election, asOf, overview = false }: {
+type ElectionProps = {
   election?: ElectionSummary;
   asOf: number;
-  overview?: boolean;
-}) {
+};
+
+function useVotingWindow({ election, asOf }: ElectionProps, includeCycle: boolean) {
   const [now, setNow] = useState(asOf);
   const closes = election?.votingCloses ? electionDeadline(election.votingCloses) : null;
-  const showElection = election && (!closes || now < Date.parse(closes));
-  const cycle = cycleCard(now);
 
   // Start with the server's instant for hydration. Wake at the next boundary,
   // including on a tab that was suspended across a deadline.
   useEffect(() => {
-    const boundaries = [closes, ACTIVE_CYCLE.submissionsOpen, ACTIVE_CYCLE.submissionsClose,
-      ACTIVE_CYCLE.reviewOpen, ACTIVE_CYCLE.reviewClose, ACTIVE_CYCLE.voteOpen, ACTIVE_CYCLE.voteClose];
+    if (!includeCycle && !closes) return;
+    const boundaries = includeCycle ? [
+      closes, ACTIVE_CYCLE.submissionsOpen, ACTIVE_CYCLE.submissionsClose,
+      ACTIVE_CYCLE.reviewOpen, ACTIVE_CYCLE.reviewClose, ACTIVE_CYCLE.voteOpen, ACTIVE_CYCLE.voteClose,
+    ] : [closes];
     let timer: number;
     function sync() {
       window.clearTimeout(timer);
@@ -103,20 +105,43 @@ export function Highlights({ election, asOf, overview = false }: {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [closes]);
+  }, [closes, includeCycle]);
+
+  return { now, closes, open: !closes || now < Date.parse(closes) };
+}
+
+export function ZcgElectionBanner({ election, asOf }: ElectionProps) {
+  const { closes, open } = useVotingWindow({ election, asOf }, false);
+  if (!election || !open) return null;
+  return (
+    <Link className={s.electionBanner} href="/zcg/committee#elections">
+      <IconVote aria-hidden />
+      <strong>ZCG election · Voting open</strong>
+      <span>{election.seats} seats{closes && <> · Closes <time dateTime={closes}>{deadline(closes)}</time></>}</span>
+      <span aria-hidden>→</span>
+    </Link>
+  );
+}
+
+export function Highlights({ election, asOf, surface = "governance" }: ElectionProps & {
+  surface?: "news" | "governance";
+}) {
+  const { now, closes, open } = useVotingWindow({ election, asOf }, true);
+  const cycle = cycleCard(now);
+  const news = surface === "news";
 
   return (
-    <section className={s.highlights} aria-label="Network and voting highlights">
+    <section className={news ? `${s.highlights} ${s.news}` : s.highlights} aria-label="Network and voting highlights">
       <div className={s.cards}>
         <article className={s.feature}>
           <div className={s.tag}><IconShield aria-hidden />Network upgrade</div>
           <h2>NU8 · Bonsai</h2>
           <p><strong>Mainnet block {NU8.mainnetBlock}</strong><br /><ActivationTiming /></p>
-          <Link href={overview ? "/governance?view=now#nu8" : "/zcash-network"}>
-            {overview ? "What changes" : "Track the network"} <span aria-hidden>→</span>
+          <Link href={news ? "/governance?view=now#nu8" : "/zcash-network"}>
+            {news ? "What changes" : "Track the network"} <span aria-hidden>→</span>
           </Link>
         </article>
-        {showElection && (
+        {election && open && (
           <article>
             <div className={s.tag}><IconVote aria-hidden />ZCAP · Voting open</div>
             <h2>ZCG election</h2>

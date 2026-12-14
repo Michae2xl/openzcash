@@ -27,7 +27,7 @@ describe("MOBILE_TABS", () => {
   it("links Home to the site's home and Zarvis to its page", () => {
     const links = MOBILE_TABS.filter((t) => t.kind === "link");
     expect(links.map((t) => [t.id, t.href])).toEqual([
-      ["home", "/zcg"],
+      ["home", "/news"],
       ["zarvis", "/zarvis"],
     ]);
   });
@@ -59,12 +59,12 @@ describe("MOBILE_TABS", () => {
 
 describe("currentTab", () => {
   it("marks Home on the site's home only", () => {
-    expect(currentTab("/zcg")).toBe("home");
+    expect(currentTab("/news")).toBe("home");
     expect(currentTab("/")).toBe("home");
-    expect(currentTab("/zcg/")).toBe("home");
+    expect(currentTab("/news/")).toBe("home");
   });
 
-  it("does not mark Home on the pages beneath it", () => {
+  it("does not mark Home on ZCG subpages", () => {
     expect(currentTab("/zcg/grants")).toBeNull();
     expect(currentTab("/zcg/office")).toBeNull();
   });
@@ -77,12 +77,12 @@ describe("currentTab", () => {
 
   it("does not confuse a route that merely starts with the same letters", () => {
     expect(currentTab("/zarvis-notes")).toBeNull();
-    expect(currentTab("/zcgx")).toBeNull();
+    expect(currentTab("/newsroom")).toBeNull();
   });
 
   it("marks no tab anywhere else", () => {
     for (const path of [
-      "/news",
+      "/zcg",
       "/coinholders",
       "/coinholders/results",
       "/login",

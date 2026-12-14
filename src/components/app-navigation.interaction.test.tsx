@@ -16,7 +16,6 @@ function Navigation({ compact, onVisit }: { compact: boolean; onVisit?: () => vo
         place={placeOf("/zcash-network")}
         counts={{}}
         openApps={openApps}
-        compact={compact}
         onVisit={onVisit}
         onOpen={(id) => setOpenApps((current) => ({ ...current, [id]: true }))}
         onToggle={(id, fallbackOpen) => setOpenApps((current) => ({ ...current, [id]: !(current[id] ?? fallbackOpen) }))}
@@ -26,15 +25,16 @@ function Navigation({ compact, onVisit }: { compact: boolean; onVisit?: () => vo
 }
 
 describe("ZCG navigation", () => {
-  it("reveals the pages on the first phone tap without following the title link", () => {
+  it("links the phone title to Overview and expands the pages with the chevron", () => {
     const { container } = render(<Navigation compact />);
-    const title = container.querySelector<HTMLAnchorElement>('.rd-side-app-row > a[href="/zcg/participate"]');
+    const title = container.querySelector<HTMLAnchorElement>('.rd-side-app-row > a[href="/zcg"]');
     expect(title?.getAttribute("aria-expanded")).toBe("false");
 
-    expect(fireEvent.click(title!)).toBe(false);
+    fireEvent.click(within(container).getByRole("button", { name: "Expand ZCG" }));
 
     const pages = container.querySelector<HTMLElement>("#nav-zcg");
     expect(pages).not.toBeNull();
+    expect(within(pages!).getByRole("link", { name: "Overview" }).getAttribute("href")).toBe("/zcg");
     expect(within(pages!).getByRole("link", { name: "Participate" })).toBeTruthy();
     expect(within(pages!).getByRole("link", { name: "Grants" })).toBeTruthy();
     expect(title?.getAttribute("aria-expanded")).toBe("true");
@@ -42,7 +42,7 @@ describe("ZCG navigation", () => {
 
   it("reveals the pages when the title is clicked on desktop", () => {
     const { container } = render(<Navigation compact={false} />);
-    const title = container.querySelector<HTMLAnchorElement>('.rd-side-app-row > a[href="/zcg/participate"]');
+    const title = container.querySelector<HTMLAnchorElement>('.rd-side-app-row > a[href="/zcg"]');
     expect(title?.getAttribute("aria-expanded")).toBe("false");
 
     fireEvent.click(title!);

@@ -10,14 +10,13 @@ type Props = {
   place?: Place;
   counts: Record<string, string>;
   openApps: Record<string, boolean>;
-  compact: boolean;
   onToggle: (id: string, fallbackOpen: boolean) => void;
   onOpen: (id: string) => void;
   onVisit?: () => void;
 };
 
 /** The desktop sidebar and phone Apps drawer share one hierarchy. */
-export function AppNavigation({ apps, place, counts, openApps, compact, onToggle, onOpen, onVisit }: Props) {
+export function AppNavigation({ apps, place, counts, openApps, onToggle, onOpen, onVisit }: Props) {
   function renderApp(app: AppDef, nested = false) {
     const isTestCategory = app.id === "ongoing-test";
     const isZcg = app.id === "zcg";
@@ -45,9 +44,7 @@ export function AppNavigation({ apps, place, counts, openApps, compact, onToggle
     const open = expandable && (openApps[app.id] ?? fallbackOpen);
     const appActive = isCurrentApp && !place?.page;
     const overview = overviewEntry(app);
-    const headerActive = isZcg
-      ? place?.page?.href === "/zcg/participate" && !open
-      : appActive && !(overview && open);
+    const headerActive = appActive && !(overview && open);
     const groupId = `${app.id}:organizations`;
     const groupOpen = openApps[groupId] ?? containsCurrentOrganization;
     return (
@@ -61,18 +58,14 @@ export function AppNavigation({ apps, place, counts, openApps, compact, onToggle
             aria-label={`${open ? "Collapse" : "Expand"} ${app.label}`}
             onClick={() => onToggle(app.id, fallbackOpen)}
           ><OngoingTestIcon name="experiment" className="rd-test-category-icon" /><span className="rd-side-label">{app.label}</span><Glyph d={GLYPH.chevron} size={12} /></button> : <HeaderLink
-            href={isZcg ? "/zcg/participate" : app.href}
+            href={app.href}
             rel={isPrivateChat ? "noreferrer" : undefined}
             className="rd-side-item"
             aria-current={headerActive ? "page" : undefined}
             title={app.sub}
             aria-expanded={isZcg ? open : undefined}
             aria-controls={isZcg && open ? `nav-${app.id}` : undefined}
-            onClick={isZcg ? (event) => {
-              onOpen(app.id);
-              // Keep the phone drawer visible so its newly opened pages can be used.
-              if (compact && !open) event.preventDefault();
-            } : () => onOpen(app.id)}
+            onClick={() => onOpen(app.id)}
             data-long={app.label.length > 18 || undefined}
           >
             <AppMark app={app} />

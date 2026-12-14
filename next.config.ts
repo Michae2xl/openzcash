@@ -1,3 +1,4 @@
+import { SITE_HOME } from "./src/lib/site-home";
 import type { NextConfig } from "next";
 import monthlyReadingSets from "./src/lib/monthly/reading-sets.json";
 import { participationRewrites } from "./src/lib/participate/upstream";
@@ -76,11 +77,11 @@ const nextConfig: NextConfig = {
       demo: participateDemoMode(),
     });
   },
-  // The home is the ZCG overview. A server redirect answers before any
+  // A server redirect answers before any
   // rendering (the page-level redirect would stream behind loading.tsx).
   async redirects() {
     return [
-      { source: "/", destination: "/zcg", permanent: false },
+      { source: "/", destination: SITE_HOME.href, permanent: false },
       { source: "/cex-zec-dex", destination: "/zec-observatory", permanent: true },
       { source: "/decisions", destination: "/zcg/participate?view=history", permanent: true },
       { source: "/zcg/decisions", destination: "/zcg/participate?view=history", permanent: true },

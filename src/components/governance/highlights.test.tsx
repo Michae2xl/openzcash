@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nu8Progress, nu8Timing } from "@/lib/governance/nu8";
 import { NU8 } from "@/lib/governance/open-decisions";
 import { postQuantumPoll } from "@/lib/governance/post-quantum";
-import { Highlights } from "./highlights";
+import { Highlights, ZcgElectionBanner } from "./highlights";
 import { Nu8Details, PostQuantumResults } from "./nu8-details";
 
 const election = { id: "december-2026", seats: 3, votingCloses: "2026-12-17" };
 const at = (instant: string) => renderToStaticMarkup(
-  <Highlights election={election} overview asOf={Date.parse(instant)} />,
+  <Highlights election={election} surface="news" asOf={Date.parse(instant)} />,
 );
 
 afterEach(() => {
@@ -38,6 +38,18 @@ describe("network and voting highlights", () => {
     expect(after).toContain("Scheduled vote");
     expect(after).toContain("Dec 29, 20:00 UTC");
     expect(at("2026-12-29T20:00:00Z")).toContain("Voting closed");
+  });
+
+  it("limits the ZCG overview to its own election until the deadline", async () => {
+    vi.useFakeTimers();
+    const now = Date.parse("2026-12-17T19:59:59Z");
+    vi.setSystemTime(now);
+    const { container } = render(<ZcgElectionBanner election={election} asOf={now} />);
+    expect(screen.getByRole("link", { name: /ZCG election/ }).getAttribute("href")).toBe("/zcg/committee#elections");
+    expect(container.textContent).toContain("3 seats · Closes Dec 17, 20:00 UTC");
+    expect(container.textContent).not.toMatch(/NU8|Coinholder/);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(container.childElementCount).toBe(0);
   });
 
   it("expires the election in an open tab and discards stale chain readings", async () => {

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { pageMetadata, SITE_URL } from "@/lib/seo/page-metadata";
+import { Highlights } from "@/components/governance/highlights";
+import { electionHighlights, getElections } from "@/lib/zcg/governance-repo";
+import { homeMetadata, SITE_URL } from "@/lib/seo/page-metadata";
 /* eslint-disable @next/next/no-img-element */
-import { PageHeader } from "@/components/ui";
 import {
   getNews,
   newsFetchedAt,
@@ -24,13 +25,7 @@ import { NewsCalendar } from "./news-calendar";
 import styles from "./news.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMetadata({
-  title: "News · OpenZcash",
-  description:
-    "The last seven days across Zcash and the dates ahead: proposals, discussions, releases, grant payments, polls and meetings.",
-  path: "/news",
-  card: { kicker: "The last seven days across the Zcash ecosystem" },
-});
+export const metadata = homeMetadata({ title: "News · OpenZcash", path: "/news" });
 
 /** Source marks are local images or text symbols. Ink images flip to light
  * in the dark theme; text symbols inherit the theme's ink color. */
@@ -59,7 +54,11 @@ export default async function NewsPage({
 }) {
   const params = await searchParams;
   const calendarMode = (Array.isArray(params.view) ? params.view[0] : params.view) === "calendar";
-  const [items, calendar] = await Promise.all([getNews(), getCalendarData()]);
+  const [items, calendar, elections] = await Promise.all([
+    getNews(),
+    getCalendarData(),
+    calendarMode ? [] : getElections().catch(() => []),
+  ]);
   const now = nowMs();
   const asOf = new Date(now).toISOString();
   const everything = calendarView(calendar.events, asOf);
@@ -87,10 +86,10 @@ export default async function NewsPage({
     <>
       <NewsSeen latest={latest} />
       <SourceRefresh />
-      <PageHeader
-        title="News"
-        subtitle="The last seven days across Zcash, and the dates ahead."
-      />
+      <header className={styles.heading}>
+        <h1>News</h1>
+        <p>The last seven days across Zcash, and the dates ahead.</p>
+      </header>
 
       <nav className={styles.tabs} aria-label="News views">
         <Link href="/news" aria-current={calendarMode ? undefined : "page"}>
@@ -119,6 +118,7 @@ export default async function NewsPage({
         />
       ) : (
       <>
+      {!query && !source && <Highlights surface="news" {...electionHighlights(elections, now)} />}
       <div className="ws-news-bar">
       <nav className="ws-news-sources" aria-label="News sources">
         <Link

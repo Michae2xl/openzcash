@@ -1,5 +1,4 @@
-import { Highlights } from "@/components/governance/highlights";
-import { Nu71FundingNote } from "@/components/nu71-funding-note";
+import { ZcgElectionBanner } from "@/components/governance/highlights";
 import { getPaymentSchedule } from "@/lib/zcg/schedule-repo";
 import Link from "next/link";
 import { PageHeader, Stat } from "@/components/ui";
@@ -14,13 +13,15 @@ import { listChangelog } from "@/lib/zcg/changelog";
 import { proposalStatusLabel } from "@/lib/zcg/status-labels";
 import { MEMBERS, SEATED_FROM } from "./current-committee-data";
 import { maybeAutoRefresh } from "@/lib/zcg/freshness";
-import { homeMetadata } from "@/lib/seo/page-metadata";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import "./overview.css";
 
 export const dynamic = "force-dynamic";
-// The root redirects here, so a shared openzcash.org link previews as the
-// site (site title, description and card), while the tab still reads ZCG.
-export const metadata = homeMetadata({ title: "ZCG · OpenZcash", path: "/zcg" });
+export const metadata = pageMetadata({
+  title: "ZCG · OpenZcash",
+  description: "Explore Zcash Community Grants, approved projects, scheduled payments and committee elections.",
+  path: "/zcg",
+});
 
 type Tile = { href: string; label: string; sub: string; mark: string };
 
@@ -55,7 +56,7 @@ const PRIMARY_ROUTES = [
 const changeLabel = (v: string | null) => proposalStatusLabel(v);
 
 export default async function ZcgPage() {
-  // The home is the stale-on-load fallback for the mirror: the boot scheduler
+  // The ZCG overview is the stale-on-load fallback for the mirror: the boot scheduler
   // refreshes every 6h, and a render older than that kicks a re-import too.
   void maybeAutoRefresh();
   const [s, changes, schedule, proposals, queue, elections] = await Promise.all([
@@ -119,10 +120,7 @@ export default async function ZcgPage() {
         />
       </section>
 
-      <Highlights overview {...electionHighlights(elections)} />
-      <Nu71FundingNote>
-        ZIP 1018 redirects ZCG’s 8% share of the block subsidy to a separate lockbox for future development and legal defense. ZCG can continue making grants from its treasury.
-      </Nu71FundingNote>
+      <ZcgElectionBanner {...electionHighlights(elections)} />
 
       <div className="zcg-two">
         <div className="zcg-col">

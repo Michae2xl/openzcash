@@ -122,10 +122,11 @@ describe("backOf", () => {
     expect(backOf("/ecosystem/history")).toEqual({ href: "/ecosystem", label: "Ecosystem" });
   });
 
-  it("keeps top-level apps and unknown routes returning to ZCG", () => {
-    for (const pathname of ["/ecosystem", "/monthly", "/nowhere"]) {
-      expect(backOf(pathname)).toEqual({ href: "/zcg", label: "ZCG" });
+  it("returns to News from top-level apps and to ZCG from its pages", () => {
+    for (const pathname of ["/zcg", "/ecosystem", "/monthly", "/nowhere"]) {
+      expect(backOf(pathname)).toEqual({ href: "/news", label: "News" });
     }
+    expect(backOf("/zcg/participate")).toEqual({ href: "/zcg", label: "ZCG" });
   });
 });
 

@@ -1,3 +1,4 @@
+import { SITE_HOME } from "./site-home";
 /**
  * The bottom tab bar of the phone shell: five tabs, in bar order. Two are
  * places (Home, Zarvis) and three open something over the page (the treasury
@@ -33,7 +34,7 @@ export const MOBILE_TABS: readonly MobileTab[] = [
     id: "home",
     label: "Home",
     kind: "link",
-    href: "/zcg",
+    href: SITE_HOME.href,
     icon: "/logos/tabs/home.png",
   },
   {
@@ -66,7 +67,7 @@ export function pageNameOf(documentTitle: string): string {
   return name.trim() || SITE_NAME;
 }
 
-/** "/zcg/" and "/zcg" are the same place; the root stays "/". */
+/** "/news/" and "/news" are the same place; the root stays "/". */
 function trimmed(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 }
@@ -78,7 +79,7 @@ function trimmed(pathname: string): string {
  */
 export function currentTab(pathname: string): MobilePlaceId | null {
   const path = trimmed(pathname);
-  if (path === "/" || path === "/zcg") return "home";
+  if (path === "/" || path === SITE_HOME.href) return "home";
   if (path === "/zarvis" || path.startsWith("/zarvis/")) return "zarvis";
   return null;
 }

@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "sourceRevision": "9af3766ee07135ff",
+  "sourceRevision": "0734f8dbc30a7618",
   "sourceFiles": 73,
   "documents": [
     {
       "id": "src/app/zcg/page.tsx:0",
       "url": "https://openzcash.org/zcg",
       "title": "zcg",
-      "text": "ZCG · OpenZcash\nTotals\nGrants\nDisbursements\nRecipients\nProposals\nCommittee\nInsights\nInvestments\nStipends\nBudget\nCoinholder program\nReconciliation\nMeetings\nMethodology\nZCG Copilot\nZcash Community Grants\nPublic accounting for Zcash Community Grants, imported from the official spreadsheet. An off-chain disbursement ledger that can be cross-referenced with the on-chain Lockbox/ZCG outflows.\nUSD paid to date\nZEC paid (ledger)\nZIP 1018 redirects ZCG’s 8% share of the block subsidy to a separate lockbox for future development and legal defense. ZCG can continue making grants from its treasury.\nScheduled payments\nOpen schedule →\n.\n· Payment not recorded\nIncludes upcoming estimates and current-year past estimates (\n). Earlier years are separate history.\nNext ·\n·\nThe schedule is temporarily unavailable.\nChanged this week\nSubscribe to changes via RSS\nRSS ↗\nmoved\n→\nNew proposal ·\nNo changes recorded in the last seven days.\nAutomatic diff between daily imports of the official spreadsheet: new proposals, verdict changes, and newly recorded payments.\nCurrent committee ·\nseats · from\n· source-linked roles, terms, elections, stipends and minutes\nCommittee →\nStep into the ZCG office\nA living 3D room where every proposal under review walks the floor as a zebra, in front of the committee."
+      "text": "ZCG · OpenZcash\nExplore Zcash Community Grants, approved projects, scheduled payments and committee elections.\nTotals\nGrants\nDisbursements\nRecipients\nProposals\nCommittee\nInsights\nInvestments\nStipends\nBudget\nCoinholder program\nReconciliation\nMeetings\nMethodology\nZCG Copilot\nZcash Community Grants\nPublic accounting for Zcash Community Grants, imported from the official spreadsheet. An off-chain disbursement ledger that can be cross-referenced with the on-chain Lockbox/ZCG outflows.\nUSD paid to date\nZEC paid (ledger)\nScheduled payments\nOpen schedule →\n.\n· Payment not recorded\nIncludes upcoming estimates and current-year past estimates (\n). Earlier years are separate history.\nNext ·\n·\nThe schedule is temporarily unavailable.\nChanged this week\nSubscribe to changes via RSS\nRSS ↗\nmoved\n→\nNew proposal ·\nNo changes recorded in the last seven days.\nAutomatic diff between daily imports of the official spreadsheet: new proposals, verdict changes, and newly recorded payments.\nCurrent committee ·\nseats · from\n· source-linked roles, terms, elections, stipends and minutes\nCommittee →\nStep into the ZCG office\nA living 3D room where every proposal under review walks the floor as a zebra, in front of the committee."
     },
     {
       "id": "src/app/zcg/methodology/page.tsx:0",
@@ -259,7 +259,7 @@
       "id": "src/app/news/page.tsx:0",
       "url": "https://openzcash.org/news",
       "title": "news",
-      "text": "News · OpenZcash\nThe last seven days across Zcash and the dates ahead: proposals, discussions, releases, grant payments, polls and meetings.\nForum\nReleases\nRecent payments\nProposals\nZecHub DAO\nNews\nThe last seven days across Zcash, and the dates ahead.\nFeed\nCalendar\nAll\nsearch\nq\nsource\nClear\nstatus\nTemporarily unable to refresh\n. Showing the last available records; retrying automatically.\nGitHub updates are incomplete:\nof\nrepositories could not be refreshed. Previously verified releases are kept within the seven-day window.\nBrowse development activity ↗\n↗\nSources & updates\nForum and proposals refresh every 5 minutes, releases hourly, and spreadsheet records every 6 hours.\nSpreadsheet payments are dated by when the ledger recorded them when that is known, otherwise by their paid date; each title shows the paid date.\nThis feed covers the last seven days. Older entries remain on their source pages."
+      "text": "News · OpenZcash\nForum\nReleases\nRecent payments\nProposals\nZecHub DAO\nNews\nThe last seven days across Zcash, and the dates ahead.\nFeed\nCalendar\nAll\nsearch\nq\nsource\nClear\nstatus\nTemporarily unable to refresh\n. Showing the last available records; retrying automatically.\nGitHub updates are incomplete:\nof\nrepositories could not be refreshed. Previously verified releases are kept within the seven-day window.\nBrowse development activity ↗\n↗\nSources & updates\nForum and proposals refresh every 5 minutes, releases hourly, and spreadsheet records every 6 hours.\nSpreadsheet payments are dated by when the ledger recorded them when that is known, otherwise by their paid date; each title shows the paid date.\nThis feed covers the last seven days. Older entries remain on their source pages."
     },
     {
       "id": "src/app/monthly/page.tsx:0",

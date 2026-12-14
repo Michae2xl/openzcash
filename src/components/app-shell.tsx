@@ -1,4 +1,5 @@
 "use client";
+import { SITE_HOME } from "@/lib/site-home";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -68,7 +69,7 @@ export function AppShell({
   const apps = APPS.filter((a) => (!a.admin || isAdmin) && !a.hidden);
   const back = backOf(pathname);
   const parentApp = place ? parentAppOf(place.app) : undefined;
-  const isHome = pathname === "/zcg" || pathname === "/";
+  const isHome = pathname === SITE_HOME.href || pathname === "/";
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
@@ -254,7 +255,7 @@ export function AppShell({
           >
             <Glyph d={GLYPH.close} />
           </button>
-          <Link href="/zcg" className="rd-brand" aria-label="OpenZcash home">
+          <Link href={SITE_HOME.href} className="rd-brand" aria-label="OpenZcash home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logos/marks/openzcash.png" width="40" height="40" alt="" />
             <span className="rd-brand-text">
@@ -268,7 +269,6 @@ export function AppShell({
             place={place}
             counts={counts}
             openApps={openApps}
-            compact={compact}
             onToggle={toggleApp}
             onOpen={openApp}
             onVisit={() => setNavOpen(false)}

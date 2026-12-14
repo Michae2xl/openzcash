@@ -1,3 +1,4 @@
+import { SITE_HOME } from "@/lib/site-home";
 import type { MetadataRoute } from "next";
 
 // Web App Manifest — makes OpenZcash installable as a standalone mobile app.
@@ -8,8 +9,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "OpenZcash",
     description:
       "Public transparency for the Zcash Dev Fund — Lockbox, ZCG and FPF grants, treasury and governance.",
-    // The home is the ZCG overview; open the installed app there directly.
-    start_url: "/zcg",
+    // Keep the original implicit app ID so existing installations still match.
+    id: "/zcg",
+    start_url: SITE_HOME.href,
     scope: "/",
     display: "standalone",
     orientation: "portrait",
