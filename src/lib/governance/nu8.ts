@@ -22,7 +22,7 @@ export function nu8Progress(tip: Tip | null) {
 
 export function nu8Timing(tip: Tip | null) {
   const progress = nu8Progress(tip);
-  if (!progress) return "Mainnet timing depends on block production.";
+  if (!progress) return "Testnet is active. Mainnet timing depends on block production.";
   if (!progress.estimatedAt) return "Mainnet activation height reached";
   const n = progress.remaining.toLocaleString("en-US");
   return `${n} ${progress.remaining === 1 ? "block" : "blocks"} left · Est. ${estimateFormat.format(new Date(progress.estimatedAt))} UTC`;

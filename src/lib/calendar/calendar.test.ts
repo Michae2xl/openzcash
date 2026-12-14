@@ -517,6 +517,7 @@ describe("network and governance dates", () => {
     const event = networkEvents(observation).find(item => item.id === id)!;
     expect(event).toMatchObject({ start: "2026-12-15", estimated: true });
     expect(eventState(event, "2026-12-16").label).toBe("Estimated");
+    expect(networkEvents({ ...observation, delayed: true }).some(item => item.id === id)).toBe(false);
     expect(networkEvents({ ...observation, height: 3_685_000 }).some(item => item.id === id)).toBe(false);
   });
 

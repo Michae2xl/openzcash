@@ -380,6 +380,8 @@ export interface NetworkObservation {
   observedAt: number;
   spacingSeconds: number;
   nu7ActivationHeight?: number | null;
+  /** Retain longer range estimates during an outage, but withhold the imminent upgrade. */
+  delayed?: boolean;
 }
 
 /**
@@ -394,7 +396,7 @@ export function networkEvents(observation: NetworkObservation): CalendarEvent[] 
     at: observation.observedAt,
     spacingSeconds: observation.spacingSeconds,
   };
-  const activation = nu8Progress(observation)?.estimatedAt;
+  const activation = observation.delayed ? null : nu8Progress(observation)?.estimatedAt;
   return [
     ...halvingEvents(
       projectHalving({

@@ -21,7 +21,7 @@ function deadline(iso: string) {
 function cycleCard(now: number) {
   const c = ACTIVE_CYCLE;
   const phase = cyclePhase(c, now);
-  const window = cycleDateRange(c.voteOpen, c.voteClose);
+  const votingDates = cycleDateRange(c.voteOpen, c.voteClose);
   if (phase.passed === 3) return {
     label: "Voting closed", text: "The voting window has ended. Results require a published tally.",
     action: "Check results", href: cycleHref("results"),
@@ -31,11 +31,11 @@ function cycleCard(now: number) {
     action: "FPF schedule", href: c.source,
   };
   if (phase.step === 1) return {
-    label: "Community review", text: `Review ends ${deadline(c.reviewClose)}. Voting runs ${window}.`,
+    label: "Review", text: `Review ends ${deadline(c.reviewClose)}. Voting runs ${votingDates}.`,
     action: "Review proposals", href: c.href,
   };
   return {
-    label: phase.label, text: `Coinholder voting is scheduled for ${window}.`,
+    label: phase.label, text: `Coinholder voting is scheduled for ${votingDates}.`,
     action: "Follow the round", href: "/coinholders",
   };
 }
@@ -55,7 +55,7 @@ function ActivationTiming() {
         const data = response.ok ? await response.json() : null;
         if (!request.signal.aborted) {
           setTip(data && !data.stale && Number.isSafeInteger(data.height) &&
-            Number.isFinite(data.observedAt) && Date.now() - data.observedAt < 120_000
+            Number.isFinite(data.observedAt) && Math.abs(Date.now() - data.observedAt) < 120_000
             ? { height: data.height, observedAt: data.observedAt } : null);
         }
       } catch {
@@ -122,15 +122,15 @@ export function Highlights({ election, asOf, overview = false }: {
             <h2>ZCG election</h2>
             <p>{closes && <>Closes <strong><time dateTime={closes}>{deadline(closes)}</time></strong>. </>}
               {election.id === DECEMBER_ELECTION.id
-                ? <>Use your SIV email to vote for {election.seats} seats.</>
+                ? <>Vote for {election.seats} seats via your SIV email invitation.</>
                 : <>{election.seats} committee seats.</>}
             </p>
             <Link href="/zcg/committee#elections">Election details <span aria-hidden>→</span></Link>
           </article>
         )}
         <article>
-          <div className={s.tag}><IconCoins aria-hidden />{cycle.label}</div>
-          <h2>{ACTIVE_CYCLE.label} grants</h2>
+          <div className={s.tag}><IconCoins aria-hidden />{ACTIVE_CYCLE.label} · {cycle.label}</div>
+          <h2>Coinholder grants</h2>
           <p>{cycle.text}</p>
           {cycle.href.startsWith("https:") ?
             <a href={cycle.href} target="_blank" rel="noreferrer">{cycle.action} <span aria-hidden>↗</span></a> :

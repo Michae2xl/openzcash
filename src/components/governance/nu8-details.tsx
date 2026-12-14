@@ -8,7 +8,7 @@ export function Nu8Details() {
   return (
     <section id="nu8" className={s.details} aria-labelledby="nu8-heading">
       <h2 id="nu8-heading">What changes at NU8</h2>
-      <p>{NU8.status}</p>
+      <p>{NU8.status} Node operators need NU8-compatible software to stay connected after activation.</p>
       <dl>
         <div>
           <dt>Bonsai</dt>
@@ -16,7 +16,7 @@ export function Nu8Details() {
         </div>
         <div>
           <dt>Sapling</dt>
-          <dd>New deposits stop. Existing funds can still leave the pool. Ironwood remains available.</dd>
+          <dd>New deposits stop. Existing funds can move within Sapling or leave the pool. Ironwood remains available.</dd>
         </div>
         <div>
           <dt>Transactions</dt>
@@ -25,7 +25,7 @@ export function Nu8Details() {
       </dl>
       <div className={s.links}>
         <Link href="/governance?view=polls#post-quantum">Post-quantum poll · {postQuantumPoll.questions[0].percent} support for signatures →</Link>
-        {[NU8.signature, zipLink(219), NU8.deployment, NU8.testnet].map(link =>
+        {[NU8.signature, zipLink(219), zipLink(248), NU8.deployment, NU8.testnet].map(link =>
           <a href={link.href} key={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>
         )}
       </div>

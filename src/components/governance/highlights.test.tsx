@@ -27,6 +27,8 @@ describe("network and voting highlights", () => {
     expect(content).toContain("SIV email");
     expect(content).toContain("/zcg/committee#elections");
     expect(content).toContain("Dec 17, 20:00 UTC");
+    expect(content).toContain("Coinholder grants");
+    expect(content).toContain("Q4 2026 · Review");
     expect(content).toContain("Review ends Dec 16, 20:00 UTC");
     expect(content).toContain("/coinholders/proposals");
     expect(at("2026-12-16T20:00:00Z")).not.toContain("Review proposals");
@@ -72,6 +74,8 @@ describe("network and voting highlights", () => {
     for (const q of postQuantumPoll.questions) expect(q.support + q.oppose + q.abstain).toBe(q.total);
     const markup = renderToStaticMarkup(<><Nu8Details /><PostQuantumResults /></>);
     expect(markup).toContain("new type of transparent address");
+    expect(markup).toContain("within Sapling or leave");
+    expect(markup).toContain("NU8-compatible software");
     expect(markup).toContain("Ironwood remains available");
     expect(markup).toContain("if credible evidence");
     expect(markup).toContain("1,631,981.375 ZEC");

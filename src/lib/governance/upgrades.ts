@@ -132,7 +132,7 @@ export const UPGRADES: UpgradeDef[] = [
     label: "NU8 · Bonsai and the new lockbox",
     height: HEIGHTS.nu8,
     decidedBy: "ZIP 280, including the lockbox from the NU7.1 poll",
-    zips: [280, 219, 233, 273, 274, 1018],
+    zips: [280, 219, 233, 239, 248, 273, 274, 1018, 2002],
     topics: [/\bnu\s?8\b/i, /\bbonsai\b/i],
   },
 ];

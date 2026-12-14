@@ -54,6 +54,7 @@ async function network(): Promise<CalendarEvent[]> {
   const { info } = reading.data;
   return networkEvents({
     height: info.best_block,
+    delayed: reading.stale || info.status !== "synced" || Math.abs(info.chain_tip - info.best_block) > 1,
     observedAt: Date.parse(reading.fetchedAt),
     spacingSeconds: info.target_block_spacing_secs,
     nu7ActivationHeight: info.nu7_activation_height,
@@ -89,7 +90,7 @@ type State = {
   pending: Promise<Collected> | null;
 };
 const scope = globalThis as typeof globalThis & { __openZcashCalendar?: State };
-const state = (scope.__openZcashCalendar ??= {
+const state: State = (scope.__openZcashCalendar ??= {
   lastGood: new Map(),
   memo: null,
   pending: null,
@@ -116,7 +117,8 @@ async function collect(): Promise<Collected> {
     // never read is reported as missing.
     const previous = state.lastGood.get(name);
     if (!previous) unavailable.push(name);
-    return previous ?? [];
+    // A missed refresh must not leave a near-term activation time on the calendar.
+    return previous?.filter(event => event.id !== "network-upgrade-nu8" || !event.estimated) ?? [];
   });
   const events: CalendarEvent[] = [
     {
