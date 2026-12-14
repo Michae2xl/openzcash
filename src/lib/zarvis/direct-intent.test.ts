@@ -11,6 +11,8 @@ describe("Direct answer coverage and conservative routing", () => {
     const { text } = faqAnswer("nu71", lang);
     expect(text).toMatch(/NU8.*Testnet.*4[.,]726[.,]000/);
     expect(text).toMatch(/Mainnet.*25/);
+    expect(text).toMatch(/3[.,]685[.,]000/);
+    expect(faqAnswer("nu8", lang).text).toMatch(/3[.,]685[.,]000.*Bonsai.*transparent.*Sapling.*Ironwood/);
     expect(text).toMatch(/ZIP 223.*20/);
     expect(text).toMatch(/50[.,]000 ZEC/);
     for (const id of ["nu71", "lockbox", "funding"] as const) {
@@ -27,6 +29,8 @@ describe("Direct answer coverage and conservative routing", () => {
     ["What is 5% of 21 million ZEC?", "five_percent"], ["O que é o halving do Zcash?", "halving"],
     ["What changes at NU7.1 activation?", "nu71"], ["O que muda na ativação da NU7.1?", "nu71"],
     ["¿Qué cambia al activarse NU7.1?", "nu71"], ["Resultados da NU7.1", "nu71"],
+    ["What is Bonsai?", "nu8"], ["O que muda na NU8?", "nu8"],
+    ["¿Cuándo se activa NU8?", "nu8"], ["When does NU8 activate on Mainnet?", "nu8"],
     ["What is the Dev Fund?", "funding"], ["What is OpenZcash?", "openzcash"], ["What is ZCG?", "zcg"],
     ["What is the Lockbox?", "lockbox"], ["Where does OpenZcash get its data?", "methodology"],
     ["Where is the treasury calculator?", "calculator"], ["Onde encontro carteiras Zcash?", "wallets"],

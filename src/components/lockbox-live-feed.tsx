@@ -159,9 +159,9 @@ export function LockboxLiveFeed({
           sub={`ZEC · ${rewards.blocksPerDay.toLocaleString("en-US")} blocks`}
         />
         <Stat
-          label="ZCG grants"
-          value={zecExact(rewards.zcgZec)}
-          sub="ZEC / block · 8%"
+          label={height <= 0 ? "8% stream" : rewards.fdldfZec ? "Dev & legal lockbox" : "ZCG grants"}
+          value={height > 0 ? zecExact(rewards.zcgZec + rewards.fdldfZec) : "—"}
+          sub={height > 0 ? "ZEC / block · 8%" : "Waiting for chain height"}
         />
         <Stat
           label="Block subsidy"

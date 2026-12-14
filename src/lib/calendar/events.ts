@@ -1,4 +1,6 @@
-import type { OpenDecision } from "@/lib/governance/open-decisions";
+import { DECEMBER_ELECTION, electionDeadline } from "@/lib/governance/election";
+import { nu8Progress } from "@/lib/governance/nu8";
+import { NU8, type OpenDecision } from "@/lib/governance/open-decisions";
 import type { AnnouncedCycle } from "@/lib/coinholder/cycles";
 import { NSM } from "@/lib/funding/nsm";
 import { projectHalving } from "@/lib/network/halving";
@@ -7,7 +9,7 @@ import { projectHalving } from "@/lib/network/halving";
  * The Zcash calendar: dated steps the portal already tracks elsewhere,
  * gathered in one list for the News page and the iCalendar feed. Nothing here
  * invents a date: every event comes from a record with its own source, and
- * estimates are marked as such and kept to month precision.
+ * estimates are explicitly marked as such.
  *
  * Dates are UTC calendar days (YYYY-MM-DD); `end` is inclusive.
  */
@@ -153,6 +155,7 @@ export function coinholderEvents(cycle: AnnouncedCycle): CalendarEvent[] {
     category: "coinholder",
     title: `${name}: ${key}`,
     note: `Closes ${deadline(close)}`,
+    closesAt: close,
     start: utcDay(Date.parse(open)),
     end: utcDay(Date.parse(close)),
     precision: "day",
@@ -203,15 +206,17 @@ export function electionEvents(elections: ElectionRecord[]): CalendarEvent[] {
     steps.flatMap(([key, field, label]): CalendarEvent[] => {
       const day = election[field];
       if (!isIsoDay(day)) return [];
+      const siv = election.id === DECEMBER_ELECTION.id && key === "voting";
       return [
         {
           id: `zcg-election-${slug(election.id)}-${key}`,
           category: "zcg",
           title: `ZCG election: ${label}`,
-          note: election.title,
+          note: siv ? `${election.title} · SIV · 20:00 UTC` : election.title,
+          closesAt: siv ? electionDeadline(day) : undefined,
           start: day,
           precision: "day",
-          link: { label: "Election", href: election.url },
+          link: { label: "Election", href: siv ? DECEMBER_ELECTION.announcement : election.url },
         },
       ];
     }),
@@ -375,6 +380,8 @@ export interface NetworkObservation {
   observedAt: number;
   spacingSeconds: number;
   nu7ActivationHeight?: number | null;
+  /** Retain longer range estimates during an outage, but withhold the imminent upgrade. */
+  delayed?: boolean;
 }
 
 /**
@@ -389,6 +396,7 @@ export function networkEvents(observation: NetworkObservation): CalendarEvent[] 
     at: observation.observedAt,
     spacingSeconds: observation.spacingSeconds,
   };
+  const activation = observation.delayed ? null : nu8Progress(observation)?.estimatedAt;
   return [
     ...halvingEvents(
       projectHalving({
@@ -400,6 +408,16 @@ export function networkEvents(observation: NetworkObservation): CalendarEvent[] 
     ),
     ...feeReductionEvents(chain),
     ...nsmReissuanceEvents(chain),
+    ...(activation ? [{
+      id: "network-upgrade-nu8",
+      category: "network",
+      title: "NU8 · Bonsai on Mainnet (estimated)",
+      note: `Block ${NU8.mainnetBlock} · date estimated from the observed height`,
+      start: activation.slice(0, 10),
+      precision: "day",
+      estimated: true,
+      link: { label: "NU8", href: "/governance?view=now#nu8" },
+    } satisfies CalendarEvent] : []),
   ];
 }
 

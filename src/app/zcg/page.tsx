@@ -1,3 +1,4 @@
+import { Highlights } from "@/components/governance/highlights";
 import { Nu71FundingNote } from "@/components/nu71-funding-note";
 import { getPaymentSchedule } from "@/lib/zcg/schedule-repo";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { disbursementsSummary } from "@/lib/zcg/disbursements-repo";
 import { listProposals, officeUnderReview } from "@/lib/zcg/proposals-repo";
 import { publicationDay } from "@/lib/zcg/publication-policy";
 import { cached, LEDGER_TTL_MS } from "@/lib/cache/memo";
-import { currentElection, getElections } from "@/lib/zcg/governance-repo";
+import { electionHighlights, getElections } from "@/lib/zcg/governance-repo";
 import { formatUsdCents } from "@/lib/zcg/format";
 import { formatZecCompact } from "@/lib/zcash/units";
 import { listChangelog } from "@/lib/zcg/changelog";
@@ -53,12 +54,6 @@ const PRIMARY_ROUTES = [
 
 const changeLabel = (v: string | null) => proposalStatusLabel(v);
 
-function formatDay(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][(m ?? 1) - 1];
-  return `${month} ${d}, ${y}`;
-}
-
 export default async function ZcgPage() {
   // The home is the stale-on-load fallback for the mirror: the boot scheduler
   // refreshes every 6h, and a render older than that kicks a re-import too.
@@ -77,7 +72,6 @@ export default async function ZcgPage() {
     getElections().catch(() => []),
   ]);
   const underReview = queue ? queue.length : null;
-  const liveElection = currentElection(elections);
   const next = schedule?.rows[0] ?? null;
   // Include current-year past estimates; earlier years remain separate history.
   const scheduledCents = schedule ? schedule.totalCents + schedule.currentYearPast.totalCents : 0n;
@@ -100,10 +94,6 @@ export default async function ZcgPage() {
         title="Zcash Community Grants"
         subtitle="Public accounting for Zcash Community Grants, imported from the official spreadsheet. An off-chain disbursement ledger that can be cross-referenced with the on-chain Lockbox/ZCG outflows."
       />
-
-      <Nu71FundingNote>
-        ZCG currently receives 8% of the block subsidy. At activation that share would go to a new lockbox. ZCG would continue making grants from its remaining treasury.
-      </Nu71FundingNote>
 
       <section className="zcg-overview-metrics" aria-label="Funding summary">
         <Stat
@@ -129,19 +119,10 @@ export default async function ZcgPage() {
         />
       </section>
 
-      {liveElection ? (
-        <Link href="/zcg/committee" className="zcg-live-vote">
-          <span className="zcg-live-dot" aria-hidden />
-          <strong>Live · a community vote is happening right now</strong>
-          <span>
-            {liveElection.title} · {liveElection.seats} seats
-            {liveElection.votingCloses
-              ? ` · voting closes ${formatDay(liveElection.votingCloses)}`
-              : ""}
-          </span>
-          <span aria-hidden>→</span>
-        </Link>
-      ) : null}
+      <Highlights overview {...electionHighlights(elections)} />
+      <Nu71FundingNote>
+        ZIP 1018 redirects ZCG’s 8% share of the block subsidy to a separate lockbox for future development and legal defense. ZCG can continue making grants from its treasury.
+      </Nu71FundingNote>
 
       <div className="zcg-two">
         <div className="zcg-col">

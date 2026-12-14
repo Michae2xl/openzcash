@@ -1,16 +1,11 @@
-import type { OpenDecision } from "@/lib/governance/open-decisions";
+import { postQuantumPoll } from "@/lib/governance/post-quantum";
 import { FACTS, phases } from "@/lib/governance/process";
 import { ViewLink } from "./governance-views";
 import { ZcashPieces } from "./zcash-pieces";
 import styles from "./views.module.css";
 
-interface HowItWorksProps {
-  /** The decision open today, shown as the last fact. */
-  decision: OpenDecision;
-}
-
 /** How a change becomes a Zcash rule: who has to agree, and in what order. */
-export function HowItWorks({ decision }: HowItWorksProps) {
+export function HowItWorks() {
   return (
     <div className={styles.grid}>
       <section
@@ -71,9 +66,9 @@ export function HowItWorks({ decision }: HowItWorksProps) {
             <span className={styles.live} aria-hidden="true" />
             Latest poll result
           </p>
-          <strong className={styles.answer}>NU7.1</strong>
-          <span className={styles.detail}>{decision.title} · NU8 active on Testnet only</span>
-          <ViewLink view="now">See the result →</ViewLink>
+          <strong className={styles.answer}>Post-quantum signatures</strong>
+          <span className={styles.detail}>{postQuantumPoll.questions[0].percent} support · Dec 8 coinholder poll</span>
+          <ViewLink view="polls">See the result →</ViewLink>
         </div>
       </section>
     </div>

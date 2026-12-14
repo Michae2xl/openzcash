@@ -105,7 +105,7 @@ export const ROLES: readonly Role[] = [
   },
   {
     who: "ZCG committee",
-    does: "Awards grants from the 8% share",
+    does: "Approves grants from the ZCG treasury",
     cannotAlone: "Change its own share",
   },
   {

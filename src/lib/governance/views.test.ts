@@ -10,16 +10,16 @@ import {
 const params = (query: string) => new URLSearchParams(query);
 
 describe("governance views", () => {
-  it("opens on how it works", () => {
-    expect(DEFAULT_VIEW).toBe("how");
-    expect(VIEWS[0].id).toBe("how");
-    expect(resolveView(params(""))).toBe("how");
+  it("opens on highlights", () => {
+    expect(DEFAULT_VIEW).toBe("now");
+    expect(VIEWS[0].id).toBe("now");
+    expect(resolveView(params(""))).toBe("now");
   });
 
   it("lists each view once, in menu order", () => {
     expect(VIEWS.map((view) => view.id)).toEqual([
-      "how",
       "now",
+      "how",
       "polls",
       "upgrades",
       "who",
@@ -32,7 +32,7 @@ describe("governance views", () => {
   });
 
   it("falls back to the default for an unknown view", () => {
-    expect(resolveView(params("view=admin"))).toBe("how");
+    expect(resolveView(params("view=admin"))).toBe("now");
     expect(isViewId("admin")).toBe(false);
     expect(isViewId(null)).toBe(false);
     expect(isViewId("polls")).toBe(true);

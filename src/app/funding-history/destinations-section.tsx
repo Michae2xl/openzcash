@@ -149,12 +149,12 @@ function nu6Era(
     multisigZat !== null ? LOCKBOX_DISBURSEMENT.zat - multisigZat : null;
   return {
     id: "nu6",
-    totalZat: z.zcg + z.lockbox,
-    caption: `Consensus split, ZIPs 1015 and 1016 · shares of the block subsidy · through block ${throughHeight.toLocaleString("en-US")}`,
+    totalZat: z.zcg + z.lockbox + z.fdldf,
+    caption: `Consensus split, ZIPs 1015, 1016 and 1018 · shares of the block subsidy · through block ${throughHeight.toLocaleString("en-US")}`,
     slices: [
       {
         label: "Zcash Community Grants",
-        share: "8%",
+        share: z.fdldf ? "8% until NU8" : "8%",
         zat: z.zcg,
         tint: 1,
         note: (
@@ -165,7 +165,7 @@ function nu6Era(
         ),
       },
       {
-        label: "Lockbox",
+        label: "Coinholder lockbox",
         share: "12%",
         zat: z.lockbox,
         tint: 2,
@@ -200,6 +200,13 @@ function nu6Era(
           },
         ],
       },
+      ...(z.fdldf ? [{
+        label: "Future Dev and Legal Defense Fund Lockbox",
+        share: "8% from NU8",
+        zat: z.fdldf,
+        tint: 3 as const,
+        note: "Separate protocol pool. Withdrawals require a future ZIP.",
+      }] : []),
     ],
     facts: [
       {
@@ -220,6 +227,7 @@ function nu6Era(
       ...COINHOLDER_FUND.sources,
       KEYHOLDER_DRAFT,
       NU7_FUNDING_RULES,
+      { label: "ZIP 1018 · NU8 lockbox", href: "https://zips.z.cash/zip-1018" },
     ],
   };
 }

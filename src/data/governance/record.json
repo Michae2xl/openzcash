@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-01",
-  "note": "Archive compiled in September 2026. NU7.1 results added on December 1, 2026. Each entry links to its sources.",
+  "checkedAt": "2026-12-14",
+  "note": "Archive compiled in September 2026. Includes the NU7.1 results and the independent December 8 post-quantum poll. Each entry links to its sources.",
   "elections": [
     {
       "id": "2020-09-mgrc-inaugural",
@@ -594,11 +594,35 @@
       "totalZec": 2302061.25,
       "questions": 5,
       "quorum": null,
-      "outcome": "Participating ZEC supported the new lockbox (99.2%) and 20-second blocks (98.5%). Organizers reported rough consensus across groups. Mainnet activation is pending.",
+      "outcome": "Participating ZEC supported the new lockbox (99.2%) and 20-second blocks (98.5%). Organizers reported rough consensus. ZIP 280 includes the lockbox in NU8 and leaves the block target at 25 seconds.",
       "verifiable": "yes",
       "sources": [
         "https://zecblock.com/governance/290ce255ee4c4d63457a55b3e72e07c579e44b6e578438a01c3eaad5c158991e",
         "https://forum.zcashcommunity.com/t/nu7-1-polling-results/59819/14"
+      ]
+    },
+    {
+      "id": "2026-12-post-quantum",
+      "name": "Post-quantum signatures and shielded pools",
+      "status": "closed_results_published",
+      "informal": false,
+      "kind": "sentiment",
+      "scope": "network",
+      "date": "2026-12-08",
+      "closesAt": "2026-12-08T13:00:00Z",
+      "totalZec": 1631981.5,
+      "questions": 3,
+      "quorum": null,
+      "outcome": "Independent advisory poll. Participating ZEC supported post-quantum transparent signatures (99.95%), a conditional Ironwood pause (99.86%) and closing Sapling to new deposits (99.99%).",
+      "verifiable": "yes",
+      "sources": [
+        "https://zecblock.com/governance/095338dee37c7d27148ce3334d0b7500796a59a2a54ddf9822d382529be4c311",
+        "https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/095338dee37c7d27148ce3334d0b7500796a59a2a54ddf9822d382529be4c311"
+      ],
+      "tally": [
+        { "topic": "Adopt post-quantum signatures for transparent transactions", "support": 13049965, "oppose": 288, "abstain": 5599 },
+        { "topic": "Pause Ironwood temporarily if credible evidence of an exploit emerges", "support": 13038045, "oppose": 314, "abstain": 17391 },
+        { "topic": "Stop new deposits into Sapling", "support": 13054380, "oppose": 98, "abstain": 1373 }
       ]
     }
   ],

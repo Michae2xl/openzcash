@@ -19,7 +19,7 @@ describe("Derived treasury facts", () => {
     const d = derivedTreasuryFacts(funds, price, supply);
     expect(d).toMatchObject({ zcgValueUsd: 140859268, zcgTotalUsd: 149676218, lockboxValueUsd: 229894856.73, combinedZec: 232768.7875, combinedZecValueUsd: 370754124.73, zcgShareOfCombinedPercent: 37.99, lockboxShareOfCombinedPercent: 62.01, lockboxShareOfGrossValuePercent: 60.57, zcgShareOfSupplyPercent: 0.52, combinedShareOfSupplyPercent: 1.37 });
     expect(d.combinedGrossValueUsd).toBe(valueReportedDevFund(funds, 1592.8));
-    expect(BLOCK_SUBSIDY_ALLOCATION).toMatchObject({ zcgPercent: 8, lockboxPercent: 12, devFundPercent: 20, minerPercent: 80, lockboxPerBlockZec: 0.06249999, zcgPerBlockZec: 0.04166666, blockSubsidyZec: 0.52083333, sinceBlock: 3_543_405, targetBlockSpacingSeconds: 25, blocksPerDay: 3456, untilBlock: 6_132_390, beforeNu7: { untilBlock: 3_543_404, targetBlockSpacingSeconds: 75, blocksPerDay: 1152, blockSubsidyZec: 1.5625, zcgPerBlockZec: 0.125, lockboxPerBlockZec: 0.1875, minerPerBlockZec: 1.25 } });
+    expect(BLOCK_SUBSIDY_ALLOCATION).toMatchObject({ zcgPercent: 8, lockboxPercent: 12, devFundPercent: 20, minerPercent: 80, lockboxPerBlockZec: 0.06249999, zcgPerBlockZec: 0.04166666, blockSubsidyZec: 0.52083333, sinceBlock: 3_543_405, targetBlockSpacingSeconds: 25, blocksPerDay: 3456, untilBlock: 3_684_999, fromNu8: { sinceBlock: 3_685_000, untilBlock: 6_132_389, zcgPercent: 0, fdldfPercent: 8, fdldfPerBlockZec: 0.04166666, lockboxPercent: 12 }, beforeNu7: { untilBlock: 3_543_404, targetBlockSpacingSeconds: 75, blocksPerDay: 1152, blockSubsidyZec: 1.5625, zcgPerBlockZec: 0.125, lockboxPerBlockZec: 0.1875, minerPerBlockZec: 1.25 } });
   });
   it("never turns a missing price, supply or pool into zero", () => {
     const noPrice = derivedTreasuryFacts(funds, null, supply);
@@ -31,7 +31,7 @@ describe("Derived treasury facts", () => {
   });
   it("maps every derived key to the unit the guard expects, on top of the protocol constants", () => {
     const units = numericFacts([{ content: JSON.stringify({ data: { derived: derivedTreasuryFacts(funds, price, supply), allocation: BLOCK_SUBSIDY_ALLOCATION } }) }]).slice(PROTOCOL_FACTS.length).map((f) => f.unit);
-    expect(units.filter((u) => u === "USD")).toHaveLength(5); expect(units.filter((u) => u === "ZEC")).toHaveLength(9); expect(units.filter((u) => u === "%")).toHaveLength(11);
+    expect(units.filter((u) => u === "USD")).toHaveLength(5); expect(units.filter((u) => u === "ZEC")).toHaveLength(14); expect(units.filter((u) => u === "%")).toHaveLength(15);
     expect(numericFacts([])).toEqual(PROTOCOL_FACTS);
   });
 });

@@ -36,7 +36,7 @@ export async function GET(req: Request) {
     generatedAt: HISTORY_META.generatedAt,
     sources: HISTORY_META.sources,
     method:
-      "Amounts derive from block heights through the consensus rules (protocol spec §7.8; ZIPs 207, 214, 1015, 2001). usdAtReceipt values each day's ZEC at that day's close.",
+      "Amounts derive from block heights through the consensus rules (protocol spec §7.8 and ZIPs 207, 214, 218, 280, 1015, 1018, 2001). usdAtReceipt values each day's ZEC at that day's close.",
     streams: STREAMS.map((s) => {
       const t = totals.find((x) => x.id === s.id)!;
       return {

@@ -100,9 +100,12 @@ describe("announced calendar, not inferred outcomes", () => {
     expect(html).not.toContain('aria-current="step"');
   });
 
-  it("keeps a window open through its last announced instant and points at the first one before the round opens", () => {
+  it("closes each window at its UTC deadline and marks the next one", () => {
     const last = Date.parse(ACTIVE_CYCLE.submissionsClose);
-    expect(cyclePhase(ACTIVE_CYCLE, last)).toMatchObject({ label: "Accepting proposals", step: 0, passed: 0 });
+    expect(cyclePhase(ACTIVE_CYCLE, last - 1)).toMatchObject({ label: "Accepting proposals", step: 0, passed: 0 });
+    for (const [index, stage] of cycleWindows().entries()) {
+      expect(cyclePhase(ACTIVE_CYCLE, Date.parse(stage.end))).toMatchObject({ step: -1, passed: index + 1 });
+    }
     const before = Date.parse(ACTIVE_CYCLE.submissionsOpen) - 1;
     expect(cyclePhase(ACTIVE_CYCLE, before)).toMatchObject({ label: "Upcoming round", step: -1, passed: 0 });
     const html = renderToStaticMarkup(<CycleTimeline now={before} />);

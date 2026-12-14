@@ -70,6 +70,7 @@ export function lastDay(event: CalendarEvent): string {
 
 export function eventState(event: CalendarEvent, asOf: string): EventState {
   const today = asOf.slice(0, 10);
+  if (event.id === "network-upgrade-nu8" && event.estimated) return { kind: "next", label: "Estimated" };
   if (event.closesAt && Date.parse(asOf) >= Date.parse(event.closesAt)) return { kind: "done", label: "Done" };
   // An open-ended step is never done by the calendar alone: only its record ends it.
   if (event.precision === "after") return { kind: "next", label: "Pending" };

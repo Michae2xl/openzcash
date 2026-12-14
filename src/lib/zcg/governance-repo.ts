@@ -1,3 +1,4 @@
+import { electionDeadline } from "@/lib/governance/election";
 import { asc, desc } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { zcgElections, zcgLinks, zcgMeetings } from "@/lib/db/schema";
@@ -53,12 +54,21 @@ export function isElectionClosed(
 ): boolean {
   if (election.status === "closed") return true;
   if (!election.votingCloses) return false;
-  return new Date(`${election.votingCloses}T20:00:00Z`).getTime() < nowMs;
+  return nowMs >= Date.parse(electionDeadline(election.votingCloses));
 }
 
 /** The active (not yet closed or expired) election, if any. */
-export function currentElection(elections: Election[]): Election | undefined {
-  return elections.find((e) => !isElectionClosed(e));
+export function currentElection(elections: Election[], asOf = Date.now()): Election | undefined {
+  return elections.find((e) => !isElectionClosed(e, asOf));
+}
+
+/** Serialize the deadline and public card fields at a single server instant. */
+export function electionHighlights(elections: Election[], asOf = Date.now()) {
+  const current = currentElection(elections, asOf);
+  const election = current && {
+    id: current.id, seats: current.seats, votingCloses: current.votingCloses,
+  };
+  return { asOf, election };
 }
 
 export type LinkRow = typeof zcgLinks.$inferSelect;

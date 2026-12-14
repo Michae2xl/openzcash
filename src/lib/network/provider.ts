@@ -157,6 +157,7 @@ function emission(info: Dashboard["info"], latest: ApiBlock): NetworkEmission {
 const POOL_NAMES: Record<string, string> = {
   transparent: "Transparent", ironwood: "Ironwood", orchard: "Orchard",
   sapling: "Sapling", sprout: "Sprout", lockbox: "Deferred Lockbox",
+  fdldf: "Dev & legal lockbox",
 };
 const SHIELDED_POOLS = new Set(["ironwood", "orchard", "sapling", "sprout"]);
 

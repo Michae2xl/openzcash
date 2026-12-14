@@ -53,6 +53,27 @@
 .brandMark { display: block; width: 32px; height: 32px; flex-shrink: 0; object-fit: contain; }
 .headerDivider { width: 1px; height: 19px; flex-shrink: 0; background: var(--line); }
 .appName { font-size: 11px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; white-space: nowrap; }
+.upgrade {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.upgrade strong { color: var(--ink); font-weight: 600; }
+.upgrade a { color: var(--gold); margin-left: auto; font-weight: 600; }
+.upgrade a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 550px) {
+  .upgrade { flex-direction: column; align-items: flex-start; }
+  .upgrade a { margin: 3px 0 0; }
+}
 .mainnet { color: var(--dim); font-size: 12px; }
 .headerRight { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .iconButton { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 3px; color: var(--muted); cursor: pointer; }

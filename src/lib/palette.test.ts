@@ -64,6 +64,10 @@ const labels = (apps: AppDef[], query: string, canAsk = false) =>
     g.rows.map((r) => r.label),
   ]);
 
+it.each(["Bonsai", "NU8"])("finds governance from %s", query => {
+  expect(paletteRows(buildPalette(APPS, query, false).groups)[0]?.href).toBe("/governance");
+});
+
 describe("foldText", () => {
   it("ignores case and accents", () => {
     expect(foldText("Café ZCASH")).toBe("cafe zcash");

@@ -121,7 +121,7 @@ function answering(app: AppDef, tokens: string[]): Scored[] {
   if (!tokens.length) return rows.map((row) => ({ row, rank: RANK.exact }));
   const needle = tokens.join(" ");
   const appName = foldText(app.label);
-  const about = foldText(app.sub);
+  const about = foldText(app.id === "governance" ? `${app.sub} NU8 Bonsai` : app.sub);
   const landing = rows.find((row) => row.href === app.href) ?? rows[0];
   return rows.flatMap((row) => {
     const label = foldText(row.label);

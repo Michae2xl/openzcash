@@ -1,5 +1,6 @@
 import "server-only";
-import { OPEN_DECISION } from "@/lib/governance/open-decisions";
+import { postQuantumPoll } from "@/lib/governance/post-quantum";
+import { NU8, OPEN_DECISION } from "@/lib/governance/open-decisions";
 import { ACTIVE_CYCLE } from "@/lib/coinholder/cycles";
 import { getElections, getMeetings } from "@/lib/zcg/governance-repo";
 import { getPaymentSchedule } from "@/lib/zcg/schedule-repo";
@@ -53,6 +54,7 @@ async function network(): Promise<CalendarEvent[]> {
   const { info } = reading.data;
   return networkEvents({
     height: info.best_block,
+    delayed: reading.stale || info.status !== "synced" || Math.abs(info.chain_tip - info.best_block) > 1,
     observedAt: Date.parse(reading.fetchedAt),
     spacingSeconds: info.target_block_spacing_secs,
     nu7ActivationHeight: info.nu7_activation_height,
@@ -88,7 +90,7 @@ type State = {
   pending: Promise<Collected> | null;
 };
 const scope = globalThis as typeof globalThis & { __openZcashCalendar?: State };
-const state = (scope.__openZcashCalendar ??= {
+const state: State = (scope.__openZcashCalendar ??= {
   lastGood: new Map(),
   memo: null,
   pending: null,
@@ -115,13 +117,34 @@ async function collect(): Promise<Collected> {
     // never read is reported as missing.
     const previous = state.lastGood.get(name);
     if (!previous) unavailable.push(name);
-    return previous ?? [];
+    // A missed refresh must not leave a near-term activation time on the calendar.
+    return previous?.filter(event => event.id !== "network-upgrade-nu8" || !event.estimated) ?? [];
   });
-  const events = [
+  const events: CalendarEvent[] = [
+    {
+      id: "governance-post-quantum-2026",
+      title: "Post-quantum coinholder poll closes",
+      category: "governance",
+      note: "Independent advisory poll · 13:00 UTC",
+      start: postQuantumPoll.closesAt.slice(0, 10),
+      closesAt: postQuantumPoll.closesAt,
+      precision: "day",
+      link: { label: "Results", href: "/governance?view=polls#post-quantum" },
+    },
+    {
+      id: "network-nu8-testnet",
+      title: "NU8 · Bonsai on public Testnet",
+      category: "network",
+      note: "Testnet block 4,726,000",
+      start: NU8.testnetDate,
+      precision: "day",
+      link: NU8.testnet,
+    },
     ...governanceEvents(OPEN_DECISION),
     ...coinholderEvents(ACTIVE_CYCLE),
-    ...upgradeEvents(UPGRADES, (height) => dateOfHeight(height)),
     ...read,
+    // A recorded activation date always supersedes an estimate for the same id.
+    ...upgradeEvents(UPGRADES, (height) => dateOfHeight(height)),
   ];
   // One id, one entry: calendar apps would otherwise drop one of the two.
   const unique = [

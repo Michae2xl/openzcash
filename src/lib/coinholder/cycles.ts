@@ -11,6 +11,7 @@ export const ACTIVE_CYCLE = {
   submissionsClose: "2026-11-13T20:00:00Z",
   reviewOpen: "2026-11-16T00:00:00Z",
   reviewClose: "2026-12-16T20:00:00Z",
+  // The calendar provides the opening day only. This is a day boundary, not a verified ballot time.
   voteOpen: "2026-12-17T00:00:00Z",
   voteClose: "2026-12-29T20:00:00Z",
   // No round label exists on GitHub yet. Bound intake to the announced call and quarter.
@@ -42,17 +43,17 @@ export function cycleDeadline(cycle: AnnouncedCycle = ACTIVE_CYCLE) {
 export type CyclePhase = { label: string; step: number; passed: number; beforeVoting: boolean };
 
 export function cyclePhase(cycle: AnnouncedCycle = ACTIVE_CYCLE, now = Date.now()): CyclePhase {
-  const passed = cycleWindows(cycle).filter((w) => now > Date.parse(w.end)).length;
+  const passed = cycleWindows(cycle).filter((w) => now >= Date.parse(w.end)).length;
   const phase = (label: string, step: number) => ({ label, step, passed, beforeVoting: now < Date.parse(cycle.voteOpen) });
   if (now < Date.parse(cycle.submissionsOpen)) return phase("Upcoming round", -1);
-  if (now <= Date.parse(cycle.submissionsClose)) return phase("Accepting proposals", 0);
+  if (now < Date.parse(cycle.submissionsClose)) return phase("Accepting proposals", 0);
   if (now < Date.parse(cycle.reviewOpen)) return phase("Submissions closed", -1);
-  if (now <= Date.parse(cycle.reviewClose)) return phase("Community review", 1);
+  if (now < Date.parse(cycle.reviewClose)) return phase("Community review", 1);
   if (now < Date.parse(cycle.voteOpen)) {
     const date = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(cycle.voteOpen));
     return phase(`Voting starts ${date}`, -1);
   }
-  if (now <= Date.parse(cycle.voteClose)) return phase("Scheduled voting period", 2);
+  if (now < Date.parse(cycle.voteClose)) return phase("Scheduled voting period", 2);
   return phase("Awaiting published results", -1);
 }
 

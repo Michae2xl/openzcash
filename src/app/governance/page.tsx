@@ -5,6 +5,9 @@ import {
 } from "@/components/governance/decision-homes";
 import { DecisionsTable } from "@/components/governance/decisions-table";
 import { GovernanceViews } from "@/components/governance/governance-views";
+import { Highlights } from "@/components/governance/highlights";
+import { Nu8Details, PostQuantumResults } from "@/components/governance/nu8-details";
+import { electionHighlights, getElections } from "@/lib/zcg/governance-repo";
 import { HowItWorks } from "@/components/governance/how-it-works";
 import { OpenDecisionView } from "@/components/governance/open-decision";
 import { PollComparison } from "@/components/governance/poll-comparison";
@@ -90,7 +93,11 @@ function CallLinks({
 }
 
 export default async function GovernancePage() {
-  const calls = await getArboristCalls().catch(() => [] as ArboristCall[]);
+  const [calls, elections] = await Promise.all([
+    getArboristCalls().catch(() => [] as ArboristCall[]),
+    getElections().catch(() => []),
+  ]);
+  const highlights = electionHighlights(elections);
   const byNewest = [...calls].sort((a, b) =>
     (b.date ?? "").localeCompare(a.date ?? ""),
   );
@@ -106,6 +113,7 @@ export default async function GovernancePage() {
 
   const pollsPanel = (
     <>
+      <PostQuantumResults />
       <PollComparison />
       <SectionHeading
         title="Coinholder polls"
@@ -157,18 +165,18 @@ export default async function GovernancePage() {
       </ol>
 
       <SectionHeading
-        title="Pending activation and proposals"
-        description="NU8 on public Testnet, the NU7.1 poll and other protocol work discussed on Arborist calls."
+        title="Protocol decisions and proposals"
+        description="NU8 deployment, the NU7.1 poll and other protocol work discussed on Arborist calls."
       />
       <ol className={styles.timeline}>
         <li>
           <time dateTime={NU8.testnetDate}>{shortDate(NU8.testnetDate)}</time>
           <span>
-            <strong>NU8 · Deployment</strong>
+            <strong>NU8 · Bonsai on Testnet</strong>
             <span className={styles.muted}> · {NU8.status}</span>
           </span>
           <span className={styles.links}>
-            {[NU8.testnet, NU8.deployment].map((link) => (
+            {[NU8.testnet, NU8.signature, NU8.deployment].map((link) => (
               <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
                 {link.label} ↗
               </a>
@@ -247,14 +255,18 @@ export default async function GovernancePage() {
         live="now"
         counts={{ polls: polls.length, upgrades: upgrades.length }}
         panels={{
-          how: <HowItWorks decision={OPEN_DECISION} />,
           now: (
-            <OpenDecisionView
-              decision={OPEN_DECISION}
-              today={new Date().toISOString()}
-              earlierPolls={polls.length}
-            />
+            <>
+              <Highlights {...highlights} />
+              <Nu8Details />
+              <OpenDecisionView
+                decision={OPEN_DECISION}
+                today={new Date(highlights.asOf).toISOString()}
+                earlierPolls={polls.length}
+              />
+            </>
           ),
+          how: <HowItWorks />,
           polls: pollsPanel,
           upgrades: upgradesPanel,
           who: (
@@ -268,13 +280,11 @@ export default async function GovernancePage() {
       />
 
       <SourceNote>
-        Upgrade heights from a Zebra node; the process behind each upgrade from
-        its ZIPs and the community forum. Polls from their published results;
-        tests of the voting tools are left out. Arborist links use the call
-        agendas only, so a call that discussed a topic without naming it on the
-        agenda is not linked. The NU7.1 outcome follows the organizers&apos;
-        announcement on the Zcash Community Forum, read on{" "}
-        {shortDate(OPEN_DECISION.reviewedAt)}; the steps follow ZIP 0.
+        Upgrade heights come from node data and deployment ZIPs. The timeline
+        uses recorded Mainnet dates. Polls link to published results and exclude
+        tests of voting tools. Arborist links cover mentions in call agendas.
+        The NU7.1 decision follows the organizers&apos; announcement. NU8 details
+        were checked against ZIP 280 on {shortDate(NU8.reviewedAt)}.
       </SourceNote>
     </div>
   );

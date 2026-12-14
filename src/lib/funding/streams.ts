@@ -16,7 +16,7 @@ export type StreamInfo = {
   share: string;
   era: EraId;
   fromHeight: number;
-  /** Inclusive. Null while the stream is still running. */
+  /** Inclusive last scheduled block. */
   toHeight: number | null;
   rules: Link[];
   /** Coinbase addresses observed paying this stream (examples, not exhaustive). */
@@ -45,11 +45,11 @@ export const ERAS: Record<
       "20% split 7 / 5 / 8 between ECC, the Zcash Foundation and Major Grants.",
   },
   nu6: {
-    label: "ZCG and Lockbox",
+    label: "ZCG and protocol lockboxes",
     from: "2024-11-23",
     to: null,
     summary:
-      "8% to Zcash Community Grants and 12% into the in-protocol lockbox, until the third halving. Since NU7 the blocks are 25 seconds apart and each carries a third of the amount.",
+      "The coinholder lockbox receives 12%. At NU8, the separate 8% share moves from ZCG to the Future Dev and Legal Defense Fund Lockbox.",
   },
 };
 
@@ -136,9 +136,10 @@ export const STREAMS: StreamInfo[] = [
     share: "8%",
     era: "nu6",
     fromHeight: HEIGHTS.nu6,
-    toHeight: null,
+    toHeight: HEIGHTS.nu8 - 1,
     rules: [
       ZIP(1015, "Block subsidy allocation for non-direct development funding"),
+      ZIP(1018, "End of the ZCG stream at NU8"),
       ZIP(1016, "Community and coinholder funding model"),
       ZIP(218, "25-second block target spacing"),
       ZIP(2008, "Update to the FS_FPF_ZCG_H3 address list"),
@@ -151,12 +152,12 @@ export const STREAMS: StreamInfo[] = [
   },
   {
     id: "lockbox",
-    label: "Lockbox",
-    recipient: "In-protocol lockbox (no address)",
+    label: "Coinholder lockbox",
+    recipient: "Deferred Dev Fund Lockbox",
     share: "12%",
     era: "nu6",
     fromHeight: HEIGHTS.nu6,
-    toHeight: null,
+    toHeight: HEIGHTS.thirdHalving - 1,
     rules: [
       ZIP(1015, "Block subsidy allocation for non-direct development funding"),
       ZIP(2001, "Lockbox funding streams"),
@@ -169,6 +170,18 @@ export const STREAMS: StreamInfo[] = [
       { label: "Coinholder grants program", href: "/coinholders" },
       { label: "Coinholder fund", href: "/coinholders/fund" },
     ],
+  },
+  {
+    id: "fdldf",
+    label: "Future Dev and Legal Defense Fund Lockbox",
+    recipient: "Separate in-protocol pool",
+    share: "8%",
+    era: "nu6",
+    fromHeight: HEIGHTS.nu8,
+    toHeight: HEIGHTS.thirdHalving - 1,
+    rules: [ZIP(1018, "Funding rules"), ZIP(280, "NU8 activation")],
+    addresses: [],
+    destinations: [{ label: "NU8", href: "/governance?view=now#nu8" }],
   },
 ];
 

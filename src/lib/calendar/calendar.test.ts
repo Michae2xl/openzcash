@@ -78,6 +78,19 @@ describe("calendar events", () => {
     });
   });
 
+  it("applies the exact UTC cutoffs to the December election and Q4 windows", () => {
+    const [election] = electionEvents([{
+      id: "december-2026", title: "ZCG", votingCloses: "2026-12-17",
+      url: "https://forum.zcashcommunity.com/", communityCall: null, nominationsClose: null, resultsBy: null,
+    }]);
+    const [, review, vote] = coinholderEvents(ACTIVE_CYCLE);
+    for (const [event, day] of [[review, 16], [election, 17], [vote, 29]] as const) {
+      expect(eventState(event, `2026-12-${day}T19:59:59Z`).kind).toBe("now");
+      expect(eventState(event, `2026-12-${day}T20:00:00Z`).kind).toBe("done");
+    }
+    expect(election.link.href).toContain("zfnd.org");
+  });
+
   it("keeps only records with a real date", () => {
     expect(
       meetingEvents([
@@ -470,6 +483,7 @@ describe("network and governance dates", () => {
         "network-halving-6132390",
         "network-zip-2009-fee",
         "network-nsm-reissuance",
+        "network-upgrade-nu8",
       ]);
       expect(fresh.find((event) => event.id === "network-zip-2009-fee")?.start).toBe("2026-11-19");
     } finally {
@@ -495,6 +509,16 @@ describe("network and governance dates", () => {
     expect(events.find((event) => event.title === "Dev Fund poll: coinholders and panels vote")?.note)
       .toBe("General deadline Dec 1, 02:59 UTC");
     expect(events.find((event) => event.title === "Dev Fund poll: proposals closed")?.note).toBe("Deadline 23:59 UTC");
+  });
+
+  it("never turns a Mainnet estimate into an activation record by the clock", () => {
+    const observation = { height: 3_684_999, observedAt: Date.parse("2026-12-14T23:59:50Z"), spacingSeconds: 25 };
+    const id = "network-upgrade-nu8";
+    const event = networkEvents(observation).find(item => item.id === id)!;
+    expect(event).toMatchObject({ start: "2026-12-15", estimated: true });
+    expect(eventState(event, "2026-12-16").label).toBe("Estimated");
+    expect(networkEvents({ ...observation, delayed: true }).some(item => item.id === id)).toBe(false);
+    expect(networkEvents({ ...observation, height: 3_685_000 }).some(item => item.id === id)).toBe(false);
   });
 
   it("carries an estimated day into the feed, saying the date is estimated", () => {
