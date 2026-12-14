@@ -4,7 +4,7 @@ import { APPS, placeOf } from "@/lib/design-routes";
 import { AppNavigation } from "./app-navigation";
 
 const render = (path: string, openApps: Record<string, boolean> = {}, counts: Record<string, string> = {}) => renderToStaticMarkup(
-  <AppNavigation apps={APPS.filter((app) => !app.hidden)} place={placeOf(path)} counts={counts} openApps={openApps} compact={false} onOpen={() => {}} onToggle={() => {}} />,
+  <AppNavigation apps={APPS.filter((app) => !app.hidden)} place={placeOf(path)} counts={counts} openApps={openApps} onOpen={() => {}} onToggle={() => {}} />,
 );
 
 const linkTag = (html: string, href: string) => html.match(new RegExp(`<a\\b[^>]*href="${href}"[^>]*>`))?.[0] ?? "";
@@ -15,22 +15,24 @@ describe("grouped ecosystem navigation", () => {
     const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((match) => match[1]);
     const index = links.indexOf("/zcash-network");
     expect(index).toBeGreaterThan(0);
-    expect(links.slice(index - 1, index + 2)).toEqual(["/zcg/participate", "/zcash-network", "/ecosystem"]);
+    expect(links.slice(index - 1, index + 2)).toEqual(["/zcg", "/zcash-network", "/ecosystem"]);
     expect(linkTag(html, "/zcash-network")).toContain('aria-current="page"');
   });
   it("starts ZCG collapsed and exposes its pages when expanded", () => {
-    const html = render("/zcg/participate");
+    const html = render("/zcg");
     expect(html).toContain('aria-label="Expand ZCG"');
     expect(html).not.toContain('id="nav-zcg"');
-    expect(linkTag(html, "/zcg/participate")).toContain('aria-current="page"');
-    expect(linkTag(html, "/zcg/participate")).toContain('aria-expanded="false"');
-    expect(html.match(/href="\/zcg\/participate"/g)).toHaveLength(1);
+    expect(linkTag(html, "/zcg")).toContain('aria-current="page"');
+    expect(linkTag(html, "/zcg")).toContain('aria-expanded="false"');
+    expect(html.match(/href="\/zcg"/g)).toHaveLength(1);
 
-    const expanded = render("/zcg/participate", { zcg: true });
+    const expanded = render("/zcg", { zcg: true });
     expect(expanded).toContain('aria-label="Collapse ZCG"');
     expect(expanded).toContain('id="nav-zcg"');
-    expect(linkTag(expanded, "/zcg/participate")).toContain('aria-expanded="true"');
+    expect(linkTag(expanded, "/zcg")).toContain('aria-expanded="true"');
     expect(expanded).toContain('href="/zcg/grants"');
+    expect(expanded).toContain('href="/zcg/participate"');
+    expect(linkTag(render("/zcg/participate", { zcg: true }), "/zcg/participate")).toContain('aria-current="page"');
   });
   it("interleaves direct destinations in reading order and keeps the curated organization order", () => {
     const html = render("/communities", { "ecosystem:organizations": true }, { "/ecosystem": "127", "/development": "579", "/communities": "27", "/arborist": "133" });

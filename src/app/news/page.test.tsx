@@ -25,6 +25,10 @@ vi.mock("@/lib/news/feed", async () => ({
   githubNewsBehind: (await vi.importActual<typeof import("@/lib/news/github")>("@/lib/news/github")).githubNewsBehind,
 }));
 vi.mock("@/components/source-refresh", () => ({ SourceRefresh: () => null }));
+vi.mock("@/lib/zcg/governance-repo", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/zcg/governance-repo")>(),
+  getElections: async () => [{ id: "test", status: "voting", seats: 3, votingCloses: "2026-10-07" }],
+}));
 vi.mock("@/lib/calendar/source", () => ({
   getCalendarData: async () => ({
     events: [
@@ -46,6 +50,17 @@ function rows(node: ReactNode): Array<{ key: string | null; title: string }> {
 async function page(params: NewsSearchParams = {}) { return NewsPage({ searchParams: Promise.resolve(params) }); }
 
 describe("News filters and rendered record identity", () => {
+  it("presents the highlights on the main Feed without interrupting Calendar or filtered results", async () => {
+    const feed = renderToStaticMarkup(await page());
+    expect(feed).toContain("NU8 · Bonsai");
+    expect(feed).toContain("ZCG election");
+    expect(feed).toContain("Coinholder grants");
+    expect(feed.indexOf("Network and voting highlights")).toBeLessThan(feed.indexOf("ws-news-bar"));
+    for (const params of [{ view: "calendar" }, { q: "Zebra" }, { source: "forum" }]) {
+      expect(renderToStaticMarkup(await page(params))).not.toContain("Network and voting highlights");
+    }
+  });
+
   it("gives distinct payments and proposals unique stable keys even with identical links, titles and dates", async () => {
     const all = rows(await page());
     expect(all).toHaveLength(8);

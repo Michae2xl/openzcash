@@ -1,3 +1,4 @@
+import { SITE_HOME } from "./site-home";
 import { chatEntryNavigation, entryChevron, entryClose, entryMenu, entryTheme } from "./private-chat-entry-navigation";
 import { chatEntryStyles } from "./private-chat-entry-styles";
 
@@ -20,7 +21,7 @@ export function chatEntryResponse(nonce: string, origin: string | null = chatSer
   if (!origin) return new Response(`<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Private Chat · OpenZcash</title></head><body><main><h1>Private Chat</h1>
-<p>Chat is not available on this instance.</p><a href="/zcg">Back to OpenZcash</a></main></body></html>`, {
+<p>Chat is not available on this instance.</p><a href="${SITE_HOME.href}">Back to OpenZcash</a></main></body></html>`, {
     status: 503,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
       "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
@@ -36,12 +37,12 @@ export function chatEntryResponse(nonce: string, origin: string | null = chatSer
 </head><body>
 <a class="skip" href="#private-chat">Skip to chat</a>
 <aside class="sidebar" id="navigation" aria-label="OpenZcash navigation">
-<div class="banner"><a class="brand" href="/zcg"><img src="/logos/marks/openzcash.png" width="68" height="68" alt=""><span>OpenZcash</span></a><button class="icon-button close-button" id="close-menu" aria-label="Close menu">${entryClose}</button></div>
+<div class="banner"><a class="brand" href="${SITE_HOME.href}"><img src="/logos/marks/openzcash.png" width="68" height="68" alt=""><span>OpenZcash</span></a><button class="icon-button close-button" id="close-menu" aria-label="Close menu">${entryClose}</button></div>
 <nav class="nav" aria-label="Apps">${chatEntryNavigation()}</nav>
 <div class="sidebar-foot"><a href="/zcg/methodology">Sources &amp; methodology</a><a href="/zarvis/about">About Zarvis</a></div>
 </aside>
 <button class="backdrop" id="backdrop" aria-label="Close menu" tabindex="-1"></button>
-<div class="body" id="body"><header class="topbar"><button class="icon-button menu-button" id="open-menu" aria-label="Open menu" aria-controls="navigation" aria-expanded="false">${entryMenu}</button><div class="breadcrumb"><a href="/zcg">OpenZcash</a>${entryChevron}<span>Private Chat</span></div><button class="icon-button theme-button" id="theme" aria-label="Switch to dark theme">${entryTheme}</button></header>
+<div class="body" id="body"><header class="topbar"><button class="icon-button menu-button" id="open-menu" aria-label="Open menu" aria-controls="navigation" aria-expanded="false">${entryMenu}</button><div class="breadcrumb"><a href="${SITE_HOME.href}">OpenZcash</a>${entryChevron}<span>Private Chat</span></div><button class="icon-button theme-button" id="theme" aria-label="Switch to dark theme">${entryTheme}</button></header>
 <main class="main"><div class="chat-container">
 <iframe id="private-chat" title="Private Chat" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-top-navigation-by-user-activation" allow="clipboard-write ${origin}"></iframe>
 <div id="status" role="status"><strong>Opening Private Chat…</strong><button id="retry" hidden>Try again</button></div>

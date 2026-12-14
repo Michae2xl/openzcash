@@ -337,10 +337,10 @@ describe("pageMetadata: detail path", () => {
 });
 
 describe("homeMetadata", () => {
-  const meta = homeMetadata({ title: "ZCG · OpenZcash", path: "/zcg" });
+  const meta = homeMetadata({ title: "News · OpenZcash", path: "/news" });
 
   it("keeps the page's document title", () => {
-    expect(meta.title).toBe("ZCG · OpenZcash");
+    expect(meta.title).toBe("News · OpenZcash");
   });
 
   it("shares as the site, with the site card", () => {
@@ -348,7 +348,7 @@ describe("homeMetadata", () => {
       title: SITE_SHARE_TITLE,
       description: SITE_DESCRIPTION,
       siteName: SITE_NAME,
-      url: "/zcg",
+      url: "/news",
     });
     expect(cardOf(meta).has("t")).toBe(false);
     expect(meta.twitter).toMatchObject({

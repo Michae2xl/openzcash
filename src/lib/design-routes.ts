@@ -1,3 +1,4 @@
+import { SITE_HOME } from "./site-home";
 /**
  * The navigation model of the workspace: one entry per app, in the order the
  * production launcher established, with the official logo where one exists
@@ -55,7 +56,7 @@ export type AppDef = {
 
 export const APPS: AppDef[] = [
   { id: "zarvis", label: "Zarvis", href: "/zarvis", sub: "Your Zcash AI guide", icon: "zarvis", pages: [] },
-  { id: "news", label: "News", href: "/news", sub: "What's new", logo: "/logos/marks/news.png", icon: "news", pages: [] },
+  { id: "news", ...SITE_HOME, sub: "What's new", logo: "/logos/marks/news.png", icon: "news", pages: [] },
   {
     id: "ceremony",
     label: "Zcash Ceremony",
@@ -295,15 +296,15 @@ export function placeOf(pathname: string): Place | undefined {
   return undefined;
 }
 
-/** Back control: a detail returns to its list, a page to its app, an app to its parent or ZCG. */
+/** Back control: a detail returns to its list, a page to its app, an app to its parent or the home page. */
 export function backOf(pathname: string): { href: string; label: string } {
   const place = placeOf(pathname);
-  if (!place) return { href: "/zcg", label: "ZCG" };
+  if (!place) return SITE_HOME;
   if (place.detail) return { href: place.detail.parent.href, label: place.detail.parent.label };
   if (place.page && !place.app.navigationOnly) return { href: place.app.href, label: place.app.label };
   const parent = parentAppOf(place.app);
   if (parent) return { href: parent.href, label: parent.label };
-  return { href: "/zcg", label: "ZCG" };
+  return SITE_HOME;
 }
 
 /** What ⌘K lists for an app: its overview unless that is one of its pages, then every page that is not hidden or opts in. */

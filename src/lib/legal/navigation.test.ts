@@ -8,7 +8,7 @@ describe("Privacy & Policy navigation",()=>{
     expect(APPS[APPS.indexOf(legal)-1].id).toBe("zec-observatory");
     expect(legal.pages).toEqual([{href:"/legal",label:"Updates"}]);
     expect(phoneHeaderOf(placeOf("/legal"))).toMatchObject({level:"app",title:"Privacy & Policy"});
-    expect(backOf("/legal")).toEqual({href:"/zcg",label:"ZCG"});
+    expect(backOf("/legal")).toEqual({href:"/news",label:"News"});
     expect(paletteEntries(legal).some(entry=>entry.href==="/legal/pgp")).toBe(false);
   });
 });

@@ -37,8 +37,10 @@ describe("isolated chat entry document", () => {
     expect(html).toContain('referrerpolicy="no-referrer"');
     document.documentElement.innerHTML = html;
     expect(document.querySelector('nav [aria-current="page"]')?.getAttribute("href")).toBe("/private-chat");
+    expect(document.querySelector("a.brand")?.getAttribute("href")).toBe("/news");
+    expect(document.querySelector('nav .nav-row > a[href="/zcg"]')).not.toBeNull();
     for (const app of APPS.filter(app => !app.hidden && !app.admin)) {
-      expect(document.querySelector(`nav a[href="${app.id === "zcg" ? "/zcg/participate" : app.href}"]`)).not.toBeNull();
+      expect(document.querySelector(`nav a[href="${app.href}"]`)).not.toBeNull();
       for (const page of app.pages.filter(page => !page.hidden)) expect(document.querySelector(`nav a[href="${page.href}"]`)).not.toBeNull();
     }
   });
