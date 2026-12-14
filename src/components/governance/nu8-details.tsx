@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { IconGlobe, IconTerminal, IconWallet } from "@/components/icons";
+import { ReadinessTiming } from "./nu8-tip";
 import { NU8 } from "@/lib/governance/open-decisions";
 import { postQuantumPoll } from "@/lib/governance/post-quantum";
 import { zipLink } from "@/lib/governance/upgrades";
@@ -42,15 +44,27 @@ function Nu8Readiness() {
   return (
     <section id="nu8-readiness" className={s.readiness} aria-labelledby="nu8-readiness-heading">
       <h3 id="nu8-readiness-heading">Wallet &amp; node readiness</h3>
-      <p>Check your wallet, hardware wallet or node before activation. Software that does not
-        know the NU8 consensus branch ID ({NU8.branchId}) builds transactions the network
-        rejects after block {NU8.mainnetBlock}.</p>
-      <ul>
-        <li>{external(code)} Reads the public code of wallets, signers, SDKs and nodes every three hours. A source check, not real sends.</li>
-        <li>{external(guide)} Countdown, what to check for how you hold ZEC, and send tests after activation.</li>
-        <li>Running a node? Use a Zebra or Zakura release that supports NU8 on Mainnet. {external(zebra)} {external(zakura)}</li>
+      <p><ReadinessTiming /></p>
+      <ul className={s.checks}>
+        <li>
+          <h4><IconWallet aria-hidden /> Wallets &amp; signers</h4>
+          <p>Cryppit checks public code every three hours. A project can support NU8 in source
+            before an update reaches your device. Confirm your app or firmware version with its publisher.</p>
+          <div className={s.links}>{external(code)} {external(forum)}</div>
+        </li>
+        <li>
+          <h4><IconGlobe aria-hidden /> Network upgrade</h4>
+          <p>Starting at block {NU8.mainnetBlock}, transactions must use the NU8 branch ID{" "}
+            <code>{NU8.branchId}</code>. CanIShield tracks the upgrade and reports send tests separately from code checks.</p>
+          <div className={s.links}>{external(guide)}</div>
+        </li>
+        <li>
+          <h4><IconTerminal aria-hidden /> Node operators</h4>
+          <p>Check the release notes for explicit NU8 Mainnet support at block {NU8.mainnetBlock}.
+            A Testnet release can stop working on Mainnet before that height.</p>
+          <div className={s.links}>{external(zebra)} {external(zakura)}</div>
+        </li>
       </ul>
-      <div className={s.links}>{external(forum)}</div>
     </section>
   );
 }

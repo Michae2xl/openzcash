@@ -213,19 +213,50 @@
 }
 .details dt, .poll h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.4; font-weight: 600; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.readiness { scroll-margin-top: 88px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-.readiness h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.4; font-weight: 600; }
-.readiness ul { display: grid; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
-.readiness li { font-size: 14px; line-height: 1.6; color: var(--muted); }
-.readiness li a { margin-inline-end: 6px; }
-.readiness a {
-  color: var(--accent-ink);
-  font-size: 13px;
-  font-weight: 600;
-  text-underline-offset: 3px;
+.readiness {
+  scroll-margin-top: 88px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  container: readiness / inline-size;
 }
-.readiness a:hover { text-decoration: underline; }
-.readiness a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
+.readiness h3 { margin: 0 0 5px; font-size: 20px; font-weight: 600; letter-spacing: -.025em; }
+.checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface2);
+}
+.checks li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(16px, 2cqi, 24px);
+}
+.checks li + li { border-inline-start: 1px solid var(--line-strong); }
+.checks h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.checks svg { width: 18px; height: 18px; color: var(--accent-ink); flex: none; }
+.checks code { font-size: .94em; color: var(--ink); }
+.checks .links { margin-top: auto; gap: 3px 16px; }
+.checks a { display: inline-block; padding-block: 4px; }
+@container readiness (max-width: 790px) {
+  .checks { grid-template-columns: 1fr; }
+  .checks li { gap: 6px; }
+  .checks li + li { border-inline-start: 0; border-top: 1px solid var(--line-strong); }
+}
 .poll .links { margin-top: 10px; }
 .poll strong { font-size: 26px; letter-spacing: -.04em; font-weight: 600; }
 .poll strong span { color: var(--muted); font-size: 13px; font-weight: 450; letter-spacing: 0; }

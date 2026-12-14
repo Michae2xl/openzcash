@@ -374,10 +374,17 @@ describe("Wallet Finder interactions", () => {
     }
   });
 
+  it("opens the NU8 readiness section from the finder", () => {
+    open("");
+    expect(screen.getByRole("link", { name: /Check NU8 compatibility/ }))
+      .toHaveAttribute("href", "/governance?view=now#nu8-readiness");
+  });
+
   it("keeps the community requirements credit in the footer with its source", () => {
     open("");
     const footer = screen.getByRole("contentinfo", { name: "Community contribution" });
     expect(within(footer).getByRole("link", { name: "@Foreveranka" })).toHaveAttribute("href", "https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/495");
+    expect(within(footer).getByRole("link", { name: "iogyZ" })).toHaveAttribute("href", "https://github.com/Michae2xl/openzcash/pull/341");
     expect(footer).toHaveTextContent("Requirements informed by");
     expect(footer).toHaveTextContent("Designed and built by OpenZcash");
   });

@@ -233,7 +233,7 @@ export function WalletFinder() {
       subtitle={viewingEvidence ? "Sources, dates and limits, by wallet and platform." : undefined}
     />
     {viewingEvidence ? <CapabilityRecords selectedName={params.get("wallet")} onSelect={selectRecord} onFind={() => updateRequirements(requirements)} /> : <>
-      <p className={styles.upgradeNote}>NU8 · Mainnet block {NU8.mainnetBlock}. <Link href="/governance?view=now#nu8-readiness">Check that your wallet supports it <span aria-hidden="true">→</span></Link></p>
+      <p className={styles.upgradeNote}>NU8 · Mainnet block {NU8.mainnetBlock}. <Link href="/governance?view=now#nu8-readiness">Check NU8 compatibility for your version <span aria-hidden="true">→</span></Link></p>
       <section className={styles.filterPanel} aria-labelledby="wallet-filters">
         <div className={styles.filterHeading}>
           <h2 id="wallet-filters">Filters</h2>

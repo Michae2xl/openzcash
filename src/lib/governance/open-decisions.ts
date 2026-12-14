@@ -20,8 +20,8 @@ export const NU8 = {
   branchId: "0x42E13092",
   /** Live boards only: per-wallet status changes too often to copy here. */
   readiness: {
-    code: { label: "NU8 readiness board (Cryppit)", href: "https://cryppit.github.io/nu8-readiness/" },
-    guide: { label: "Ready for NU8? (CanIShield)", href: "https://canishield.vercel.app/nu8" },
+    code: { label: "Cryppit readiness board", href: "https://cryppit.github.io/nu8-readiness/" },
+    guide: { label: "CanIShield guide", href: "https://canishield.vercel.app/nu8" },
     forum: { label: "Preparing Zodl for NU8", href: "https://forum.zcashcommunity.com/t/60055" },
     zebra: { label: "Zebra releases", href: "https://github.com/ZcashFoundation/zebra/releases" },
     zakura: { label: "Zakura releases", href: "https://github.com/zakura-core/zakura/releases" },

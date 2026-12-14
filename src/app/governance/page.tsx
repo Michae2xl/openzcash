@@ -5,6 +5,8 @@ import {
 } from "@/components/governance/decision-homes";
 import { DecisionsTable } from "@/components/governance/decisions-table";
 import { GovernanceViews } from "@/components/governance/governance-views";
+import { CommunityCredit } from "@/components/community-credit";
+import { Nu8TipProvider } from "@/components/governance/nu8-tip";
 import { Highlights } from "@/components/governance/highlights";
 import { Nu8Details, PostQuantumResults } from "@/components/governance/nu8-details";
 import { electionHighlights, getElections } from "@/lib/zcg/governance-repo";
@@ -257,8 +259,10 @@ export default async function GovernancePage() {
         panels={{
           now: (
             <>
-              <Highlights {...highlights} />
-              <Nu8Details />
+              <Nu8TipProvider>
+                <Highlights {...highlights} />
+                <Nu8Details />
+              </Nu8TipProvider>
               <OpenDecisionView
                 decision={OPEN_DECISION}
                 today={new Date(highlights.asOf).toISOString()}
@@ -286,6 +290,7 @@ export default async function GovernancePage() {
         The NU7.1 decision follows the organizers&apos; announcement. NU8 details
         were checked against ZIP 280 on {shortDate(NU8.reviewedAt)}.
       </SourceNote>
+      <CommunityCredit screen="governance" />
     </div>
   );
 }
