@@ -94,4 +94,11 @@ describe("network and voting highlights", () => {
     expect(markup).toContain(postQuantumPoll.summary);
     expect(markup).toContain(NU8.deployment.href);
   });
+
+  it("points wallet readiness to live boards instead of fixed per-wallet status", () => {
+    const markup = renderToStaticMarkup(<Nu8Details />);
+    expect(markup).toContain("Wallet &amp; node readiness");
+    expect(markup).toContain(NU8.branchId);
+    for (const link of Object.values(NU8.readiness)) expect(markup).toContain(link.href);
+  });
 });

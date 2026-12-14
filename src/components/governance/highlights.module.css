@@ -213,6 +213,19 @@
 }
 .details dt, .poll h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.4; font-weight: 600; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.readiness { scroll-margin-top: 88px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.readiness h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.4; font-weight: 600; }
+.readiness ul { display: grid; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.readiness li { font-size: 14px; line-height: 1.6; color: var(--muted); }
+.readiness li a { margin-inline-end: 6px; }
+.readiness a {
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.readiness a:hover { text-decoration: underline; }
+.readiness a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 .poll .links { margin-top: 10px; }
 .poll strong { font-size: 26px; letter-spacing: -.04em; font-weight: 600; }
 .poll strong span { color: var(--muted); font-size: 13px; font-weight: 450; letter-spacing: 0; }

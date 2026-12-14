@@ -8,6 +8,7 @@ import { siApple, siAndroid } from "simple-icons";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { CommunityCredit } from "@/components/community-credit";
 import { PageHeader } from "@/components/ui";
+import { NU8 } from "@/lib/governance/open-decisions";
 import { WALLET_EVIDENCE } from "@/lib/wallet-finder/evidence";
 import {
   capabilityReason, DEFAULT_REQUIREMENTS, matchWallets, parseWalletRequirements,
@@ -232,6 +233,7 @@ export function WalletFinder() {
       subtitle={viewingEvidence ? "Sources, dates and limits, by wallet and platform." : undefined}
     />
     {viewingEvidence ? <CapabilityRecords selectedName={params.get("wallet")} onSelect={selectRecord} onFind={() => updateRequirements(requirements)} /> : <>
+      <p className={styles.upgradeNote}>NU8 · Mainnet block {NU8.mainnetBlock}. <Link href="/governance?view=now#nu8-readiness">Check that your wallet supports it <span aria-hidden="true">→</span></Link></p>
       <section className={styles.filterPanel} aria-labelledby="wallet-filters">
         <div className={styles.filterHeading}>
           <h2 id="wallet-filters">Filters</h2>
