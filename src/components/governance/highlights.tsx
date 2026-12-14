@@ -6,7 +6,7 @@ import { IconCoins, IconShield, IconVote } from "@/components/icons";
 import { ACTIVE_CYCLE, cycleDateRange, cycleHref, cyclePhase } from "@/lib/coinholder/cycles";
 import { DECEMBER_ELECTION, electionDeadline } from "@/lib/governance/election";
 import { NU8 } from "@/lib/governance/open-decisions";
-import { nu8Timing, type Tip } from "@/lib/governance/nu8";
+import { ActivationTiming } from "./nu8-tip";
 import type { Election } from "@/lib/zcg/governance-repo";
 import s from "./highlights.module.css";
 
@@ -38,40 +38,6 @@ function cycleCard(now: number) {
     label: phase.label, text: `Coinholder voting is scheduled for ${votingDates}.`,
     action: "Follow the round", href: "/coinholders",
   };
-}
-
-/** Use the public tip feed, never a wall-clock countdown, to establish that a height was reached. */
-function ActivationTiming() {
-  const [tip, setTip] = useState<Tip | null>(null);
-  useEffect(() => {
-    let controller: AbortController | undefined;
-    async function refresh() {
-      controller?.abort();
-      if (document.hidden) return;
-      const request = new AbortController();
-      controller = request;
-      try {
-        const response = await fetch("/api/chain-tip", { cache: "no-store", signal: request.signal });
-        const data = response.ok ? await response.json() : null;
-        if (!request.signal.aborted) {
-          setTip(data && !data.stale && Number.isSafeInteger(data.height) &&
-            Number.isFinite(data.observedAt) && Math.abs(Date.now() - data.observedAt) < 120_000
-            ? { height: data.height, observedAt: data.observedAt } : null);
-        }
-      } catch {
-        if (!request.signal.aborted) setTip(null);
-      }
-    }
-    void refresh();
-    const timer = window.setInterval(refresh, 30_000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      controller?.abort();
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, []);
-  return <span>{nu8Timing(tip)}</span>;
 }
 
 type ElectionProps = {
