@@ -4,7 +4,8 @@
  *
  * Since NU6 (the 2nd halving, block 2,726,400, mined 2024-11-23) 12% of every
  * block's subsidy accrues to the in-protocol Lockbox, 8% funds ZCG grants via
- * the FPF, and the remaining 80% goes to the miner. NU6.1 (block 3,146,400)
+ * the FPF until NU8, then a separate lockbox (ZIP 1018). Miners retain the
+ * remainder. NU6.1 (block 3,146,400)
  * kept the 12% accruing, now under coinholder control. NU7 (block 3,543,405,
  * mined 2026-11-06) moved to 25-second blocks: each block carries a third of
  * the subsidy, so the Lockbox takes 0.06249999 ZEC a block instead of 0.1875,
@@ -33,6 +34,7 @@ export type BlockRewards = {
   subsidyZec: number;
   lockboxZec: number;
   zcgZec: number;
+  fdldfZec: number;
   minerZec: number;
   blocksPerDay: number;
   targetSpacingSeconds: number;
@@ -46,6 +48,7 @@ export function blockRewardsAt(height: number): BlockRewards {
     subsidyZec: toZec(a.subsidy),
     lockboxZec: toZec(a.lockbox),
     zcgZec: toZec(a.zcg),
+    fdldfZec: toZec(a.fdldf),
     minerZec: toZec(a.miner),
     blocksPerDay: blocksPerDay(height),
     targetSpacingSeconds: targetSpacingSeconds(height),
@@ -53,7 +56,7 @@ export function blockRewardsAt(height: number): BlockRewards {
 }
 
 /**
- * The split in force since NU7. A range that starts before NU7 must not be
+ * The NU7 split, prior to NU8. A range that starts before NU7 must not be
  * multiplied by these: use lockboxAccruedZat, which changes rate at the block.
  */
 const CURRENT = blockRewardsAt(NU7_HEIGHT);

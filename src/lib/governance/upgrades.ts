@@ -1,3 +1,4 @@
+import { HEIGHTS } from "@/lib/funding/consensus";
 import type { SourceLink } from "./decisions";
 
 /**
@@ -125,6 +126,15 @@ export const UPGRADES: UpgradeDef[] = [
     zips: [259, 218, 235, 237, 207, 214, 2003, 2008],
     topics: [/\bnu\s?7\b/i],
   },
+  // Appears in the activated timeline only once a Mainnet day records this height.
+  {
+    name: "nu8",
+    label: "NU8 · Bonsai and the new lockbox",
+    height: HEIGHTS.nu8,
+    decidedBy: "ZIP 280, including the lockbox from the NU7.1 poll",
+    zips: [280, 219, 233, 273, 274, 1018],
+    topics: [/\bnu\s?8\b/i, /\bbonsai\b/i],
+  },
 ];
 
 /** Protocol work still being decided, shown apart from activated changes. */
@@ -138,7 +148,7 @@ export const PENDING_TOPICS: {
   {
     label: "Network Sustainability Mechanism · voluntary removals",
     status:
-      "NU7 activated fee removal (ZIP 235) and reissuance (ZIP 237). The NU8 draft includes voluntary removals (ZIP 233), pending Mainnet activation",
+      "NU7 activated fee removal (ZIP 235) and reissuance (ZIP 237). NU8 adds voluntary removals (ZIP 233)",
     topics: [/\bnsm\b/i, /sustainability mechanism/i],
     sources: [zipLink(233), zipLink(259), zipLink(280)],
   },

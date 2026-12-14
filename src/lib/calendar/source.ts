@@ -1,5 +1,6 @@
 import "server-only";
-import { OPEN_DECISION } from "@/lib/governance/open-decisions";
+import { postQuantumPoll } from "@/lib/governance/post-quantum";
+import { NU8, OPEN_DECISION } from "@/lib/governance/open-decisions";
 import { ACTIVE_CYCLE } from "@/lib/coinholder/cycles";
 import { getElections, getMeetings } from "@/lib/zcg/governance-repo";
 import { getPaymentSchedule } from "@/lib/zcg/schedule-repo";
@@ -117,11 +118,31 @@ async function collect(): Promise<Collected> {
     if (!previous) unavailable.push(name);
     return previous ?? [];
   });
-  const events = [
+  const events: CalendarEvent[] = [
+    {
+      id: "governance-post-quantum-2026",
+      title: "Post-quantum coinholder poll closes",
+      category: "governance",
+      note: "Independent advisory poll · 13:00 UTC",
+      start: postQuantumPoll.closesAt.slice(0, 10),
+      closesAt: postQuantumPoll.closesAt,
+      precision: "day",
+      link: { label: "Results", href: "/governance?view=polls#post-quantum" },
+    },
+    {
+      id: "network-nu8-testnet",
+      title: "NU8 · Bonsai on public Testnet",
+      category: "network",
+      note: "Testnet block 4,726,000",
+      start: NU8.testnetDate,
+      precision: "day",
+      link: NU8.testnet,
+    },
     ...governanceEvents(OPEN_DECISION),
     ...coinholderEvents(ACTIVE_CYCLE),
-    ...upgradeEvents(UPGRADES, (height) => dateOfHeight(height)),
     ...read,
+    // A recorded activation date always supersedes an estimate for the same id.
+    ...upgradeEvents(UPGRADES, (height) => dateOfHeight(height)),
   ];
   // One id, one entry: calendar apps would otherwise drop one of the two.
   const unique = [

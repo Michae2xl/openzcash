@@ -43,13 +43,13 @@ beforeEach(() => window.history.replaceState(null, "", "/governance"));
 afterEach(cleanup);
 
 describe("governance views", () => {
-  it("opens on how it works and keeps the other views in the document", () => {
+  it("opens on highlights and keeps the other views in the document", () => {
     const { container } = render(views());
-    expect(visiblePanels()).toEqual(["how"]);
+    expect(visiblePanels()).toEqual(["now"]);
     expect(container.querySelectorAll("[data-view]")).toHaveLength(5);
     expect(
       screen
-        .getByRole("tab", { name: "How it works" })
+        .getByRole("tab", { name: "Highlights" })
         .getAttribute("aria-selected"),
     ).toBe("true");
     expect(
@@ -70,7 +70,7 @@ describe("governance views", () => {
     const marked = screen
       .getAllByRole("tab")
       .filter((tab) => tab.querySelector('span[aria-hidden="true"]'));
-    expect(marked.map((tab) => tab.textContent)).toEqual(["Latest decision"]);
+    expect(marked.map((tab) => tab.textContent)).toEqual(["Highlights"]);
   });
 
   it("swaps the view in place and keeps it in the address", () => {
@@ -82,15 +82,15 @@ describe("governance views", () => {
     expect(visiblePanels()).toEqual(["who"]);
   });
 
-  it("separates the NU7.1 poll from Testnet and pending Mainnet activation", () => {
+  it("distinguishes the NU7.1 poll from the two NU8 activation heights", () => {
     render(
-      <OpenDecisionView decision={OPEN_DECISION} today="2026-12-12" earlierPolls={10} />,
+      <OpenDecisionView decision={OPEN_DECISION} today="2026-12-14" earlierPolls={10} />,
     );
     expect(screen.getByText(/NU8 activated on public Testnet at block 4,726,000/).textContent)
-      .toContain("Mainnet has no scheduled activation height");
+      .toContain("Mainnet activation at block 3,685,000");
     expect(screen.getByText(/ZIP 223.*remains a separate proposal/)).toBeTruthy();
-    expect(screen.getByText("If ZIP 1018 activates on Mainnet")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Draft NU8 deployment/ }).getAttribute("href"))
+    expect(screen.getByText("From NU8 · ZIP 1018")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /NU8 deployment/ }).getAttribute("href"))
       .toBe("https://zips.z.cash/zip-0280");
     expect(screen.getByRole("link", { name: /Lockbox draft/ }).getAttribute("href"))
       .toBe("https://zips.z.cash/zip-1018");
@@ -148,18 +148,18 @@ describe("governance views", () => {
     const { rerender } = render(views());
     const list = screen.getByRole("tablist");
     fireEvent.keyDown(list, { key: "ArrowRight" });
-    expect(window.location.search).toBe("?view=now");
+    expect(window.location.search).toBe("?view=how");
     rerender(views());
-    const now = screen.getByRole("tab", { name: "Latest decision" });
-    expect(document.activeElement).toBe(now);
-    expect(now.tabIndex).toBe(0);
-    expect(screen.getByRole("tab", { name: "How it works" }).tabIndex).toBe(-1);
+    const how = screen.getByRole("tab", { name: "How it works" });
+    expect(document.activeElement).toBe(how);
+    expect(how.tabIndex).toBe(0);
+    expect(screen.getByRole("tab", { name: "Highlights" }).tabIndex).toBe(-1);
     expect(screen.getByRole("tabpanel").tabIndex).toBe(0);
     fireEvent.keyDown(list, { key: "End" });
     expect(window.location.search).toBe("?view=who");
     rerender(views());
     fireEvent.keyDown(list, { key: "ArrowRight" });
-    expect(window.location.search).toBe("?view=how");
+    expect(window.location.search).toBe("?view=now");
     rerender(views());
     fireEvent.keyDown(list, { key: "ArrowLeft" });
     expect(window.location.search).toBe("?view=who");
@@ -172,6 +172,7 @@ describe("governance views", () => {
   });
 
   it("follows a link from one view to another without navigating", () => {
+    window.history.replaceState(null, "", "/governance?view=how");
     const { rerender } = render(views());
     const link = screen.getByRole("link", { name: "See the schedule" });
     expect(link.getAttribute("href")).toBe("?view=now");
@@ -182,9 +183,10 @@ describe("governance views", () => {
   });
 
   it("lets a modified click open the view in a new tab", () => {
+    window.history.replaceState(null, "", "/governance?view=how");
     render(views());
     const link = screen.getByRole("link", { name: "See the schedule" });
     expect(fireEvent.click(link, { metaKey: true })).toBe(true);
-    expect(window.location.search).toBe("");
+    expect(window.location.search).toBe("?view=how");
   });
 });

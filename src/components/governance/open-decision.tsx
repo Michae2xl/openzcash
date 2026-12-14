@@ -7,6 +7,7 @@ import {
 } from "@/lib/governance/comparisons";
 import {
   NU71_RESULT,
+  NU8,
   POLL_STATUS_LABEL,
   pollStatus,
   stepStates,
@@ -132,6 +133,7 @@ export function OpenDecisionView({
 
   return (
     <article
+      id="nu71"
       className={styles.brief}
       aria-labelledby="governance-open-decision"
     >
@@ -144,7 +146,7 @@ export function OpenDecisionView({
           <h2 id="governance-open-decision">{decision.title}</h2>
           <p className={styles.status}>
             <i aria-hidden="true" />
-            Mainnet activation pending
+            ZIP 1018 · Mainnet block {NU8.mainnetBlock}
           </p>
           <p className={styles.summary}>{decision.note}</p>
           <p className={styles.summary}>{NU71_RESULT.implementation}</p>
@@ -172,7 +174,7 @@ export function OpenDecisionView({
               <dd>Zcash Community Grants</dd>
             </div>
             <div>
-              <dt>If ZIP 1018 activates on Mainnet</dt>
+              <dt>From NU8 · ZIP 1018</dt>
               <dd>Future Dev and Legal Defense Fund Lockbox</dd>
             </div>
           </dl>
@@ -180,7 +182,7 @@ export function OpenDecisionView({
           <details className={styles.details}>
             <summary>Funding terms in the draft</summary>
             <p>
-              The new lockbox would receive the 8% through the third halving.{" "}
+              The new lockbox receives 8% until the third halving.{" "}
               {NU71_RESULT.lockboxTerm}
             </p>
           </details>

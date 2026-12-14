@@ -42,7 +42,7 @@ export type NsmSnapshot = NetworkFreshness & {
   balanceZat: number;
   /** INITIAL_NSM_VALUE_BALANCE credited at NU7 (ZIP 237). */
   seedZat: number;
-  /** Removed from circulation since NU7; all of it from fees until reissuance. */
+  /** Change since the NU7 seed, including ZIP 233 removals from NU8. */
   addedZat: number;
   blocksSinceActivation: number;
   averagePerBlockZat: number;

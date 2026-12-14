@@ -4,8 +4,8 @@
  * is never scrolled.
  */
 export const VIEWS = [
+  { id: "now", label: "Highlights" },
   { id: "how", label: "How it works" },
-  { id: "now", label: "Latest decision" },
   { id: "polls", label: "Polls" },
   { id: "upgrades", label: "Network upgrades" },
   { id: "who", label: "Who does what" },
@@ -13,7 +13,7 @@ export const VIEWS = [
 
 export type ViewId = (typeof VIEWS)[number]["id"];
 
-export const DEFAULT_VIEW: ViewId = "how";
+export const DEFAULT_VIEW: ViewId = "now";
 
 /**
  * Parameters the poll comparison writes when a reader shares a question

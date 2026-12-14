@@ -1,5 +1,6 @@
 "use client";
 
+import { HEIGHTS } from "@/lib/funding/consensus";
 import { useEffect, useState } from "react";
 import { IconCoins } from "@/components/icons";
 import { LivePill } from "@/components/live-pill";
@@ -68,7 +69,7 @@ function isSnapshot(value: unknown): value is NsmSnapshot {
 
 /**
  * Live view of the NSM value balance: what consensus holds out of circulation
- * now, how much of it came from fees since NU7, and each recent block's fee
+ * now, how much it changed since NU7, and each recent block's fee
  * split. Starts from the server's reading and follows the node feed.
  */
 export function NsmLiveFeed({
@@ -186,7 +187,7 @@ export function NsmLiveFeed({
           sub="ZEC · unclaimed before NU6"
         />
         <Stat
-          label="From fees since NU7"
+          label={snapshot.height >= HEIGHTS.nu8 ? "Net change since NU7" : "From fees since NU7"}
           value={`+${zec(snapshot.addedZat, 2)}`}
           sub={`ZEC · ${snapshot.blocksSinceActivation.toLocaleString("en-US")} blocks`}
           tone="warn"

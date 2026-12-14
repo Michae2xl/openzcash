@@ -170,6 +170,18 @@ describe("allocations match real coinbase transactions", () => {
     });
   }
 
+  it("routes only the 8% stream to the ZIP 1018 pool starting at NU8", () => {
+    const before = allocationAt(3_684_999);
+    const at = allocationAt(3_685_000);
+    expect(before).toMatchObject({ zcg: 4_166_666, fdldf: 0 });
+    expect(at).toEqual({ ...before, zcg: 0, fdldf: 4_166_666 });
+    expect(at.lockbox).toBe(6_249_999);
+    expect(allocationBetween(3_684_999, 3_685_001)).toMatchObject({
+      zcg: 4_166_666, fdldf: 8_333_332, lockbox: 18_749_997,
+    });
+    expect(lockboxBalanceAt(3_685_000) - lockboxBalanceAt(3_684_999)).toBe(at.lockbox);
+  });
+
   it("accrues 12% in the lockbox from NU6, with no coinbase output", () => {
     expect(allocationAt(HEIGHTS.nu6 - 1).lockbox).toBe(0);
     expect(allocationAt(HEIGHTS.nu6).lockbox).toBe(18_750_000);
@@ -187,10 +199,11 @@ describe("allocations match real coinbase transactions", () => {
 
   it("ends both streams at the third halving on the NU7 schedule", () => {
     const last = allocationAt(HEIGHTS.thirdHalving - 1);
-    expect(last.zcg).toBe(4_166_666);
+    expect(last.zcg).toBe(0);
+    expect(last.fdldf).toBe(4_166_666);
     expect(last.lockbox).toBe(6_249_999);
     const after = allocationAt(HEIGHTS.thirdHalving);
-    expect(after.zcg + after.lockbox).toBe(0);
+    expect(after.zcg + after.lockbox + after.fdldf).toBe(0);
     expect(after.miner).toBe(26_041_666);
   });
 });
@@ -234,6 +247,7 @@ describe("era totals", () => {
       [HEIGHTS.canopy - 700, HEIGHTS.canopy + 700],
       [HEIGHTS.nu6 - 700, HEIGHTS.nu61 + 700],
       [HEIGHTS.nu7 - 700, HEIGHTS.nu7 + 700],
+      [HEIGHTS.nu8 - 700, HEIGHTS.nu8 + 700],
       [HEIGHTS.thirdHalving - 700, HEIGHTS.thirdHalving + 700],
       [
         HEIGHTS.thirdHalving + 5_040_000 - 700,
@@ -258,7 +272,7 @@ describe("the streams across NU7", () => {
     const a = allocationBetween(HEIGHTS.nu61, HEIGHTS.thirdHalving - 1);
     expect(a.lockbox).toBe(zec(236_250) - 3 * (4_406_400 - HEIGHTS.nu7));
     expect(a.lockbox).toBe(23_624_997_411_015);
-    expect(a.zcg).toBe(zec(157_500) - 2 * (4_406_400 - HEIGHTS.nu7));
+    expect(a.zcg + a.fdldf).toBe(zec(157_500) - 2 * (4_406_400 - HEIGHTS.nu7));
   });
 });
 

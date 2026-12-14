@@ -1,3 +1,4 @@
+import { DECEMBER_ELECTION, electionDeadline } from "@/lib/governance/election";
 import { Card } from "@/components/ui";
 import { getIsAdmin } from "@/lib/auth/admin";
 import {
@@ -49,7 +50,7 @@ function when(e: ElectionEntry): string {
 
 function daysLeft(iso?: string | null): number | null {
   if (!iso) return null;
-  const end = new Date(`${iso}T20:00:00Z`).getTime();
+  const end = Date.parse(electionDeadline(iso));
   return Math.ceil((end - Date.now()) / 86_400_000);
 }
 
@@ -107,6 +108,8 @@ export async function ElectionsSection() {
   const current = currentElection(elections);
   const past = elections.filter((e) => isElectionClosed(e));
   const entries = electionRecord(RECORD_ELECTIONS, past);
+  const december = current?.id === DECEMBER_ELECTION.id;
+  const awaiting = past.find((e) => e.status === "voting" && !e.elected?.length);
   const left = current ? daysLeft(current.votingCloses) : null;
 
   return (
@@ -121,23 +124,17 @@ export async function ElectionsSection() {
         </div>
       </div>
 
+      {awaiting && (
+        <Card>
+          <strong>{awaiting.title}</strong> · Voting closed. Results pending publication.
+          {isAdmin && <ElectionControls id={awaiting.id} initial={toForm(awaiting)} />}
+        </Card>
+      )}
       {current ? (
-        <div className="relative">
-          {/* breathing neon glow to flag a live vote */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -inset-1 animate-pulse rounded-[1.25rem] bg-gradient-to-r from-emerald-400/40 via-emerald-500/40 to-teal-400/40 blur-lg"
-          />
-          <Card className="relative overflow-hidden border-emerald-400/40 bg-gradient-to-br from-emerald-500/[0.08] to-white shadow-[0_0_28px_-6px_rgba(16,185,129,0.5)] ring-1 ring-emerald-400/50">
-            <div className="mb-3 flex items-center gap-2">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              </span>
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                Live · a community vote is happening right now
-              </span>
-            </div>
+          <Card className="border-stone-200">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              ZCAP · Voting open
+            </p>
 
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
@@ -176,37 +173,23 @@ export async function ElectionsSection() {
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <KeyDate
-                label="Nominations"
-                value={fmt(current.nominationsClose)}
-                state="done"
-              />
-              <KeyDate
-                label="Community call"
-                value={fmt(current.communityCall)}
-                state="done"
-              />
-              <KeyDate
-                label="Voting closes"
-                value={fmt(current.votingCloses)}
-                state="active"
-              />
-              <KeyDate label="Results by" value={fmt(current.resultsBy)} />
+            <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] gap-2.5">
+              {current.nominationsClose && <KeyDate label="Nominations closed" value={fmt(current.nominationsClose)} state="done" />}
+              {current.communityCall && <KeyDate label="Community call" value={fmt(current.communityCall)} state="done" />}
+              {december && <KeyDate label="Voting opened" value={fmt(DECEMBER_ELECTION.opens)} state="done" />}
+              {current.votingCloses && <KeyDate label="Voting closes" value={`${fmt(current.votingCloses)} · 20:00 UTC`} state="active" />}
+              {current.resultsBy && <KeyDate label="Results by" value={fmt(current.resultsBy)} />}
             </div>
-
-            <div className="mt-4">
-              <a
-                href={current.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-emerald-900/25 transition hover:bg-emerald-400"
-              >
-                Vote now on the forum ↗
-              </a>
-            </div>
+            {december && <p className="mt-4 text-sm text-stone-700">{DECEMBER_ELECTION.instructions}</p>}
+            <a
+              href={december ? DECEMBER_ELECTION.announcement : current.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-block text-sm font-semibold underline underline-offset-4"
+            >
+              {december ? "Candidates and voting instructions" : "Election details"} ↗
+            </a>
           </Card>
-        </div>
       ) : null}
 
       <div className="mt-4 space-y-3">

@@ -18,6 +18,7 @@ describe("blockRewardsAt", () => {
     expect(blockRewardsAt(NU7_HEIGHT - 1)).toEqual({
       subsidyZec: 1.5625,
       lockboxZec: 0.1875,
+      fdldfZec: 0,
       zcgZec: 0.125,
       minerZec: 1.25,
       blocksPerDay: 1_152,
@@ -29,10 +30,17 @@ describe("blockRewardsAt", () => {
     expect(blockRewardsAt(NU7_HEIGHT)).toEqual({
       subsidyZec: 0.52083333,
       lockboxZec: 0.06249999,
+      fdldfZec: 0,
       zcgZec: 0.04166666,
       minerZec: 0.41666668,
       blocksPerDay: 3_456,
       targetSpacingSeconds: 25,
+    });
+  });
+
+  it("changes the 8% destination without changing the coinholder balance", () => {
+    expect(blockRewardsAt(3_685_000)).toEqual({
+      ...blockRewardsAt(3_684_999), zcgZec: 0, fdldfZec: 0.04166666,
     });
   });
 

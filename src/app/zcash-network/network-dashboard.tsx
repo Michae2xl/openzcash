@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { NU8 } from "@/lib/governance/open-decisions";
+import { nu8Timing } from "@/lib/governance/nu8";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useThemeColor } from "@/components/use-theme-color";
@@ -253,6 +255,13 @@ export function NetworkDashboard() {
     </div></header>
 
     <main className={s.main}>
+      <section className={s.upgrade} aria-label="Network upgrade">
+        <strong>NU8 · Bonsai</strong>
+        <span>Mainnet block {NU8.mainnetBlock}</span>
+        <span>{nu8Timing(core?.synced && !coreDelayed
+          ? { height: core.height, observedAt: Date.parse(core.fetchedAt) } : null)}</span>
+        <Link href="/governance?view=now#nu8">Upgrade details →</Link>
+      </section>
       {(error || old || data?.status === "unavailable") && <p className={s.notice}>{core ? "Connection interrupted. Showing the last available data." : "Source unavailable. Retrying automatically."}</p>}
       {core && !core.synced && <p className={s.notice}>Catching up: block {number.format(core.indexedHeight)} of {number.format(core.chainTip)}.</p>}
 

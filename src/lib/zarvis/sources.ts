@@ -1,3 +1,4 @@
+import { postQuantumPoll } from "@/lib/governance/post-quantum";
 import { NU71_RESULT, NU8 } from "@/lib/governance/open-decisions";
 import { APPS } from "@/lib/design-routes";
 import type { ZarvisSource } from "./types";
@@ -81,7 +82,7 @@ export const KNOWLEDGE: KnowledgeNote[] = [
   {
     id: "funding", title: "ZIP 214: development funding rules", url: "https://zips.z.cash/zip-0214",
     keywords: "dev fund development lockbox funding zcg mining reward fundo subsidio alocacao",
-    text: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. ZIP 214 revision 3 schedules these streams until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Transaction fees are separate. If ZIP 1018 activates on Mainnet, the 8% would go to a second lockbox. ZIP 223 is a separate proposal.", reviewedOn: NU8.reviewedAt,
+    text: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. ZIP 214 revision 3 schedules these streams until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Transaction fees are separate. Under ZIP 1018, from NU8 on Mainnet the 8% goes to a second lockbox. ZIP 223 is a separate proposal.", reviewedOn: NU8.reviewedAt,
   },
   {
     id: "ledger", title: "OpenZcash sources and methodology", url: "https://openzcash.org/zcg/methodology",
@@ -125,11 +126,22 @@ export const KNOWLEDGE: KnowledgeNote[] = [
   },
   {
     id: "nu8-deployment", title: NU8.deployment.label, url: NU8.deployment.href,
-    keywords: "nu8 nu7.1 testnet mainnet activation ativacao activacion 280 1018 223 20 seconds segundos lockbox",
+    keywords: "nu8 bonsai nu7.1 testnet mainnet activation ativacao activacion 280 1018 223 20 seconds segundos lockbox",
     text: NU71_RESULT.implementation, reviewedOn: NU8.reviewedAt,
   },
   {
-    id: "nu71-funding", title: "ZIP 1018 · proposed Mainnet funding change", url: NU71_RESULT.lockboxDraft.href,
+    id: "nu8-bonsai", title: NU8.signature.label, url: NU8.signature.href,
+    keywords: "bonsai nu8 zip 274 quantum pos cuantica quantica signatures assinaturas transparent addresses",
+    text: NU8.bonsai, reviewedOn: NU8.reviewedAt,
+  },
+  {
+    id: "post-quantum-poll", title: "December 8 · independent post-quantum poll", url: postQuantumPoll.results,
+    keywords: "bonsai post quantum signatures ironwood sapling coinholder poll votacao",
+    text: "Advisory poll, including abstentions. " + postQuantumPoll.questions.map(q => `${q.topic} · ${q.percent} support.`).join(" ") + " NU8 keeps Ironwood available.",
+    reviewedOn: NU8.reviewedAt,
+  },
+  {
+    id: "nu71-funding", title: "ZIP 1018 · Mainnet funding at NU8", url: NU71_RESULT.lockboxDraft.href,
     keywords: "nu7.1 nu8 1018 lockbox dev fund zcg nsm 50000 50,000 financiamento tesouraria tesoreria activation ativacao activacion funding",
     text: NU71_RESULT.funding, reviewedOn: NU8.reviewedAt,
   },

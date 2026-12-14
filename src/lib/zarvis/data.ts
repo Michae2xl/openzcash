@@ -1,4 +1,6 @@
-import { NU71_RESULT } from "@/lib/governance/open-decisions";
+import { HEIGHTS } from "@/lib/funding/consensus";
+import { postQuantumPoll } from "@/lib/governance/post-quantum";
+import { NU71_RESULT, NU8 } from "@/lib/governance/open-decisions";
 import "server-only";
 import { z } from "zod";
 import { terms } from "./sources";
@@ -161,17 +163,25 @@ export function derivedTreasuryFacts(funds: DevFundReportedData, price: { cents:
   };
 }
 const percent = (zec: number, subsidy: number) => Math.round(zec / subsidy * 100);
+const fromNu8 = blockRewardsAt(HEIGHTS.nu8);
 const beforeNu7 = blockRewardsAt(NU7_HEIGHT - 1);
 export const BLOCK_SUBSIDY_ALLOCATION = {
   sinceBlock: NU7_HEIGHT, targetBlockSpacingSeconds: blockRewardsAt(NU7_HEIGHT).targetSpacingSeconds, blocksPerDay: BLOCKS_PER_DAY,
   blockSubsidyZec: BLOCK_SUBSIDY_ZEC, zcgPerBlockZec: ZCG_ZEC_PER_BLOCK, lockboxPerBlockZec: LOCKBOX_ZEC_PER_BLOCK, minerPerBlockZec: MINER_ZEC_PER_BLOCK,
   zcgPercent: percent(ZCG_ZEC_PER_BLOCK, BLOCK_SUBSIDY_ZEC), lockboxPercent: percent(LOCKBOX_ZEC_PER_BLOCK, BLOCK_SUBSIDY_ZEC), devFundPercent: percent(ZCG_ZEC_PER_BLOCK + LOCKBOX_ZEC_PER_BLOCK, BLOCK_SUBSIDY_ZEC), minerPercent: percent(MINER_ZEC_PER_BLOCK, BLOCK_SUBSIDY_ZEC),
-  untilBlock: THIRD_HALVING_HEIGHT,
+  untilBlock: HEIGHTS.nu8 - 1,
+  fromNu8: {
+    sinceBlock: HEIGHTS.nu8, untilBlock: THIRD_HALVING_HEIGHT - 1,
+    blockSubsidyZec: fromNu8.subsidyZec, zcgPerBlockZec: fromNu8.zcgZec,
+    fdldfPerBlockZec: fromNu8.fdldfZec, lockboxPerBlockZec: fromNu8.lockboxZec, minerPerBlockZec: fromNu8.minerZec,
+    zcgPercent: percent(fromNu8.zcgZec, fromNu8.subsidyZec), fdldfPercent: percent(fromNu8.fdldfZec, fromNu8.subsidyZec),
+    lockboxPercent: percent(fromNu8.lockboxZec, fromNu8.subsidyZec), minerPercent: percent(fromNu8.minerZec, fromNu8.subsidyZec),
+  },
   beforeNu7: {
     untilBlock: NU7_HEIGHT - 1, targetBlockSpacingSeconds: beforeNu7.targetSpacingSeconds, blocksPerDay: beforeNu7.blocksPerDay,
     blockSubsidyZec: beforeNu7.subsidyZec, zcgPerBlockZec: beforeNu7.zcgZec, lockboxPerBlockZec: beforeNu7.lockboxZec, minerPerBlockZec: beforeNu7.minerZec,
   },
-  note: "Block-subsidy split in force since NU7 (ZIP 218 cut the target spacing from 75 to 25 seconds and the per-block subsidy to a third; ZIP 214 revision 3 keeps the streams through the third halving at block 6,132,390). The percentages (8% ZCG, 12% Lockbox, 80% miners) did not change; beforeNu7 holds the per-block figures up to block 3,543,404. Protocol rules, not balances.",
+  note: "The top-level split describes NU7. Match the observed Mainnet height to the inclusive range. At NU8, ZIP 1018 redirects ZCG’s 8% to the Future Dev and Legal Defense Fund Lockbox (fdldf). The 12% coinholder lockbox is separate. Both streams end before the third halving.",
 };
 
 async function readPublicData(topic: z.infer<typeof lookupSchema>["topic"], query: string, signal: AbortSignal): Promise<unknown> {
@@ -190,7 +200,7 @@ async function readPublicData(topic: z.infer<typeof lookupSchema>["topic"], quer
     case "totals": { const { grandTotal, categoryTotals } = await import("@/lib/zcg/totals-repo"); return { sheetTotals: await grandTotal(), categories: await categoryTotals(), note: "Published spreadsheet pivots, not ledger-derived annual payment totals. Do not add overlapping totals and categories." }; }
     case "schedule": return (await import("@/lib/zcg/schedule-repo")).getPaymentSchedule();
     case "investments": { const { mayaTransfers } = await import("@/lib/zcg/snapshots-repo"); return { transfers: await mayaTransfers(), note: "Reported Maya transfers, not present-day investment value or return." }; }
-    case "governance": { const { default: record } = await import("@/data/governance/record.json"); const { UPGRADES, PENDING_TOPICS } = await import("@/lib/governance/upgrades"); return { nu71: NU71_RESULT, record, upgrades: UPGRADES.map((item)=>({ ...item, topics: undefined })), pending: PENDING_TOPICS.map((item)=>({ ...item, topics: undefined })), note: "The site's dated governance record. Check official sources for changes since its reporting dates." }; }
+    case "governance": { const { default: record } = await import("@/data/governance/record.json"); const { UPGRADES, PENDING_TOPICS } = await import("@/lib/governance/upgrades"); return { nu8: NU8, postQuantumPoll, nu71: NU71_RESULT, record, upgrades: UPGRADES.map((item)=>({ ...item, topics: undefined })), pending: PENDING_TOPICS.map((item)=>({ ...item, topics: undefined })), note: "The site's dated governance record. Check official sources for changes since its reporting dates." }; }
     case "monthly": return { readingSets: (await import("@/lib/monthly/catalog")).monthlyReadingSets, note: "Published report metadata and reading sets. Partial periods are not full calendar months. This lookup does not extract full PDF contents." };
     case "price": return (await (await import("@/app/api/zec-price/route")).GET()).json();
     case "treasuries": {
@@ -198,7 +208,7 @@ async function readPublicData(topic: z.infer<typeof lookupSchema>["topic"], quer
         import("@/lib/treasury/dev-fund-data"), import("@/lib/pricing/live-price"), import("@/lib/pricing/circulating-supply"),
       ]);
       const [funds, price, supply] = await Promise.all([reportedDevFundData(), currentZecUsdQuote(), currentZecCirculatingSupply()]);
-      return { funds: treasuryContext(funds), derived: derivedTreasuryFacts(funds, price, supply), allocation: BLOCK_SUBSIDY_ALLOCATION, pendingFundingChange: NU71_RESULT.funding, price, supply, units: "funds: ZEC and USD; price.cents: USD cents per ZEC; supply.zec: ZEC", note: "The market quote is separate from the source report: do not call it the report price. Preserve reporting dates, estimate block, quote time and stale flags. ZCG and Lockbox have separate spending restrictions." };
+      return { funds: treasuryContext(funds), derived: derivedTreasuryFacts(funds, price, supply), allocation: BLOCK_SUBSIDY_ALLOCATION, nu8Funding: NU71_RESULT.funding, price, supply, units: "funds: ZEC and USD; price.cents: USD cents per ZEC; supply.zec: ZEC", note: "The market quote is separate from the source report: do not call it the report price. Preserve reporting dates, estimate block, quote time and stale flags. ZCG and Lockbox have separate spending restrictions." };
     }
     case "markets": return (await (await import("@/app/api/markets/route")).GET()).json();
     case "grants": return (await (await import("@/app/api/zcg/data/grants/route")).GET(request)).json();

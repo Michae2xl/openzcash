@@ -89,7 +89,9 @@ export default async function NsmPage() {
   const since = blockRewardsAt(HEIGHTS.nu7);
   const day = (zecPerBlock: number) => perDay(zecPerBlock * since.blocksPerDay);
   // Observed, not scheduled: the average since NU7. Unknown when the feed is down.
-  const nsmPerDayZec = snapshot ? snapshot.averagePerDayZat / ZAT_PER_ZEC : null;
+  // From NU8, the balance can include ZIP 233 removals as well as fees.
+  const nsmPerDayZec = snapshot && snapshot.height < HEIGHTS.nu8
+    ? snapshot.averagePerDayZat / ZAT_PER_ZEC : null;
   const feeDay = (share: number) =>
     nsmPerDayZec === null ? "·" : `≈ ${small((nsmPerDayZec * share) / 60)}`;
   // Dated from the node's latest block; without it the heights stand alone.
@@ -153,7 +155,12 @@ export default async function NsmPage() {
       value: `${block(before.blocksPerDay)} → ${block(since.blocksPerDay)}`,
     },
     {
-      what: "ZCG and Lockbox end",
+      what: "ZCG share moves to a second lockbox",
+      value: `block ${block(HEIGHTS.nu8)}`,
+      notes: ["NU8 · ZIP 1018"],
+    },
+    {
+      what: "Both lockbox streams end",
       value: `block ${block(HEIGHTS.thirdHalving)}`,
       notes: [eta(HEIGHTS.thirdHalving), `was ${block(PRE_NU7_THIRD_HALVING)}`].filter(
         (note): note is string => note !== null,
@@ -176,7 +183,7 @@ export default async function NsmPage() {
       />
 
       <Nu71FundingNote>
-        ZIP 1018 would give ZCG up to 30 days after Mainnet activation to credit 50,000 ZEC to the NSM. The balance below follows the network.
+        ZIP 1018 requires ZCG to credit 50,000 ZEC to the NSM within 30 days of NU8 activation. Only mined transactions affect the balance below.
       </Nu71FundingNote>
 
       <NsmLiveFeed
@@ -243,13 +250,13 @@ export default async function NsmPage() {
       </div>
       <p className="mb-8 text-xs leading-relaxed text-stone-600">
         The NU8 draft (<ZipLink n={280} />) includes <ZipLink n={233} /> for voluntary
-        removals. Mainnet activation is pending. <ZipLink n={234} />,
+        removals. From NU8, the balance alone cannot establish the daily fee total. <ZipLink n={234} />,
         issuance smoothing, was replaced by ZIP 237, which keeps the halvings.
       </p>
 
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-sm font-semibold text-stone-700">
-          Each block, before and after NU7
+          Block rewards before NU7 and during NU7
         </h2>
         <p className="text-xs text-stone-600">
           Same shares, a third per block, three times as often
@@ -264,7 +271,7 @@ export default async function NsmPage() {
                   ZEC per block
                 </th>
                 <th className={`${NUM} font-medium`}>Before NU7</th>
-                <th className={`${NUM} font-medium`}>Since NU7</th>
+                <th className={`${NUM} font-medium`}>NU7 era</th>
                 <th className={`${NUM} font-medium`}>
                   <Figure>Per day</Figure>
                 </th>

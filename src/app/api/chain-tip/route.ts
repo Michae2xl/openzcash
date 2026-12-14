@@ -25,15 +25,15 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 
 export async function GET() {
   if (cache && Date.now() - cache.at < CACHE_MS) {
-    return NextResponse.json({ height: cache.height, cached: true });
+    return NextResponse.json({ height: cache.height, observedAt: cache.at, cached: true });
   }
   try {
     const height = await withTimeout(getCurrentHeight(LWD_URL), TIMEOUT_MS);
     cache = { height, at: Date.now() };
-    return NextResponse.json({ height });
+    return NextResponse.json({ height, observedAt: cache.at });
   } catch {
     // Serve the last known height as stale rather than breaking the feed.
-    if (cache) return NextResponse.json({ height: cache.height, stale: true });
+    if (cache) return NextResponse.json({ height: cache.height, observedAt: cache.at, stale: true });
     return NextResponse.json(
       { error: "chain tip unavailable" },
       { status: 503 },

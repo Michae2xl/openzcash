@@ -8,8 +8,9 @@
  * ZIP 1015 and ZIP 2001 (NU6 allocation and the in-protocol lockbox); the NU6.1
  * lockbox disbursement; ZIP 218 and ZIP 214 revision 3 (NU7: 25-second blocks,
  * a third of the subsidy per block, the streams extended to the third halving
- * on the new schedule). Each rule is checked against real coinbase
- * transactions and pool balances in consensus.test.ts.
+ * on the new schedule). ZIP 280 sets the NU8 height. ZIP 1018 redirects
+ * ZCG's share to a separate value pool from that block. The one-off NSM
+ * credit requires mined transactions and is never part of this subsidy.
  *
  * The subsidy here is the scheduled one. From NSM_REISSUANCE_HEIGHT (see
  * nsm.ts) consensus adds a reissued amount that depends on the NSM balance,
@@ -51,6 +52,8 @@ export const HEIGHTS = {
    * the blocks, the same issuance per day. The 8% / 12% split continues.
    */
   nu7: 3_543_405,
+  /** ZIP 280, Mainnet. The Testnet activation height is unrelated. */
+  nu8: 3_685_000,
   /**
    * Third halving: the end of every stream defined by the ZIPs in force. It
    * was 4,406,400 on the 75-second schedule; NU7 stretches the blocks left to
@@ -83,7 +86,8 @@ export type StreamId =
   | "devFundZf"
   | "devFundMajorGrants"
   | "zcg"
-  | "lockbox";
+  | "lockbox"
+  | "fdldf";
 
 export const STREAM_IDS: readonly StreamId[] = [
   "foundersReward",
@@ -92,6 +96,7 @@ export const STREAM_IDS: readonly StreamId[] = [
   "devFundMajorGrants",
   "zcg",
   "lockbox",
+  "fdldf",
 ];
 
 export type Allocation = Record<StreamId, number> & {
@@ -203,6 +208,7 @@ const emptyAllocation = (): Allocation => ({
   devFundMajorGrants: 0,
   zcg: 0,
   lockbox: 0,
+  fdldf: 0,
 });
 
 /** How one block's subsidy is split under the rules active at that height. */
@@ -216,7 +222,7 @@ export function allocationAt(height: number): Allocation {
     a.devFundZf = stream(subsidy, 5, 100);
     a.devFundMajorGrants = stream(subsidy, 8, 100);
   } else if (height >= HEIGHTS.nu6 && height < HEIGHTS.thirdHalving) {
-    a.zcg = stream(subsidy, 8, 100);
+    a[height < HEIGHTS.nu8 ? "zcg" : "fdldf"] = stream(subsidy, 8, 100);
     a.lockbox = stream(subsidy, 12, 100);
   }
   a.miner = subsidy - STREAM_IDS.reduce((sum, id) => sum + a[id], 0);
@@ -238,6 +244,7 @@ function breakpoints(): number[] {
     HEIGHTS.canopy,
     HEIGHTS.nu6,
     HEIGHTS.nu7,
+    HEIGHTS.nu8,
     HEIGHTS.thirdHalving,
     ...later,
   ];

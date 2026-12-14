@@ -324,34 +324,6 @@
 .zcg-overview .zcg-overview-primary small {
   font-size: 12px;
 }
-.zcg-live-vote {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 20px;
-  padding: 12px 18px;
-  border: 1px solid var(--pos);
-  border-radius: 12px;
-  background: var(--pos-soft);
-  color: var(--ink);
-  font-size: 13px;
-}
-.zcg-live-vote strong {
-  font-weight: 500;
-}
-.zcg-live-vote > span:not(.zcg-live-dot) {
-  color: var(--muted);
-}
-.zcg-live-vote > span:last-child {
-  margin-left: auto;
-  color: var(--pos);
-}
-.zcg-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--pos);
-}
 .zcg-committee-row {
   display: flex;
   align-items: center;

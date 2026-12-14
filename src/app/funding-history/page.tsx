@@ -89,7 +89,7 @@ export default async function FundingHistoryPage() {
       />
 
       <Nu71FundingNote>
-        The totals below follow the rules at each block height. At activation the 8% ZCG stream would move to the Future Dev and Legal Defense Fund Lockbox through the third halving. The 12% coinholder stream would continue separately.
+        At NU8 the 8% ZCG stream moves to the Future Dev and Legal Defense Fund Lockbox. The coinholder lockbox keeps its separate 12% share.
       </Nu71FundingNote>
 
       <section className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -113,7 +113,7 @@ export default async function FundingHistoryPage() {
           }
         />
         <Stat
-          label="In-protocol lockbox"
+          label="Coinholder lockbox"
           value={lockboxNow !== null ? formatZecCompact(zat(lockboxNow)) : "·"}
           sub={
             tip > 0
@@ -125,7 +125,7 @@ export default async function FundingHistoryPage() {
 
       <SectionHeading
         title="By recipient"
-        description="Who each consensus rule paid, for how long, and what that ZEC was worth on the days it arrived."
+        description={`Daily history through ${through.date} UTC. Values use the closing price on each day of allocation.`}
       />
       <div className={styles.wrap}>
         <table className={styles.table}>
@@ -141,7 +141,7 @@ export default async function FundingHistoryPage() {
             </tr>
           </thead>
           <tbody>
-            {STREAMS.map((s) => {
+            {STREAMS.filter((s) => s.fromHeight <= through.height).map((s) => {
               const t = totals.find((x) => x.id === s.id)!;
               const priced = (t.zat - t.zatWithoutPrice) / ZAT_PER_ZEC;
               return (
@@ -154,7 +154,7 @@ export default async function FundingHistoryPage() {
                   </td>
                   <td className={`${styles.muted} ${styles.hideSm}`}>
                     {monthYear(t.firstDate)} to{" "}
-                    {s.toHeight === null ? "today" : monthYear(t.lastDate)}
+                    {monthYear(t.lastDate)}
                   </td>
                   <td className={styles.num}>{s.share}</td>
                   <td className={styles.num}>
@@ -192,10 +192,13 @@ export default async function FundingHistoryPage() {
       {live ? (
         <p className={styles.live}>
           Since {through.date} (block {through.height.toLocaleString("en-US")}),{" "}
-          {(tip - through.height).toLocaleString("en-US")} more blocks have paid{" "}
-          {formatZec(zat(live.zcg))} to ZCG and added{" "}
-          {formatZec(zat(live.lockbox))} to the lockbox. The daily series closes
-          at the last complete UTC day.
+          {(tip - through.height).toLocaleString("en-US")} more blocks have allocated{" "}
+          {new Intl.ListFormat("en-US").format([
+            ...(live.zcg > 0 ? [`${formatZec(zat(live.zcg))} to ZCG`] : []),
+            ...(live.fdldf > 0 ? [`${formatZec(zat(live.fdldf))} to the Dev & Legal lockbox`] : []),
+            `${formatZec(zat(live.lockbox))} to the coinholder lockbox`,
+          ])}.
+          These blocks are outside the daily totals above.
         </p>
       ) : null}
 
@@ -216,7 +219,8 @@ export default async function FundingHistoryPage() {
                   Dev Fund 2020
                 </th>
                 <th className={`${styles.num} ${styles.hideSm}`}>ZCG</th>
-                <th className={`${styles.num} ${styles.hideSm}`}>Lockbox</th>
+                <th className={`${styles.num} ${styles.hideSm}`}>Coinholders</th>
+                {issued.fdldf > 0 && <th className={`${styles.num} ${styles.hideSm}`}>Dev &amp; Legal</th>}
                 <th className={styles.num}>Total ZEC</th>
                 <th aria-hidden />
                 <th className={styles.num}>USD at receipt</th>
@@ -247,6 +251,9 @@ export default async function FundingHistoryPage() {
                     <td className={`${styles.num} ${styles.hideSm}`}>
                       {cell(y.zat.lockbox)}
                     </td>
+                    {issued.fdldf > 0 && (
+                      <td className={`${styles.num} ${styles.hideSm}`}>{cell(y.zat.fdldf)}</td>
+                    )}
                     <td className={styles.num}>{cell(total)}</td>
                     <td>
                       <div
@@ -322,6 +329,13 @@ export default async function FundingHistoryPage() {
               </a>
             </li>
           ))}
+          <li>
+            <time>{dateOfHeight(HEIGHTS.nu8, points) ?? "NU8"}</time>
+            <span>ZIP 1018 redirects the 8% ZCG stream into a separate lockbox for future development and legal defense.</span>
+            <a href="https://zips.z.cash/zip-0280" target="_blank" rel="noreferrer">
+              Block {HEIGHTS.nu8.toLocaleString("en-US")} ↗
+            </a>
+          </li>
           <li>
             <time>est. 2028</time>
             <span className={styles.muted}>
