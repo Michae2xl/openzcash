@@ -18,6 +18,13 @@ function fallbackPrice() {
   return { id: "zec-zcash", last_updated: "2026-10-11T17:29:30Z", quotes: { BTC: { price: 0.0153 } } };
 }
 function response(url: string) { return url.includes("/emission?") ? emission() : price(); }
+function mockHeightlessReading(date: string) {
+  const { data, meta } = emission();
+  const preview = { date, circulatingZat: 1_698_068_610_304_480 };
+  const supplyHistory = [...data.supplyHistory.slice(0, -1), preview];
+  fetchMock.mockImplementation(async (url: string) => url.includes("/emission?")
+    ? ok({ data: { supplyHistory }, meta }) : ok(price()));
+}
 beforeEach(() => {
   vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(start);
   fetchMock.mockReset().mockImplementation(async (url: string) => ok(response(url)));
@@ -32,6 +39,20 @@ describe("Network economics", () => {
       dailyIssuanceZec: 1_806.25, supplyZec: 16_979_426.7280448, stale: false, source: { name: "ZecBlock" } });
     expect(inflation?.annualizedPercent).toBeCloseTo(1_806.25 * 365 / 16_979_426.7280448 * 100, 10);
   });
+
+  it("ignores today's date-only ZecBlock preview without a block height", async () => {
+    mockHeightlessReading("2026-10-11");
+    const { inflation } = await (await import("./economics")).getNetworkEconomics();
+    expect(inflation).toMatchObject({ day: "2026-10-10", observedAt: "2026-10-10T23:59:59.000Z",
+      dailyIssuanceZec: 1_806.25, supplyZec: 16_979_426.7280448, stale: false });
+  });
+
+  it.each(["2026-10-10", "2026-10-12", "2026-10-10T23:59:59.000Z"])(
+    "rejects a heightless observation outside today's preview (%s)", async (date) => {
+      mockHeightlessReading(date);
+      expect((await (await import("./economics")).getNetworkEconomics()).inflation).toBeNull();
+    },
+  );
 
   it("expresses the price of one ZEC as a percentage of one BTC", async () => {
     const { market } = await (await import("./economics")).getNetworkEconomics();

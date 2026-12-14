@@ -16,9 +16,18 @@ const iso = z.iso.datetime({ offset: true });
 const integer = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const zatoshis = z.union([integer, z.string().regex(/^\d+$/).transform(Number).pipe(integer)]);
 
+const supplySnapshot = z.object({ date: iso, circulatingZat: zatoshis, height: integer });
+// ZecBlock can append today's provisional supply with a UTC date and no height.
+// Discard only that shape before validating the completed daily snapshots.
+const todayPreview = z.object({
+  date: z.iso.date().refine((date) => date === new Date().toISOString().slice(0, 10)),
+  circulatingZat: zatoshis,
+  height: z.never().optional(),
+}).transform(() => null);
 const emissionSchema = z.object({
   data: z.object({
-    supplyHistory: z.array(z.object({ date: iso, circulatingZat: zatoshis, height: integer })).min(2),
+    supplyHistory: z.array(z.union([supplySnapshot, todayPreview])).min(2)
+      .transform((rows) => rows.filter((row) => row !== null)),
   }),
   meta: z.object({ network: z.literal("mainnet"), freshness: z.object({ status: z.string() }).optional() }),
 }).superRefine((value, context) => {
