@@ -13,7 +13,7 @@
   padding: 8px 0 28px;
   color: var(--ink);
   font-family: var(--font-geist), sans-serif;
-  font-size: 15px;
+  font-size: var(--type-body);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
@@ -65,13 +65,13 @@
 }
 .page small {
   display: block;
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 400;
   color: var(--muted);
   line-height: 1.4;
 }
 .page code {
-  font-size: 13px;
+  font-size: var(--type-control);
   overflow-wrap: anywhere;
 }
 .page [id] {
@@ -81,7 +81,7 @@
   margin-top: 28px;
 }
 .page .eyebrow {
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 650;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -122,7 +122,7 @@
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 9px 15px;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   transition:
     background 150ms ease,
@@ -146,7 +146,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .refreshStatus i {
@@ -190,7 +190,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body);
   text-decoration: none;
   font-weight: 600;
   white-space: nowrap;
@@ -253,7 +253,7 @@
   border-radius: 5px;
   background: var(--soft);
   border: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 550;
   white-space: nowrap;
 }
@@ -289,7 +289,7 @@
   min-width: 61px;
   text-align: right;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .track {
   height: 13px;
@@ -315,7 +315,7 @@
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
   margin-top: 18px !important;
   flex-wrap: wrap;
 }
@@ -347,7 +347,7 @@
   gap: 10px;
 }
 .targetHeading > span {
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 550;
   color: var(--muted);
 }
@@ -410,7 +410,7 @@
   margin-top: auto;
 }
 .gap > span {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .gap > strong {
@@ -419,7 +419,7 @@
 }
 .gap > strong small {
   display: inline;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .milestones {
   border-top: 1px solid var(--line);
@@ -437,13 +437,13 @@
 }
 .milestoneBody p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body);
   margin-bottom: 18px;
 }
 .page .milestoneTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
 }
 .milestoneTable th,
@@ -458,7 +458,7 @@
 .milestoneTable thead th {
   color: var(--muted);
   background: var(--soft);
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 550;
   letter-spacing: 0;
 }
@@ -477,7 +477,7 @@
 }
 .milestoneTable small {
   display: block;
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 400;
   color: var(--dex);
 }
@@ -488,7 +488,7 @@
   flex-wrap: wrap;
   margin-top: 16px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .milestoneFoot a {
   color: var(--dex);
@@ -496,7 +496,7 @@
 .routingNote {
   margin: 0 0 16px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .featureGrid {
   display: grid;
@@ -526,16 +526,16 @@
   margin-bottom: 15px;
 }
 .featureTitle > strong {
-  font-size: 15px;
+  font-size: var(--type-body);
   white-space: nowrap;
 }
 .featureTitle > span:last-child:not(.logo) {
   margin-left: auto;
-  font-size: 15px;
+  font-size: var(--type-body);
   color: var(--muted);
 }
 .feature > span {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .featureNumber {
@@ -546,7 +546,7 @@
   color: var(--ink);
 }
 .feature > small {
-  font-size: 12px;
+  font-size: var(--type-detail);
   margin-top: 6px;
 }
 .logo {
@@ -575,7 +575,7 @@
   color: #73786b;
 }
 .logo > span {
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 650;
   color: #5f6458;
 }
@@ -590,7 +590,7 @@
 }
 .entity strong {
   display: block;
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -601,14 +601,14 @@
   color: var(--muted);
   width: 20px;
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .sectionTitle {
   margin-bottom: 14px;
 }
 .sectionTitle p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body);
   margin-top: 5px;
 }
 .panel {
@@ -631,7 +631,7 @@
   font-size: 22px;
 }
 .panelHeader .sectionTitle p {
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .filters {
   display: inline-flex;
@@ -640,7 +640,8 @@
   background: var(--soft);
   border: 1px solid var(--line);
   border-radius: 7px;
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
 }
 .filters button {
@@ -648,7 +649,7 @@
   background: transparent;
   border-radius: 4px;
   padding: 5px 13px;
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 550;
   white-space: nowrap;
 }
@@ -670,7 +671,7 @@
 .marketHead,
 .holderHead,
 .tokenHead {
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 600;
   color: var(--muted);
   border-block: 1px solid var(--line);
@@ -684,7 +685,7 @@
   padding: 0 22px 14px;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .marketRow,
 .holder,
@@ -716,7 +717,7 @@
   gap: 14px;
   align-items: center;
   justify-content: flex-end;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .marketShare > span {
   font-size: 16px;
@@ -740,11 +741,11 @@
 }
 .marketSources p {
   grid-column: 1/-1;
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .marketSources .entity a {
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .pagination {
   display: flex;
@@ -754,7 +755,7 @@
   gap: 10px 20px;
   padding: 12px 22px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .pageRange strong,
@@ -809,7 +810,7 @@
   gap: 6px;
   padding: 12px 22px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
   border-top: 1px solid var(--line);
 }
 .nearDetails {
@@ -824,10 +825,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 20px;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .nearDetails > summary > .entity > strong {
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .nearDetails > summary > span:last-child {
   color: var(--muted);
@@ -848,7 +849,7 @@
 }
 .miniStats span,
 .confidential > div > span {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .miniStats strong,
@@ -859,7 +860,7 @@
 }
 .nearBody > p,
 .confidential p {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .confidential {
@@ -880,7 +881,7 @@
   display: block;
   margin-bottom: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .tokenSearch > div {
   display: flex;
@@ -906,7 +907,7 @@
   border-radius: 7px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .tokenHead,
 .tokenRow > summary {
@@ -929,7 +930,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .network .logo {
   width: 23px;
@@ -942,7 +943,7 @@
   font-size: 16px;
 }
 .tokenValue small {
-  font-size: 12px;
+  font-size: var(--type-detail);
   margin-top: 2px;
 }
 .tokenDetail {
@@ -951,7 +952,7 @@
   padding: 17px 22px;
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .tokenDetail > div:first-child {
   display: flex;
@@ -982,10 +983,10 @@
   font-size: 16px;
 }
 .lending > a {
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .lending small {
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .supplyStrip {
   display: grid;
@@ -1003,7 +1004,7 @@
   border: 0;
 }
 .supplyStrip span {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .supplyStrip strong {
@@ -1016,10 +1017,10 @@
 }
 .supplyStrip small {
   display: inline;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .scopeNote {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
   margin: 10px 0 14px !important;
 }
@@ -1031,7 +1032,7 @@
 }
 .rankControls input {
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-field);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -1067,13 +1068,13 @@
   border-top: 1px solid var(--line);
   background: var(--soft);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .holdingDisclosure strong {
   color: var(--ink);
 }
 .addressList > p {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
   margin-bottom: 12px;
 }
@@ -1083,13 +1084,13 @@
   gap: 16px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .addressList > div > div {
   min-width: 0;
 }
 .addressList small {
-  font-size: 12px;
+  font-size: var(--type-detail);
   margin-top: 3px;
 }
 .addressList > div > strong {
@@ -1099,7 +1100,7 @@
 .empty {
   padding: 25px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .fundGrid {
   display: grid;
@@ -1118,7 +1119,7 @@
   font-size: 16px;
 }
 .fundCard .entity small {
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .fundNumber {
   display: block;
@@ -1129,14 +1130,14 @@
   margin: 18px 0 6px;
 }
 .fundNumber small {
-  font-size: 14px;
+  font-size: var(--type-body);
   display: inline;
 }
 .fundMeta {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
   margin-bottom: 13px;
 }
@@ -1146,7 +1147,7 @@
 }
 .fundCard details {
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--type-control);
   padding-top: 10px;
   margin-bottom: 14px;
 }
@@ -1156,7 +1157,7 @@
   gap: 10px;
 }
 .fundCard details p {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
   margin-top: 10px;
 }
@@ -1164,7 +1165,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   margin-top: auto;
   color: var(--muted);
 }
@@ -1181,10 +1182,10 @@
   gap: 15px;
   align-items: center;
   padding: 17px 0;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .sourceDetails > summary > span {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .methodGrid {
@@ -1197,7 +1198,7 @@
   margin: 14px 0 10px;
 }
 .methodGrid p {
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.6;
   color: var(--muted);
   margin-bottom: 10px;
@@ -1211,7 +1212,7 @@
   gap: 15px;
   border-bottom: 1px solid var(--line);
   padding: 7px 0;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .poolList dd {
   margin: 0;
@@ -1226,10 +1227,10 @@
   gap: 18px;
   border-top: 1px solid var(--line);
   padding: 16px 0;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .sourceList p {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
   margin-top: 5px;
 }
@@ -1237,7 +1238,7 @@
   text-align: right;
 }
 .sourceList small {
-  font-size: 12px;
+  font-size: var(--type-detail);
   margin-top: 7px;
 }
 .exclusions {
@@ -1247,7 +1248,7 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: 13px;
+  font-size: var(--type-control);
   padding: 9px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -1260,7 +1261,7 @@
   justify-content: space-between;
   gap: 15px;
   padding-top: 17px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 /* Dark surfaces, text and chart accents follow the shared workspace theme. */
@@ -1319,7 +1320,7 @@
     gap: 7px;
   }
   .featureTitle > strong {
-    font-size: 14px;
+    font-size: var(--type-body);
   }
   .tokenHead,
   .tokenRow > summary {
@@ -1360,12 +1361,18 @@
   .header h1 {
     font-size: 31px;
   }
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .refresh { display: contents; }
   .refresh > span {
-    max-width: 100px;
-    text-align: right;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
   }
   .refresh button {
-    font-size: 13px;
+    font-size: var(--type-control);
     padding: 9px 11px;
   }
   .jumpNav {
@@ -1374,7 +1381,7 @@
   .jumpNav a {
     padding: 9px 7px;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .page [id] {
     scroll-margin-top: 198px;
@@ -1399,7 +1406,7 @@
     margin-bottom: 8px;
   }
   .targetHeading > span {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .heroNumber {
     grid-column: 1;
@@ -1426,7 +1433,7 @@
     font-size: 23px;
   }
   .gap > span {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .milestoneBody {
     padding-inline: 20px;
@@ -1443,7 +1450,7 @@
     margin-bottom: 11px;
   }
   .featureTitle > strong {
-    font-size: 15px;
+    font-size: var(--type-body);
   }
   .featureNumber {
     font-size: 29px;
@@ -1452,7 +1459,7 @@
     font-size: 23px;
   }
   .sectionTitle p {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .panelHeader {
     flex-direction: column;
@@ -1469,23 +1476,23 @@
   }
   .marketShare {
     gap: 7px;
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .entity {
     gap: 9px;
   }
   .entity strong {
-    font-size: 14px;
+    font-size: var(--type-body);
   }
   .entity small {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .rank {
     display: none;
   }
   .marketRow > summary > strong,
   .holderValue {
-    font-size: 15px;
+    font-size: var(--type-body);
   }
   .panelFoot {
     padding: 12px 18px;
@@ -1494,11 +1501,11 @@
     padding: 12px 16px;
   }
   .nearDetails > summary > span:last-child {
-    font-size: 12px;
+    font-size: var(--type-detail);
     white-space: nowrap;
   }
   .nearDetails > summary > .entity > strong {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .nearBody {
     padding-inline: 18px;
@@ -1553,13 +1560,13 @@
     padding: 0 16px;
   }
   .supplyStrip span {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .supplyStrip strong {
     font-size: 25px;
   }
   .supplyStrip small {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .rankControls {
     padding: 15px 18px;
@@ -1597,7 +1604,7 @@
     margin-top: 13px;
   }
   .fundMeta {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .fundCard details {
     margin-bottom: 12px;
@@ -1607,7 +1614,7 @@
     gap: 10px;
   }
   .sourceDetails > summary > span {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .sourceList > div {
     grid-template-columns: 1fr 110px;
@@ -1620,9 +1627,7 @@
   .header h1 {
     font-size: 28px;
   }
-  .header {
-    gap: 12px;
-  }
+  .header { column-gap: 6px; }
   .refresh button {
     width: 44px;
     min-height: 44px;
@@ -1632,11 +1637,15 @@
     display: none;
   }
   .refresh > span {
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
   .jumpNav a {
-    font-size: 13px;
+    font-size: var(--type-detail);
+    gap: 4px;
+    padding-inline: 3px;
   }
+  .jumpNav a svg { display: none; }
+  .featureTitle > strong { white-space: normal; overflow-wrap: anywhere; }
   .missionHeading h2 {
     font-size: 25px;
   }
@@ -1650,11 +1659,11 @@
     gap: 9px;
   }
   .barLabel > div span {
-    font-size: 13px;
+    font-size: var(--type-control);
     min-width: 52px;
   }
   .coverageLine {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .coverageLine a {
     margin-left: 0;
@@ -1683,18 +1692,18 @@
     height: 28px;
   }
   .featureTitle > strong {
-    font-size: 14px;
+    font-size: var(--type-body);
   }
   .featureTitle > span:last-child:not(.logo) {
     display: none;
   }
   .feature > small {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .marketHead,
   .holderHead {
     grid-template-columns: 1fr 105px;
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .marketHead > span:last-child,
   .holderHead > span:last-child {
@@ -1719,10 +1728,10 @@
     grid-column: 2;
     align-self: start;
     margin-top: 3px;
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .marketShare > span {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .holderValue .miniTrack {
     display: none;
@@ -1732,7 +1741,7 @@
     height: 30px;
   }
   .marketRow .entity small {
-    font-size: 12px;
+    font-size: var(--type-detail);
     max-width: 155px;
   }
   .nearDetails > summary {
@@ -1752,7 +1761,7 @@
     font-size: 22px;
   }
   .miniStats span {
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .supplyStrip {
     grid-template-columns: 1fr 1fr;
@@ -1775,7 +1784,7 @@
     margin-top: 0;
   }
   .filters button {
-    font-size: 13px;
+    font-size: var(--type-control);
     padding-inline: 11px;
   }
   .sourceDetails > summary > span {
@@ -1803,6 +1812,11 @@
   .exclusions p span {
     text-align: left;
   }
+}
+@media (max-width: 370px) {
+  .featureGrid { grid-template-columns: minmax(0, 1fr); }
+  .featureTitle > strong { overflow-wrap: normal; }
+  .header h1 { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page * {
@@ -1838,7 +1852,7 @@
 .legacyContract {
   padding: 13px 22px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .logo.lightMark {
   background: #143933;
@@ -1860,23 +1874,23 @@
 
 @media (max-width: 560px) {
   .page .milestoneTable {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .milestoneTable th,
   .milestoneTable td {
     padding: 12px 4px;
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .milestoneTable thead th {
-    font-size: 12px;
+    font-size: var(--type-detail);
     font-weight: 500;
   }
   .milestoneTable .successPill {
     padding: 3px;
-    font-size: 12px;
+    font-size: var(--type-detail);
   }
   .milestoneBody p {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
 }
 
@@ -1893,9 +1907,9 @@
 }
 .marketAmounts small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .marketAmounts strong {
   font-variant-numeric: tabular-nums;
-  font-size: 15px;
+  font-size: var(--type-body);
 }

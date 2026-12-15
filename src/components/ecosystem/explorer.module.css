@@ -16,7 +16,7 @@
 .tabs {
   display: flex;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -45,13 +45,13 @@
   justify-content: space-between;
   gap: 8px 20px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
   line-height: 1.6;
   margin: 10px 0 22px;
 }
 .dataNote button {
-  color: var(--accent);
+  color: var(--accent-ink);
   cursor: pointer;
   text-align: left;
 }
@@ -87,7 +87,7 @@
   min-width: 0;
   outline: none;
   background: transparent;
-  font-size: 12px;
+  font-size: var(--type-field);
   color: var(--ink);
   box-shadow: none;
 }
@@ -103,7 +103,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 0 24px 0 10px;
-  font-size: 12px;
+  font-size: var(--type-field);
   color: var(--muted);
   text-overflow: ellipsis;
 }
@@ -114,7 +114,7 @@
   align-items: center;
   min-height: 32px;
   margin-bottom: 12px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .caption strong {
@@ -135,7 +135,7 @@
   gap: 2px;
 }
 .periods button {
-  font-size: 11px;
+  font-size: var(--type-caption);
   padding: 4px 11px;
   border-radius: 5px;
   color: var(--muted);
@@ -149,8 +149,8 @@
   font-weight: 600;
 }
 .textButton {
-  color: var(--accent);
-  font-size: 11px;
+  color: var(--accent-ink);
+  font-size: var(--type-caption);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -234,14 +234,14 @@
   border-radius: 3px;
 }
 .cardTop h2 {
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 .cardTop p {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
   margin-top: 3px;
   white-space: nowrap;
@@ -259,7 +259,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: var(--type-label);
   font-weight: 500;
   line-height: 18px;
   padding: 2px 8px;
@@ -276,7 +276,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: var(--type-label);
   line-height: 16px;
   padding: 2px 6px;
   border: 1px solid var(--line);
@@ -291,12 +291,12 @@
 }
 .noticeBadge {
   display: inline-flex;
-  font-size: 10px;
+  font-size: var(--type-label);
   line-height: 16px;
   padding: 2px 6px;
   border: 1px solid var(--accent-muted);
   border-radius: 6px;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
 }
 .notice {
@@ -305,14 +305,14 @@
   background: var(--accent-soft);
   padding: 12px;
   margin: 12px 0;
-  font-size: 12px;
-  color: var(--accent);
+  font-size: var(--type-detail);
+  color: var(--accent-ink);
 }
 .notice p {
   margin: 5px 0;
 }
 .notice a {
-  font-size: 11px;
+  font-size: var(--type-caption);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -324,7 +324,7 @@
   margin-top: auto;
   padding-top: 11px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .cardBottom button {
@@ -335,7 +335,7 @@
   padding: 3px 0 3px 8px;
 }
 .cardBottom button:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .tablePanel {
   border: 1px solid var(--line);
@@ -354,12 +354,12 @@
   min-width: 720px;
   table-layout: fixed;
   text-align: left;
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .table th {
   background: var(--surface2);
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--type-label);
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -394,7 +394,7 @@
   background: #fffbeb55;
 }
 .repoTitle {
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   color: var(--ink);
   text-align: left;
@@ -407,7 +407,7 @@
   font-weight: 400;
 }
 .repoTitle:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .repoIdentity {
   display: flex;
@@ -423,12 +423,12 @@
   flex-wrap: wrap;
   gap: 5px 7px;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 .repoMeta .badge {
-  font-size: 9px;
+  font-size: var(--type-label);
   padding: 1px 5px;
 }
 .table .numberCell {
@@ -436,26 +436,26 @@
 }
 .numeric {
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--ink);
   font-weight: 500;
   white-space: nowrap;
 }
 .small {
-  font-size: 10px;
+  font-size: var(--type-label);
   color: var(--muted);
   line-height: 1.6;
 }
 .date {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .release {
   display: block;
-  color: var(--accent);
-  font-size: 11px;
+  color: var(--accent-ink);
+  font-size: var(--type-caption);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -466,7 +466,7 @@
   align-items: center;
   gap: 20px;
   margin-top: 20px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .pagination button {
@@ -488,7 +488,7 @@
   border: 1px dashed var(--line-strong);
   border-radius: 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .empty h2 {
   font-size: 16px;
@@ -503,7 +503,7 @@
   margin-top: 20px;
   border-top: 1px solid var(--line);
   padding-top: 14px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
   line-height: 1.75;
   scroll-margin-top: 85px;
@@ -512,20 +512,20 @@
   cursor: pointer;
   font-weight: 500;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .methodology p {
   margin: 12px 0;
 }
 .methodology a {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .coverageTable {
   border-collapse: collapse;
   width: 100%;
-  font-size: 11px;
+  font-size: var(--type-caption);
   margin: 15px 0;
 }
 .coverageTable td,
@@ -547,7 +547,7 @@
   background: var(--surface);
 }
 .organizationCard h3 {
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 5px;
@@ -562,13 +562,13 @@
   margin-bottom: 0;
 }
 .organizationCard p {
-  font-size: 11px;
+  font-size: var(--type-caption);
   margin: 7px 0;
   line-height: 1.75;
 }
 .organizationCard button {
-  font-size: 11px;
-  color: var(--accent);
+  font-size: var(--type-caption);
+  color: var(--accent-ink);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -616,13 +616,13 @@
   flex-shrink: 0;
 }
 .dialog p {
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.75;
   color: var(--muted);
   margin: 12px 0;
 }
 .dialog h3 {
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 600;
   color: var(--ink);
   margin: 22px 0 10px;
@@ -634,11 +634,11 @@
   margin: 15px 0;
 }
 .dialogLinks a {
-  font-size: 11px;
+  font-size: var(--type-caption);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 7px 10px;
-  color: var(--accent);
+  color: var(--accent-ink);
   overflow-wrap: anywhere;
 }
 .event {
@@ -647,15 +647,15 @@
   margin: 13px 0;
 }
 .event strong {
-  font-size: 11px;
+  font-size: var(--type-caption);
   display: block;
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .event a {
-  font-size: 10px;
-  color: var(--accent);
+  font-size: var(--type-label);
+  color: var(--accent-ink);
   text-decoration: underline;
 }
 .footer {
@@ -666,7 +666,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.8;
 }
 .footerLinks {
@@ -674,7 +674,7 @@
   gap: 20px;
 }
 .footer a {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 @media (prefers-reduced-motion: reduce) {
   .cardSurface {
@@ -707,7 +707,7 @@
   }
   .dataNote {
     margin-bottom: 18px;
-    font-size: 10px;
+    font-size: var(--type-label);
   }
   .filters {
     display: grid;
@@ -722,7 +722,7 @@
     width: 100%;
     max-width: 100%;
     height: 40px;
-    font-size: 11px;
+    font-size: var(--type-field);
   }
   .caption {
     flex-wrap: wrap;
@@ -749,12 +749,12 @@
     flex-wrap: wrap;
   }
   .coverageTable {
-    font-size: 10px;
+    font-size: var(--type-label);
   }
 }
 /* Approved catalog composition. */
 .projectSummary {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
   line-height: 1.75;
   margin: -2px 0 20px;
@@ -769,7 +769,7 @@
   letter-spacing: -0.35px;
 }
 .cardTop p {
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .filters {
   padding: 18px;
@@ -800,7 +800,7 @@
 }
 .tabs a[aria-current="page"] {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .dialog {
   border-color: var(--line);
@@ -836,7 +836,7 @@
 .orgPanelHead p {
   margin: 0;
   max-width: 70ch;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.55;
   color: var(--muted, #57534e);
 }
@@ -844,7 +844,7 @@
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line, #e9e3d6);
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted, #57534e);
 }
 .orgPanelBody > p:first-child {

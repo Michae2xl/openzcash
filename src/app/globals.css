@@ -3,6 +3,17 @@
 :root {
   color-scheme: light;
 
+  /* Shared reading scale. Keep the browser's preferred root size.
+     Labels are for short overlines, captions for supporting data. */
+  --type-label: 0.75rem;
+  --type-caption: 0.8125rem;
+  --type-detail: 0.875rem;
+  --type-control: 0.9375rem;
+  --type-body: 1rem;
+  --type-lead: 1.0625rem;
+  --type-heading: 1.125rem;
+  --type-field: var(--type-control);
+
   /* base: warm white + ink */
   --background: #faf8f4;
   --foreground: #1c1917;
@@ -20,7 +31,7 @@
   --text-primary: #1c1917;
   --text-secondary: #3f3a35;
   --text-muted: #57534e;
-  --text-faint: #78716c;
+  --text-faint: #68625c;
 
   /* gold accent + semantic colors tuned for light bg */
   --accent: #b7791f;
@@ -43,7 +54,16 @@
   --glow-amber: 0 0 60px -10px rgba(183, 121, 31, 0.2);
 }
 
+/* Keep focus on the field without automatic zoom on touch screens. */
+@media (max-width: 960px), (pointer: coarse) {
+  :root { --type-field: max(16px, var(--type-body)); }
+}
+
 @theme inline {
+  --text-xs: var(--type-detail);
+  --text-xs--line-height: 1.45;
+  --text-sm: var(--type-control);
+  --text-sm--line-height: 1.5;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);

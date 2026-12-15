@@ -31,7 +31,7 @@
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: .06em;
@@ -50,7 +50,7 @@
   flex: 1;
   margin: 0 0 12px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-body);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -58,7 +58,7 @@
 .feature strong { color: var(--stage-ink); }
 .cards a, .links a, .poll a {
   color: var(--accent-ink);
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 600;
   text-underline-offset: 3px;
 }
@@ -139,11 +139,11 @@
     border-inline-start: 0;
     border-top: 1px solid var(--line);
   }
-  .news .tag { font-size: 10px; gap: 6px; }
+  .news .tag { font-size: var(--type-label); gap: 6px; }
   .news .tag svg { width: 16px; height: 16px; }
   .news h2 { margin-block: 6px 4px; }
   .news p { margin: 0; line-height: 1.45; }
-  .news a { margin: 0; padding: 0; font-size: 0; line-height: 0; }
+  .news a { position: absolute; inset: 0; margin: 0; padding: 0; font-size: 0; line-height: 0; }
   .news a span {
     position: absolute;
     inset-inline-end: 16px;
@@ -164,13 +164,13 @@
   border: 1px solid color-mix(in srgb, var(--pos) 32%, transparent);
   border-radius: 12px;
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 .electionBanner svg { width: 21px; height: 21px; color: var(--pos); }
 .electionBanner strong { font-weight: 600; }
-.electionBanner span { color: var(--muted); font-size: 13px; }
+.electionBanner span { color: var(--muted); font-size: var(--type-control); }
 .electionBanner span:last-child { color: var(--pos); font-size: 20px; }
 .electionBanner:is(:hover, :focus-visible) { border-color: var(--pos); }
 @media (max-width: 720px) {
@@ -197,7 +197,7 @@
 }
 .poll .tag { margin-bottom: 10px; color: var(--accent-ink); }
 .details p, .details dd, .poll p:not(.tag), .poll dl {
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.6;
   color: var(--muted);
   margin: 0;
@@ -211,7 +211,7 @@
   margin: 18px 0;
   padding: 18px 0;
 }
-.details dt, .poll h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.4; font-weight: 600; }
+.details dt, .poll h3 { margin: 0 0 5px; font-size: var(--type-body); line-height: 1.4; font-weight: 600; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .readiness {
   scroll-margin-top: 88px;
@@ -259,12 +259,12 @@
 }
 .poll .links { margin-top: 10px; }
 .poll strong { font-size: 26px; letter-spacing: -.04em; font-weight: 600; }
-.poll strong span { color: var(--muted); font-size: 13px; font-weight: 450; letter-spacing: 0; }
+.poll strong span { color: var(--muted); font-size: var(--type-control); font-weight: 450; letter-spacing: 0; }
 .poll h3 { margin: 6px 0 10px; }
 .poll li { min-width: 0; display: flex; flex-direction: column; }
 .poll details { margin-top: auto; }
-.poll summary { font-size: 13px; color: var(--accent-ink); cursor: pointer; padding: 4px 0; }
-.poll dl div { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 13px; }
+.poll summary { font-size: var(--type-control); color: var(--accent-ink); cursor: pointer; padding: 4px 0; }
+.poll dl div { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: var(--type-control); }
 .poll dt { text-transform: capitalize; }
 @container views (max-width: 740px) {
   .details dl, .poll ol { grid-template-columns: minmax(0, 1fr); }

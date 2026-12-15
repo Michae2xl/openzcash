@@ -71,7 +71,7 @@ type SplitRow = {
 type ScheduleRow = { what: string; value: string; notes?: string[] };
 
 /** A figure cell: right-aligned, smaller on a phone so four columns fit. */
-const NUM = "py-2 pl-2 text-right align-top text-xs tnum sm:pl-3 sm:text-sm";
+const NUM = "py-2 pl-1 text-right align-top text-xs tnum sm:pl-3 sm:text-sm";
 const LABEL = "py-2 pr-2 align-top text-xs sm:pr-3 sm:text-sm";
 
 /** Keeps a figure on one line; the theme lets table cells wrap anywhere. */
@@ -196,7 +196,7 @@ export default async function NsmPage() {
       </h2>
       <div className="mb-3 grid gap-4 sm:grid-cols-3">
         <Card className="h-full">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold text-stone-900">
               In · 60% of the fees
             </p>
@@ -212,7 +212,7 @@ export default async function NsmPage() {
           </p>
         </Card>
         <Card className="h-full">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold text-stone-900">
               Held · by consensus
             </p>
@@ -229,7 +229,7 @@ export default async function NsmPage() {
           </p>
         </Card>
         <Card className="h-full">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold text-stone-900">
               Out · through the subsidy
             </p>
@@ -262,8 +262,8 @@ export default async function NsmPage() {
           Same shares, a third per block, three times as often
         </p>
       </div>
-      <div className="mb-4 grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="min-w-0 max-sm:px-2 lg:col-span-2">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-stone-200">
@@ -313,7 +313,7 @@ export default async function NsmPage() {
             {schedule.map((row) => (
               <div
                 key={row.what}
-                className="flex items-baseline justify-between gap-4 py-2.5"
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5"
               >
                 <dt className="text-sm text-stone-600">{row.what}</dt>
                 <dd className="text-right">

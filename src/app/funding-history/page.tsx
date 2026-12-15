@@ -127,7 +127,7 @@ export default async function FundingHistoryPage() {
         title="By recipient"
         description={`Daily history through ${through.date} UTC. Values use the closing price on each day of allocation.`}
       />
-      <div className={styles.wrap}>
+      <section className={styles.wrap} aria-label="Allocations by recipient" tabIndex={0}>
         <table className={styles.table}>
           <thead>
             <tr>
@@ -188,7 +188,7 @@ export default async function FundingHistoryPage() {
             })}
           </tbody>
         </table>
-      </div>
+      </section>
       {live ? (
         <p className={styles.live}>
           Since {through.date} (block {through.height.toLocaleString("en-US")}),{" "}
@@ -207,7 +207,7 @@ export default async function FundingHistoryPage() {
           title="Year by year"
           description="ZEC allocated outside mining each calendar year. The halvings and Blossom show as steps; the price at receipt does the rest."
         />
-        <div className={styles.wrap}>
+        <section className={styles.wrap} aria-label="Annual allocations" tabIndex={0}>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -272,7 +272,7 @@ export default async function FundingHistoryPage() {
               })}
             </tbody>
           </table>
-        </div>
+        </section>
       </div>
 
       <DestinationsSection

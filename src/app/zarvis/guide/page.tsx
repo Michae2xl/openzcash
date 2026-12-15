@@ -60,7 +60,7 @@ export default function ZarvisGuidePage() {
         <ul className="space-y-3">
           {GUIDE_QUESTIONS.map((item) => <li key={item.question}>
             <Link href={questionHref(item.question)} className="font-medium text-amber-700 hover:underline">{item.question}</Link>
-            <span className="ml-2 whitespace-nowrap">→ {item.route === "direct" ? localBadge : "model answer"}</span>
+            <span className="block sm:ml-2 sm:inline">→ {item.route === "direct" ? localBadge : "model answer"}</span>
             <p className="mt-0.5">{item.note}</p>
           </li>)}
         </ul>

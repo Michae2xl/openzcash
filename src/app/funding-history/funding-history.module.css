@@ -3,13 +3,13 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .table th {
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-align: left;
@@ -38,7 +38,7 @@
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .wrap {
   overflow-x: auto;
@@ -84,7 +84,7 @@
 }
 .events li {
   display: grid;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.5;
   grid-template-columns: 112px 1fr auto;
   gap: 12px;
@@ -97,12 +97,12 @@
 }
 .events time {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-variant-numeric: tabular-nums;
 }
 .events a {
   color: var(--accent-ink);
-  font-size: 12px;
+  font-size: var(--type-detail);
   white-space: nowrap;
 }
 .live {
@@ -112,7 +112,7 @@
   border-radius: 12px;
   background: var(--accent-soft);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 @media (max-width: 640px) {
   .table th,
