@@ -123,13 +123,13 @@
 .oz-participate .dao-app .dao-comment .dao-comment-permalink {
   width: auto;
   margin: 0;
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.4;
   text-align: right;
 }
 .oz-participate .dao-discussion .dao-comment-body {
   margin: 6px 0 0 var(--comment-inset) !important;
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.6;
 }
 .oz-participate .dao-discussion .dao-comment-actions {
@@ -194,7 +194,7 @@
   gap: 5px;
   min-height: 36px;
   margin: 4px 0 0 38px;
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .oz-participate .dao-thread-continue > span:first-child { color: var(--dao-muted); font-weight: 400; }
 .oz-participate .dao-comment .dao-comment-tombstone,
@@ -243,21 +243,21 @@
 .oz-participate .dao-theme-root .dao-app :is(.dao-auth-form .dao-auth-field, .dao-passkey-form .dao-field) input:focus-visible { border-color: var(--dao-accent); outline: 2px solid var(--dao-accent); outline-offset: 2px; }
 .oz-participate .dao-theme-root .dao-app :is(.dao-auth-form .dao-auth-field, .dao-passkey-form .dao-field) input:is(:autofill, :-webkit-autofill) { -webkit-text-fill-color: var(--dao-ink); box-shadow: 0 0 0 1000px var(--dao-soft) inset; }
 .oz-participate .dao-app .dao-auth-submit { min-height: 46px; border-radius: 10px; background-image: none; box-shadow: none; text-transform: none; letter-spacing: normal; }
-.oz-participate .dao-app .dao-auth-code-destination { margin: 20px 0 2px; text-align: center; font-size: 13px; overflow-wrap: anywhere; }
-.oz-participate .dao-app .dao-auth-form .dao-auth-note { margin: 0; font-size: 12px; text-align: center; }
+.oz-participate .dao-app .dao-auth-code-destination { margin: 20px 0 2px; text-align: center; font-size: var(--type-control); overflow-wrap: anywhere; }
+.oz-participate .dao-app .dao-auth-form .dao-auth-note { margin: 0; font-size: var(--type-detail); text-align: center; }
 .oz-participate .dao-app .dao-auth-help { margin-top: 2px; text-align: center; }
 .oz-participate .dao-app .dao-auth-help summary { margin-inline: auto; }
 .oz-participate .dao-app .dao-passkey-onboarding { gap: 18px; margin-top: 0; }
 .oz-participate .dao-app .dao-passkey-onboarding .dao-field-hint,
 .oz-participate .dao-app .dao-passkey-onboarding .dao-auth-note { margin: 0; text-align: center; }
-.oz-participate .dao-app .dao-passkey-verified { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--dao-muted); font-size: 12px; }
+.oz-participate .dao-app .dao-passkey-verified { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--dao-muted); font-size: var(--type-detail); }
 .oz-participate .dao-app .dao-passkey-onboarding .dao-passkey-actions { display: flex; flex-direction: column; gap: 4px; }
 .oz-participate .dao-app .dao-passkey-onboarding .dao-passkey-actions .dao-button--primary { order: -1; width: 100%; min-height: 46px; justify-content: center; padding: 12px 14px; border: 0; border-radius: 10px; background: var(--dao-primary-bg); color: var(--dao-primary-ink); box-shadow: none; text-transform: none; letter-spacing: normal; }
 .oz-participate .dao-app .dao-passkey-onboarding .dao-passkey-actions .dao-button--primary:hover { background: var(--dao-primary-hover); }
-.oz-participate .dao-app .dao-passkey-skip { width: 100%; min-height: 44px; justify-content: center; text-align: center; color: var(--dao-muted); font-size: 13px; text-decoration: none; }
+.oz-participate .dao-app .dao-passkey-skip { width: 100%; min-height: 44px; justify-content: center; text-align: center; color: var(--dao-muted); font-size: var(--type-control); text-decoration: none; }
 .oz-participate .dao-app .dao-passkey-skip:hover { color: var(--dao-ink); text-decoration: underline; text-underline-offset: 3px; }
 .oz-participate .dao-app .dao-passkey-onboarding .dao-form-error { margin: 0; }
-.oz-participate .dao-app .dao-passkey-onboarding .dao-auth-note { color: var(--dao-muted); font-size: 12px; }
+.oz-participate .dao-app .dao-passkey-onboarding .dao-auth-note { color: var(--dao-muted); font-size: var(--type-detail); }
 @media (max-width: 420px) {
   .oz-participate .dao-app .dao-auth-dialog { padding: 28px 22px; }
 }
@@ -266,21 +266,21 @@
 .oz-participate .proposal-published-decision { margin-top: 20px; padding: 16px 18px; border-radius: 12px; background: var(--dao-soft); }
 .oz-participate .proposal-published-decision-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
 .oz-participate .proposal-published-decision-heading > div:first-child { display: grid; gap: 4px; min-width: 0; flex: 1 1 150px; }
-.oz-participate .proposal-published-decision-heading strong { font-size: 13px; font-weight: 600; }
-.oz-participate .proposal-published-decision-heading span { color: var(--dao-muted); font-size: 12px; }
-.oz-participate .dao-app .proposal-published-decision-caption { margin-top: 10px; font-size: 11px; color: var(--dao-muted); line-height: 1.6; }
+.oz-participate .proposal-published-decision-heading strong { font-size: var(--type-control); font-weight: 600; }
+.oz-participate .proposal-published-decision-heading span { color: var(--dao-muted); font-size: var(--type-detail); }
+.oz-participate .dao-app .proposal-published-decision-caption { margin-top: 10px; font-size: var(--type-caption); color: var(--dao-muted); line-height: 1.6; }
 .oz-participate .proposal-review-turnout { --turnout-ink: var(--dao-muted); flex: none; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
 .oz-participate .proposal-review-turnout-value { display: flex; align-items: baseline; justify-content: flex-end; gap: 7px; white-space: nowrap; }
 .oz-participate .proposal-review-turnout-value strong { color: var(--turnout-ink); font-size: 22px; font-weight: 650; line-height: 1.15; letter-spacing: -.025em; }
-.oz-participate .proposal-review-turnout-value > span { color: var(--turnout-ink); font-size: 12px; }
+.oz-participate .proposal-review-turnout-value > span { color: var(--turnout-ink); font-size: var(--type-detail); }
 .oz-participate .proposal-review-turnout[data-tone="complete"] { --turnout-ink: var(--dao-positive); }
 .oz-participate .proposal-review-turnout[data-tone="partial"] { --turnout-ink: #946200; }
 .oz-participate .proposal-review-turnout[data-tone="rejected"] { --turnout-ink: var(--dao-error); }
 .oz-participate .dao-theme-root[data-theme="dark"] .proposal-review-turnout[data-tone="partial"] { --turnout-ink: #facc15; }
 .oz-participate .proposal-decision-source { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-top: 10px; }
 .oz-participate .dao-app .proposal-decision-source > .proposal-published-decision-caption { margin: 0; flex: 1 1 240px; }
-.oz-participate .proposal-decision-source > a { flex: none; font-size: 12px; }
-.oz-participate .zcg-extra-labels > summary { font-size: 12px; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+.oz-participate .proposal-decision-source > a { flex: none; font-size: var(--type-detail); }
+.oz-participate .zcg-extra-labels > summary { font-size: var(--type-detail); padding-inline: 8px; font-variant-numeric: tabular-nums; }
 .oz-participate .proposal-engagement-actions { font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) {
   .oz-participate .proposal-published-decision { padding: 14px; }
@@ -288,33 +288,33 @@
   .oz-participate .proposal-published-decision-heading > div:first-child { flex-basis: 120px; }
   .oz-participate .proposal-review-turnout-value { gap: 5px; }
   .oz-participate .proposal-review-turnout-value strong { font-size: 20px; }
-  .oz-participate .proposal-review-turnout-value > span { font-size: 11px; }
+  .oz-participate .proposal-review-turnout-value > span { font-size: var(--type-caption); }
   .oz-participate .proposal-decision-source > a { min-height: 36px; display: inline-flex; align-items: center; }
 }
-.oz-participate .dao-zcg-vote-basis { display: block; margin-top: 3px; color: var(--dao-muted); font-size: 9px; font-weight: 400; line-height: 1.4; }
+.oz-participate .dao-zcg-vote-basis { display: block; margin-top: 3px; color: var(--dao-muted); font-size: var(--type-label); font-weight: 400; line-height: 1.4; }
 
 /* An unpublished review has a neutral roster, without vote markers or controls. */
 .oz-participate .dao-app .proposal-pending-members { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 16px 0 0; padding: 0; list-style: none; }
-.oz-participate .proposal-pending-member { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; color: var(--dao-muted); font-size: 12px; line-height: 1.4; }
+.oz-participate .proposal-pending-member { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; color: var(--dao-muted); font-size: var(--type-detail); line-height: 1.4; }
 .oz-participate .proposal-pending-member .dao-zcg-portrait { filter: grayscale(1); opacity: .55; }
 @media (max-width: 640px) {
-  .oz-participate .proposal-pending-member { flex-direction: column; gap: 7px; font-size: 10px; }
+  .oz-participate .proposal-pending-member { flex-direction: column; gap: 7px; font-size: var(--type-label); }
 }
 
 /* Committee review journey: permissions, evidence and publication are explicit. */
 .oz-participate .committee-flow { margin: 20px 0 28px; }
 .oz-participate .committee-access-note { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 22px; border-left: 3px solid var(--dao-accent); border-radius: 0 10px 10px 0; background: var(--dao-soft); }
 .oz-participate .committee-access-note strong { color: var(--dao-ink); font-size: 16px; }
-.oz-participate .dao-app .committee-access-note p { margin: 6px 0 0; max-width: 75ch; color: var(--dao-muted); font-size: 14px; line-height: 1.6; }
+.oz-participate .dao-app .committee-access-note p { margin: 6px 0 0; max-width: 75ch; color: var(--dao-muted); font-size: var(--type-body); line-height: 1.6; }
 .oz-participate .committee-access-note button { flex-shrink: 0; min-height: 44px; }
 .oz-participate .dao-app .committee-flow-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 22px 0; margin: 0; list-style: none; }
 .oz-participate .committee-flow-steps li { display: flex; gap: 12px; }
-.oz-participate .committee-flow-steps li > span { color: var(--dao-accent); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 3px; }
-.oz-participate .committee-flow-steps strong { font-size: 15px; }
-.oz-participate .dao-app .committee-flow-steps p { margin: 5px 0 0; color: var(--dao-muted); font-size: 13px; line-height: 1.6; }
-.oz-participate .committee-flow-help { color: var(--dao-muted); font-size: 13px; max-width: 90ch; }
+.oz-participate .committee-flow-steps li > span { color: var(--dao-accent); font-size: var(--type-detail); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.oz-participate .committee-flow-steps strong { font-size: var(--type-body); }
+.oz-participate .dao-app .committee-flow-steps p { margin: 5px 0 0; color: var(--dao-muted); font-size: var(--type-control); line-height: 1.6; }
+.oz-participate .committee-flow-help { color: var(--dao-muted); font-size: var(--type-control); max-width: 90ch; }
 .oz-participate .committee-flow-help summary { cursor: pointer; width: fit-content; min-height: 32px; }
-.oz-participate .committee-review-context { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 14px; padding-top: 14px; border-top: 1px solid var(--dao-line); color: var(--dao-muted); font-size: 12px; }
+.oz-participate .committee-review-context { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 14px; padding-top: 14px; border-top: 1px solid var(--dao-line); color: var(--dao-muted); font-size: var(--type-detail); }
 .oz-participate .committee-review-context a { color: var(--dao-accent); text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 680px) {
  .oz-participate .committee-access-note { align-items: start; flex-direction: column; gap: 8px; padding: 16px; }
@@ -328,9 +328,9 @@
 .oz-participate .dao-app .signed-review-positions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 18px 0; }
 .oz-participate .signed-review-positions summary { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
 .oz-participate .signed-review-positions summary span { display: grid; gap: 4px; min-width: 0; }
-.oz-participate .signed-review-positions strong { font-size: 13px; }
+.oz-participate .signed-review-positions strong { font-size: var(--type-control); }
 .oz-participate .signed-review-positions small { color: var(--dao-muted); }
-.oz-participate .signed-review-positions p { overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; }
+.oz-participate .signed-review-positions p { overflow-wrap: anywhere; font-size: var(--type-control); line-height: 1.6; }
 @media (max-width: 680px) { .oz-participate .dao-app .signed-review-positions { grid-template-columns: 1fr; } }
 
 /* Member choices stay compact and tappable instead of inheriting form-field sizing. */
@@ -341,62 +341,62 @@
 .oz-participate .dao-app .signed-decision-confirm .signed-decision-rationale { align-items: stretch; text-align: left; }
 @media (max-width: 680px) {
   .oz-participate .dao-app .signed-decision-confirm fieldset { gap: 6px; }
-  .oz-participate .dao-app .signed-decision-confirm fieldset label { padding: 10px 8px; gap: 6px; font-size: 13px; }
+  .oz-participate .dao-app .signed-decision-confirm fieldset label { padding: 10px 8px; gap: 6px; font-size: var(--type-control); }
 }
 .oz-participate .dao-app .signed-decision .signed-decision-body .signed-decision-confirm .signed-decision-rationale textarea { height: auto; min-height: 132px; font-size: 16px; line-height: 1.6; }
 
 /* A short review path; details stay close to the action they explain. */
 .oz-participate .committee-flow--compact { margin: 8px 0 16px; }
 .oz-participate .committee-flow--compact .committee-access-note { padding: 4px 0; background: transparent; border: 0; border-radius: 0; }
-.oz-participate .committee-flow--compact .committee-access-note strong { font-size: 14px; font-weight: 500; color: var(--dao-muted); }
-.oz-participate .committee-flow--compact .committee-flow-help { font-size: 13px; }
+.oz-participate .committee-flow--compact .committee-access-note strong { font-size: var(--type-body); font-weight: 500; color: var(--dao-muted); }
+.oz-participate .committee-flow--compact .committee-flow-help { font-size: var(--type-control); }
 .oz-participate .committee-tags-disclosure { margin: 0 0 16px; border-bottom: 1px solid var(--dao-line); padding-bottom: 12px; }
-.oz-participate .committee-tags-disclosure summary { min-height: 40px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.oz-participate .committee-tags-disclosure summary { min-height: 40px; cursor: pointer; font-size: var(--type-body); font-weight: 600; }
 .oz-participate .committee-discussion-switch { display: flex; gap: 8px; padding-bottom: 16px; }
-.oz-participate .committee-discussion-switch button { min-height: 44px; padding: 8px 16px; border-radius: 8px; color: var(--dao-muted); font-size: 14px; }
+.oz-participate .committee-discussion-switch button { min-height: 44px; padding: 8px 16px; border-radius: 8px; color: var(--dao-muted); font-size: var(--type-body); }
 .oz-participate .committee-discussion-switch button[aria-pressed="true"] { color: var(--dao-accent); background: var(--dao-soft); font-weight: 600; }
 .oz-participate .signed-decision--compact { border: 0; padding: 0; margin: 0; background: transparent; }
 .oz-participate .signed-decision--compact > summary { display: none; }
 .oz-participate .signed-decision--compact .signed-decision-body { padding: 12px 0 0; }
 .oz-participate .signed-decision--compact .signed-decision-heading { margin: 0; }
 .oz-participate .signed-decision--compact .signed-review-progress { margin: 16px 0 8px; padding: 14px 18px; }
-.oz-participate .signed-review-draft summary { cursor: pointer; min-height: 32px; font-size: 14px; font-weight: 500; }
+.oz-participate .signed-review-draft summary { cursor: pointer; min-height: 32px; font-size: var(--type-body); font-weight: 500; }
 .oz-participate .review-finish { padding: 12px 0; }
 .oz-participate .review-finish-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .oz-participate .review-finish h3 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
-.oz-participate .review-finish h4 { font-size: 15px; margin: 0 0 8px; font-weight: 650; }
-.oz-participate .dao-app .review-finish p { color: var(--dao-muted); font-size: 14px; line-height: 1.6; margin: 4px 0 12px; }
-.oz-participate .review-finish a { color: var(--dao-accent); font-size: 14px; text-underline-offset: 4px; }
+.oz-participate .review-finish h4 { font-size: var(--type-body); margin: 0 0 8px; font-weight: 650; }
+.oz-participate .dao-app .review-finish p { color: var(--dao-muted); font-size: var(--type-body); line-height: 1.6; margin: 4px 0 12px; }
+.oz-participate .review-finish a { color: var(--dao-accent); font-size: var(--type-body); text-underline-offset: 4px; }
 .oz-participate .review-finish-statuses { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--dao-line); }
 .oz-participate .review-finish-statuses > section { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
 .oz-participate .review-finish-statuses strong { font-size: 18px; font-weight: 600; }
-.oz-participate .review-finish-statuses small { display: block; color: var(--dao-muted); font-size: 12px; line-height: 1.6; margin-top: 10px; }
-.oz-participate .review-step-number { color: var(--dao-accent); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; padding-top: 1px; }
+.oz-participate .review-finish-statuses small { display: block; color: var(--dao-muted); font-size: var(--type-detail); line-height: 1.6; margin-top: 10px; }
+.oz-participate .review-step-number { color: var(--dao-accent); font-variant-numeric: tabular-nums; font-size: var(--type-control); font-weight: 600; padding-top: 1px; }
 .oz-participate .proposal-sheet-handoff { padding-top: 24px; }
 .oz-participate .proposal-sheet-handoff > header { display: flex; align-items: flex-start; gap: 14px; }
 .oz-participate .proposal-sheet-handoff > header > div { flex: 1; }
 .oz-participate .proposal-sheet-handoff > header .dao-button { flex-shrink: 0; }
-.oz-participate .proposal-sheet-match { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--dao-soft); padding: 14px 18px; border-radius: 8px; margin: 16px 0 24px; font-size: 14px; }
+.oz-participate .proposal-sheet-match { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--dao-soft); padding: 14px 18px; border-radius: 8px; margin: 16px 0 24px; font-size: var(--type-body); }
 .oz-participate .proposal-sheet-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 24px; }
-.oz-participate .proposal-sheet-fields label { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 14px; font-weight: 500; }
+.oz-participate .proposal-sheet-fields label { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: var(--type-body); font-weight: 500; }
 .oz-participate .proposal-sheet-wide { grid-column: 1 / -1; }
-.oz-participate .proposal-sheet-optional { font-size: 12px; color: var(--dao-muted); font-weight: 400; }
+.oz-participate .proposal-sheet-optional { font-size: var(--type-detail); color: var(--dao-muted); font-weight: 400; }
 .oz-participate .dao-app .review-finish .proposal-sheet-fields :is(input,select) { display: block; min-width: 0; width: 100%; max-width: 100%; height: 46px; font-size: 16px; padding: 9px 12px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-paper); color: var(--dao-ink); box-sizing: border-box; }
-.oz-participate .proposal-sheet-preview { margin-top: 20px; font-size: 14px; }
+.oz-participate .proposal-sheet-preview { margin-top: 20px; font-size: var(--type-body); }
 .oz-participate .proposal-sheet-preview summary { min-height: 40px; cursor: pointer; }
 .oz-participate .proposal-sheet-preview dl { margin: 12px 0; }
 .oz-participate .proposal-sheet-preview dl > div { display: grid; grid-template-columns: minmax(130px,1fr) minmax(0,2fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--dao-line); }
-.oz-participate .proposal-sheet-preview dt { color: var(--dao-muted); font-size: 13px; }
+.oz-participate .proposal-sheet-preview dt { color: var(--dao-muted); font-size: var(--type-control); }
 .oz-participate .proposal-sheet-preview dd { margin: 0; overflow-wrap: anywhere; }
-.oz-participate .proposal-sheet-consent { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; margin: 14px 0; font-size: 14px; line-height: 1.6; }
+.oz-participate .proposal-sheet-consent { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; margin: 14px 0; font-size: var(--type-body); line-height: 1.6; }
 .oz-participate .dao-app .review-finish .proposal-sheet-consent input { appearance: auto; width: 18px; min-width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0; accent-color: var(--dao-accent); }
 .oz-participate .proposal-sheet-actions { display: flex; gap: 18px; align-items: center; margin: 12px 0; }
-.oz-participate .proposal-sheet-checked { display: block; font-size: 12px; color: var(--dao-muted); line-height: 1.6; }
-.oz-participate .proposal-sheet-errors { color: var(--dao-danger, #ac3636); font-size: 14px; line-height: 1.6; }
+.oz-participate .proposal-sheet-checked { display: block; font-size: var(--type-detail); color: var(--dao-muted); line-height: 1.6; }
+.oz-participate .proposal-sheet-errors { color: var(--dao-danger, #ac3636); font-size: var(--type-body); line-height: 1.6; }
 .oz-participate .review-finish-pending { padding: 18px; background: var(--dao-soft); border-radius: 8px; }
 @media (max-width: 680px) {
  .oz-participate .committee-flow--compact .committee-access-note { flex-direction: row; align-items: center; gap: 12px; }
- .oz-participate .committee-flow--compact .committee-access-note button { font-size: 12px; }
+ .oz-participate .committee-flow--compact .committee-access-note button { font-size: var(--type-detail); }
  .oz-participate .review-finish-heading { align-items: flex-start; }
  .oz-participate .review-finish h3 { font-size: 20px; }
  .oz-participate .review-finish-statuses { grid-template-columns: 1fr; }
@@ -413,11 +413,11 @@
 .oz-participate .dao-app .committee-review-tabs > button { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 68px; padding: 12px; border: 1px solid transparent; border-radius: 8px; text-align: left; cursor: pointer; color: var(--dao-muted); background: transparent; }
 .oz-participate .dao-app .committee-review-tabs > button:hover { background: var(--dao-paper); color: var(--dao-ink); }
 .oz-participate .dao-app .committee-review-tabs > button[aria-selected="true"] { background: var(--dao-paper); color: var(--dao-accent); border-color: var(--dao-selected-line); box-shadow: 0 1px 3px var(--dao-shadow); }
-.oz-participate .committee-review-tab-number { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border: 1px solid var(--dao-line-strong); border-radius: 7px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.oz-participate .committee-review-tab-number { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border: 1px solid var(--dao-line-strong); border-radius: 7px; font-size: var(--type-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
 .oz-participate [aria-selected="true"] > .committee-review-tab-number { background: var(--dao-accent-soft); border-color: var(--dao-selected-line); }
 .oz-participate .committee-review-tab-copy { display: grid; gap: 4px; min-width: 0; }
-.oz-participate .committee-review-tab-copy strong { font-size: 14px; font-weight: 650; line-height: 1.3; }
-.oz-participate .committee-review-tab-copy small { font-size: 11px; line-height: 1.4; color: var(--dao-muted); }
+.oz-participate .committee-review-tab-copy strong { font-size: var(--type-body); font-weight: 650; line-height: 1.3; }
+.oz-participate .committee-review-tab-copy small { font-size: var(--type-caption); line-height: 1.4; color: var(--dao-muted); }
 .oz-participate .committee-review-content { padding-top: 20px; }
 .oz-participate .committee-review-content:focus-visible { outline: 2px solid var(--dao-accent); outline-offset: 4px; border-radius: 6px; }
 .oz-participate .committee-review-content > .proposal-inline { margin-top: 12px; border: 0; padding: 0; }
@@ -427,10 +427,10 @@
   .oz-participate .dao-app .committee-review-tabs > button { gap: 8px; padding: 10px; }
 }
 @media (max-width: 420px) {
-  .oz-participate .committee-review-tab-number { width: 22px; height: 22px; font-size: 10px; }
-  .oz-participate .committee-review-tab-copy strong { font-size: 13px; }
-  .oz-participate .committee-review-tab-copy small { font-size: 10px; }
-  .oz-participate .committee-review-context { font-size: 11px; }
+  .oz-participate .committee-review-tab-number { width: 22px; height: 22px; font-size: var(--type-label); }
+  .oz-participate .committee-review-tab-copy strong { font-size: var(--type-control); }
+  .oz-participate .committee-review-tab-copy small { font-size: var(--type-label); }
+  .oz-participate .committee-review-context { font-size: var(--type-caption); }
 }
 
 /* Committee demo deployment only (PARTICIPATE_DEMO_ENVIRONMENT=true). */
@@ -448,12 +448,12 @@
   border-left: 3px solid var(--dao-gold);
   background: var(--dao-soft);
   color: var(--dao-muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.5;
 }
 .oz-participate .participate-demo-banner strong {
   color: var(--dao-ink);
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -470,15 +470,15 @@
   border-radius: 10px;
   background: var(--dao-soft);
 }
-.oz-participate .participate-demo-fill strong { color: var(--dao-ink); font-size: 14px; }
-.oz-participate .dao-app .participate-demo-fill p { margin: 4px 0 0; max-width: 62ch; color: var(--dao-muted); font-size: 13px; line-height: 1.55; }
-.oz-participate .participate-demo-fill--note { display: block; color: var(--dao-muted); font-size: 13px; }
+.oz-participate .participate-demo-fill strong { color: var(--dao-ink); font-size: var(--type-body); }
+.oz-participate .dao-app .participate-demo-fill p { margin: 4px 0 0; max-width: 62ch; color: var(--dao-muted); font-size: var(--type-control); line-height: 1.55; }
+.oz-participate .participate-demo-fill--note { display: block; color: var(--dao-muted); font-size: var(--type-control); }
 .oz-participate .participate-demo-fill-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-.oz-participate .participate-demo-fill-actions label { display: grid; gap: 4px; color: var(--dao-muted); font-size: 12px; }
-.oz-participate .participate-demo-fill-actions select { min-height: 40px; padding: 0 10px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-paper); color: var(--dao-ink); font: inherit; font-size: 14px; }
+.oz-participate .participate-demo-fill-actions label { display: grid; gap: 4px; color: var(--dao-muted); font-size: var(--type-detail); }
+.oz-participate .participate-demo-fill-actions select { min-height: 40px; padding: 0 10px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-paper); color: var(--dao-ink); font: inherit; font-size: var(--type-field); }
 .oz-participate .participate-demo-fill .dao-form-error { flex-basis: 100%; margin: 0; }
-.oz-participate .participate-demo-reset { min-height: 36px; font-size: 13px; }
-.oz-participate .participate-demo-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--dao-muted); font-size: 13px; }
+.oz-participate .participate-demo-reset { min-height: 36px; font-size: var(--type-control); }
+.oz-participate .participate-demo-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--dao-muted); font-size: var(--type-control); }
 .oz-participate .participate-demo-confirm .dao-form-error { flex-basis: 100%; margin: 0; }
 @media (max-width: 640px) {
   .oz-participate .participate-demo-banner { position: static; padding: 10px 16px; }
@@ -490,11 +490,11 @@
 .oz-participate .demo-practice { display: grid; gap: 18px; max-width: 880px; margin: 0 auto; padding: 32px 22px 64px; }
 .oz-participate .demo-practice-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
 .oz-participate .dao-app .demo-practice-head h1, .oz-participate .demo-practice-head h1 { margin: 0; color: var(--dao-ink); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
-.oz-participate .demo-practice-head p { margin: 6px 0 0; color: var(--dao-muted); font-size: 15px; }
+.oz-participate .demo-practice-head p { margin: 6px 0 0; color: var(--dao-muted); font-size: var(--type-body); }
 .oz-participate .demo-practice-tools { display: flex; align-items: center; gap: 14px; }
 .oz-participate .demo-practice-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.oz-participate .demo-practice-steps li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--dao-line); border-radius: 10px; color: var(--dao-muted); font-size: 13px; }
-.oz-participate .demo-practice-steps li span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--dao-soft); color: var(--dao-ink); font-size: 12px; font-weight: 600; }
+.oz-participate .demo-practice-steps li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--dao-line); border-radius: 10px; color: var(--dao-muted); font-size: var(--type-control); }
+.oz-participate .demo-practice-steps li span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--dao-soft); color: var(--dao-ink); font-size: var(--type-detail); font-weight: 600; }
 .oz-participate .demo-practice-steps li[data-state="current"] { border-color: var(--dao-gold); color: var(--dao-ink); }
 .oz-participate .demo-practice-steps li[data-state="current"] span { background: var(--dao-gold); color: #171613; }
 .oz-participate .demo-practice-steps li[data-state="done"] { color: var(--dao-ink); }
@@ -502,13 +502,13 @@
 .oz-participate .demo-practice-card { display: grid; gap: 12px; padding: 24px 26px; border: 1px solid var(--dao-line); border-radius: 14px; background: var(--dao-paper); }
 .oz-participate .demo-practice-card--narrow { max-width: 520px; }
 .oz-participate .dao-app .demo-practice-card h2, .oz-participate .demo-practice-card h2 { margin: 0; color: var(--dao-ink); font-size: 21px; font-weight: 600; }
-.oz-participate .demo-practice-card > p { margin: 0; color: var(--dao-muted); font-size: 14px; line-height: 1.6; }
+.oz-participate .demo-practice-card > p { margin: 0; color: var(--dao-muted); font-size: var(--type-body); line-height: 1.6; }
 .oz-participate .demo-practice-card > .dao-button--primary { justify-self: start; }
-.oz-participate .demo-practice-kicker { color: var(--dao-muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-.oz-participate .demo-practice-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--dao-muted); font-size: 13px; }
-.oz-participate .demo-practice-outcome select { min-height: 36px; padding: 0 10px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-paper); color: var(--dao-ink); font: inherit; font-size: 13px; }
+.oz-participate .demo-practice-kicker { color: var(--dao-muted); font-size: var(--type-detail); letter-spacing: 0.04em; text-transform: uppercase; }
+.oz-participate .demo-practice-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--dao-muted); font-size: var(--type-control); }
+.oz-participate .demo-practice-outcome select { min-height: 36px; padding: 0 10px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-paper); color: var(--dao-ink); font: inherit; font-size: var(--type-field); }
 .oz-participate .demo-practice-progress { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
-.oz-participate .demo-practice-progress li { padding: 10px 14px; border-radius: 8px; background: var(--dao-soft); color: var(--dao-muted); font-size: 14px; }
+.oz-participate .demo-practice-progress li { padding: 10px 14px; border-radius: 8px; background: var(--dao-soft); color: var(--dao-muted); font-size: var(--type-body); }
 .oz-participate .demo-practice-progress li[data-state="done"] { color: var(--dao-ink); }
 .oz-participate .demo-practice-progress li[data-state="done"]::before { content: "✓ "; color: var(--dao-positive, var(--dao-gold)); }
 .oz-participate .demo-practice-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -528,12 +528,12 @@ html:has(.oz-participate[data-demo] .dao-theme-root[data-theme="light"]) body { 
 .oz-participate .committee-tags-open { margin: 0 0 16px; padding: 0 0 16px; border-bottom: 1px solid var(--dao-line); }
 .oz-participate .committee-label-groups { display: grid; gap: 12px; }
 .oz-participate .committee-label-group { margin: 0; padding: 0; border: 0; min-width: 0; }
-.oz-participate .committee-label-group legend { margin: 0 0 6px; padding: 0; color: var(--dao-muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.oz-participate .committee-label-group legend { margin: 0 0 6px; padding: 0; color: var(--dao-muted); font-size: var(--type-detail); letter-spacing: 0.04em; text-transform: uppercase; }
 .oz-participate .committee-label-group > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .oz-participate .dao-app .committee-label-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 2px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; opacity: 0.55; }
 .oz-participate .dao-app .committee-label-chip:hover { opacity: 0.85; }
 .oz-participate .dao-app .committee-label-chip[aria-pressed="true"] { border-color: var(--dao-gold); opacity: 1; }
-.oz-participate .dao-app .committee-label-chip > span[aria-hidden] { padding: 0 4px; color: var(--dao-gold); font-size: 12px; }
+.oz-participate .dao-app .committee-label-chip > span[aria-hidden] { padding: 0 4px; color: var(--dao-gold); font-size: var(--type-detail); }
 @media (prefers-color-scheme: dark) {
   html:has(.oz-participate[data-demo] .dao-theme-root[data-theme="system"]) body { background: #0f0e0c; }
 }
@@ -545,21 +545,21 @@ html:has(.oz-participate[data-demo] .dao-theme-root[data-theme="light"]) body { 
 /* "More tags": post-decision tags in a searchable checklist. */
 .oz-participate .committee-more-tags { position: relative; margin-top: 14px; }
 .oz-participate .committee-more-tags-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.oz-participate .dao-app .committee-more-tags-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-soft); color: var(--dao-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.oz-participate .dao-app .committee-more-tags-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-soft); color: var(--dao-ink); font-size: var(--type-control); font-weight: 600; cursor: pointer; }
 .oz-participate .dao-app .committee-more-tags-trigger[aria-expanded="true"] { border-color: var(--dao-gold); }
 .oz-participate .dao-app .committee-more-tags-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
-.oz-participate .committee-more-tags-trigger span { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--dao-gold); color: #171613; font-size: 11px; }
+.oz-participate .committee-more-tags-trigger span { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--dao-gold); color: #171613; font-size: var(--type-caption); }
 .oz-participate .committee-more-tags-panel { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; display: grid; gap: 10px; width: min(420px, 100%); padding: 12px; border: 1px solid var(--dao-line); border-radius: 12px; background: var(--dao-paper); box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
-.oz-participate .dao-app .committee-more-tags-panel input[type="search"] { width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-canvas); color: var(--dao-ink); font-size: 14px; }
+.oz-participate .dao-app .committee-more-tags-panel input[type="search"] { width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid var(--dao-line); border-radius: 8px; background: var(--dao-canvas); color: var(--dao-ink); font-size: var(--type-field); }
 .oz-participate .committee-more-tags-list { display: grid; gap: 12px; max-height: 320px; overflow: auto; }
 .oz-participate .committee-more-tags-list fieldset { display: grid; gap: 2px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.oz-participate .committee-more-tags-list legend { margin: 0 0 4px; padding: 0; color: var(--dao-muted); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.oz-participate .committee-more-tags-list legend { margin: 0 0 4px; padding: 0; color: var(--dao-muted); font-size: var(--type-caption); letter-spacing: 0.04em; text-transform: uppercase; }
 .oz-participate .dao-app .committee-more-tags-list label { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 2px 6px; border-radius: 6px; cursor: pointer; }
 .oz-participate .dao-app .committee-more-tags-list label:hover { background: var(--dao-soft); }
 .oz-participate .committee-more-tags-list input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--dao-gold); }
-.oz-participate .committee-more-tags-list p { margin: 0; color: var(--dao-muted); font-size: 13px; }
+.oz-participate .committee-more-tags-list p { margin: 0; color: var(--dao-muted); font-size: var(--type-control); }
 .oz-participate .dao-app .committee-more-tags-row .committee-label-chip > span[aria-hidden] { color: var(--dao-muted); }
-.oz-participate .dao-app .committee-more-tags-panel .committee-more-tags-list label { flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; margin: 0; font-size: 13px; }
+.oz-participate .dao-app .committee-more-tags-panel .committee-more-tags-list label { flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; margin: 0; font-size: var(--type-control); }
 .oz-participate .dao-app .committee-more-tags-panel .committee-more-tags-list label input[type="checkbox"] { flex: none; margin: 0; }
 .oz-participate .dao-app .committee-more-tags-panel .committee-more-tags-list label input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; padding: 0; }
 
@@ -577,46 +577,46 @@ html:has(.oz-participate[data-demo] .dao-theme-root[data-theme="light"]) body { 
 .oz-participate .committee-review-summary > div,
 .oz-participate .committee-review-summary > div:first-child { display: flex; flex-direction: row; align-items: baseline; gap: 6px; padding: 0; border: 0; }
 .oz-participate .committee-review-summary > div + div { border-left: 0; }
-.oz-participate .committee-review-summary dt { color: var(--dao-muted); font-size: 14px; }
+.oz-participate .committee-review-summary dt { color: var(--dao-muted); font-size: var(--type-body); }
 .oz-participate .committee-review-summary dd { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .oz-participate .committee-tabs { gap: 26px; margin-bottom: 18px; }
-.oz-participate .dao-app .committee-tabs button { min-height: 42px; padding: 0 1px 10px; font-size: 15px; font-weight: 400; }
+.oz-participate .dao-app .committee-tabs button { min-height: 42px; padding: 0 1px 10px; font-size: var(--type-body); font-weight: 400; }
 .oz-participate .dao-app .committee-tabs button[aria-current="page"] { font-weight: 500; }
 .oz-participate .committee-filters { display: inline-flex; gap: 2px; padding: 4px; border-radius: 10px; background: var(--dao-soft); }
-.oz-participate .dao-app .committee-filters button { justify-content: center; min-height: 36px; padding: 7px 14px; border-radius: 8px; font-size: 14px; font-weight: 400; color: var(--dao-muted); background: transparent; }
+.oz-participate .dao-app .committee-filters button { justify-content: center; min-height: 36px; padding: 7px 14px; border-radius: 8px; font-size: var(--type-body); font-weight: 400; color: var(--dao-muted); background: transparent; }
 .oz-participate .dao-app .committee-filters button[aria-pressed="true"] { background: var(--dao-paper); color: var(--dao-ink); font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
-.oz-participate .committee-filters button > span { color: var(--dao-muted); font-size: 12px; }
-.oz-participate .dao-app .committee-workspace .committee-search input { min-height: 42px; font-size: 14px; }
+.oz-participate .committee-filters button > span { color: var(--dao-muted); font-size: var(--type-detail); }
+.oz-participate .dao-app .committee-workspace .committee-search input { min-height: 42px; font-size: var(--type-field); }
 .oz-participate .committee-tools .committee-search { flex-basis: 260px; }
 .oz-participate .committee-search > svg { top: 13px; }
-.oz-participate .committee-title > span { font-size: 14px; }
+.oz-participate .committee-title > span { font-size: var(--type-body); }
 .oz-participate .committee-queue-row { position: relative; padding: 18px 22px; gap: 18px; grid-template-columns: minmax(0, 1fr) 100px 120px; transition: background-color .15s ease; }
 .oz-participate .dao-app .committee-proposal h2 { font-size: 16px; font-weight: 500; line-height: 1.45; margin: 0 0 4px; }
-.oz-participate .dao-app .committee-proposal p { font-size: 13px; }
-.oz-participate .committee-state { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.oz-participate .dao-app .committee-proposal p { font-size: var(--type-control); }
+.oz-participate .committee-state { padding: 4px 10px; border-radius: 999px; font-size: var(--type-detail); font-weight: 500; }
 .oz-participate .committee-state--none { background: transparent; }
-.oz-participate .dao-app .committee-review-button { font-size: 14px; font-weight: 500; }
+.oz-participate .dao-app .committee-review-button { font-size: var(--type-body); font-weight: 500; }
 /* The whole row opens the proposal: the row button's hit area covers the row ("stretched link"). */
 .oz-participate .dao-app .committee-queue-row .committee-review-button::after { content: ""; position: absolute; inset: 0; }
 .oz-participate .committee-queue-row:hover { background: var(--dao-soft); }
 .oz-participate .committee-queue-row:has(.committee-review-button:focus-visible) { background: var(--dao-soft); }
 .oz-participate .dao-app .committee-heading-actions .committee-icon-button { width: 36px; min-height: 36px; height: 36px; color: var(--dao-muted); }
 .oz-participate .committee-heading-actions .committee-icon-button svg { width: 18px; height: 18px; }
-.oz-participate .dao-app .committee-heading-actions .participate-demo-reset { min-height: 36px; height: 36px; padding: 0 14px; font-size: 13px; }
+.oz-participate .dao-app .committee-heading-actions .participate-demo-reset { min-height: 36px; height: 36px; padding: 0 14px; font-size: var(--type-control); }
 @media (max-width: 720px) {
   .oz-participate .committee-queue-row { grid-template-columns: 1fr auto; padding: 16px; }
-  .oz-participate .dao-app .committee-proposal h2 { font-size: 15px; }
-  .oz-participate .dao-app .committee-tabs button { font-size: 14px; }
+  .oz-participate .dao-app .committee-proposal h2 { font-size: var(--type-body); }
+  .oz-participate .dao-app .committee-tabs button { font-size: var(--type-body); }
   .oz-participate .committee-tabs { gap: 20px; }
   /* Filters share the full width in four equal parts. */
   .oz-participate .committee-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; box-sizing: border-box; }
-  .oz-participate .dao-app .committee-filters button { padding: 7px 4px; font-size: 13px; gap: 5px; }
+  .oz-participate .dao-app .committee-filters button { padding: 7px 4px; font-size: var(--type-control); gap: 5px; }
 }
 @media (max-width: 640px) {
   /* Phone: title and theme toggle share the first line, the notice sits below in a smaller size. */
   .oz-participate .participate-demo-banner { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title toggle" "text text"; gap: 4px 12px; padding: 10px 16px; }
   .oz-participate .participate-demo-banner > strong { grid-area: title; align-self: center; }
-  .oz-participate .participate-demo-banner > span { grid-area: text; font-size: 12px; line-height: 1.45; }
+  .oz-participate .participate-demo-banner > span { grid-area: text; font-size: var(--type-detail); line-height: 1.45; }
   .oz-participate .participate-demo-banner .dao-theme-toggle { grid-area: toggle; margin-left: 0; }
 }
 @media (max-width: 640px) {
@@ -643,9 +643,9 @@ html:has(.oz-participate[data-demo] .dao-theme-root[data-theme="light"]) body { 
 /* Discussion source switch: same segmented control as the queue filters, with a one-line explanation. */
 .oz-participate .committee-discussion-switch { flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .oz-participate .committee-discussion-options { display: inline-flex; gap: 2px; padding: 4px; border-radius: 10px; background: var(--dao-soft); }
-.oz-participate .dao-app .committee-discussion-options button { min-height: 36px; padding: 7px 14px; border-radius: 8px; font-size: 14px; font-weight: 400; color: var(--dao-muted); background: transparent; }
+.oz-participate .dao-app .committee-discussion-options button { min-height: 36px; padding: 7px 14px; border-radius: 8px; font-size: var(--type-body); font-weight: 400; color: var(--dao-muted); background: transparent; }
 .oz-participate .dao-app .committee-discussion-options button[aria-pressed="true"] { color: var(--dao-ink); font-weight: 500; background: var(--dao-paper); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
-.oz-participate .committee-discussion-hint { margin: 0; color: var(--dao-muted); font-size: 13px; }
+.oz-participate .committee-discussion-hint { margin: 0; color: var(--dao-muted); font-size: var(--type-control); }
 
 /* Tabs on the left, queue counts on the right of the same line; the divider spans the whole row. */
 .oz-participate .committee-nav-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; border-bottom: 1px solid var(--dao-line); }

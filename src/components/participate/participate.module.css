@@ -31,7 +31,7 @@
   background: transparent;
   border: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   cursor: pointer;
   padding: 10px 0 10px 12px;
   white-space: nowrap;
@@ -44,7 +44,7 @@
 .tabs a {
   display: flex;
   align-items: center;
-  font-size: 14px;
+  font-size: var(--type-body);
   padding: 12px 0;
   color: var(--muted);
   text-decoration: none;
@@ -59,7 +59,7 @@
 .footnote,
 .disclosure {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.6;
   margin: 0;
 }
@@ -79,7 +79,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface2);
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .connection p {
   margin: 0;
@@ -97,7 +97,7 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -112,7 +112,7 @@
   color: #201a0d;
   padding: 14px 20px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 650;
   cursor: pointer;
   display: inline-flex;
@@ -126,7 +126,7 @@
   background: #f3cb7b;
 }
 .goldLabel {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -188,7 +188,7 @@
 }
 .heroCopy p {
   max-width: 320px;
-  font-size: 14px;
+  font-size: var(--type-body);
   color: #d6d0c2;
   line-height: 1.6;
   margin: 0;
@@ -239,11 +239,11 @@
   gap: 3px;
 }
 .proofSummary strong {
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .proofSummary > span > span {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .proofAction {
@@ -251,7 +251,7 @@
   align-items: center;
   gap: 8px;
   color: var(--accent-ink);
-  font-size: 12px;
+  font-size: var(--type-detail);
   white-space: nowrap;
 }
 .proofLink:hover .proofAction {
@@ -275,7 +275,7 @@
   letter-spacing: -0.025em;
 }
 .introFooter span {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .introFooter .primary span {
@@ -283,7 +283,7 @@
   font-size: 20px;
 }
 .pilotDetails {
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .pilotDetails summary {
   display: flex;
@@ -337,19 +337,21 @@
 }
 @media (max-width: 650px) {
   .header {
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 0 8px;
     min-height: 56px;
     margin-bottom: 12px;
   }
   .about {
-    font-size: 11px;
+    font-size: var(--type-caption);
     padding: 10px 0;
+    margin-left: auto;
   }
   .tabs {
     gap: 18px;
   }
   .tabs a {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .intro {
     width: calc(100vw - 20px);
@@ -367,7 +369,7 @@
   }
   .heroCopy p {
     max-width: 230px;
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .heroImage {
     object-position: 62% center;
@@ -384,11 +386,11 @@
     gap: 8px;
   }
   .proofSummary strong {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .proofAction {
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
   .introFooter {
     flex-direction: column;
@@ -404,11 +406,11 @@
     gap: 2px;
   }
   .goldLabel {
-    font-size: 9px;
+    font-size: var(--type-label);
   }
   .footnote {
     padding: 12px 18px 0;
-    font-size: 10px;
+    font-size: var(--type-label);
   }
   .inset {
     padding: 23px 16px 0;

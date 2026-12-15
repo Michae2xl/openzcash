@@ -19,13 +19,13 @@
   padding: var(--pad);
 }
 .round {
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
   color: var(--accent-ink);
 }
 .metadata {
   margin: 15px 0 7px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .metadata > span {
@@ -123,7 +123,7 @@
   margin-block: -6px;
   min-width: 44px;
   min-height: 44px;
-  font-size: 13px;
+  font-size: var(--type-control);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -149,7 +149,7 @@
   grid-area: 1 / 2;
   align-self: center;
   color: var(--stage-dim);
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .panelName {
   min-width: 0;
@@ -206,7 +206,7 @@
   overflow-wrap: anywhere;
 }
 .amount small {
-  font-size: 12px;
+  font-size: var(--type-detail);
   letter-spacing: 0;
   font-weight: 450;
   color: var(--stage-dim);
@@ -216,7 +216,7 @@
 .roster {
   border-top: 1px solid var(--stage-line);
   margin-top: 8px;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .roster summary,
 .roster a {
@@ -266,7 +266,7 @@
 .details p {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.55;
 }
 .basis .picker {
@@ -275,7 +275,7 @@
   border-radius: 8px;
   color: var(--ink);
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 550;
 }
 .panel table {
@@ -299,7 +299,7 @@
 }
 .panel thead th {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.35;
   font-weight: 550;
 }
@@ -308,7 +308,7 @@
 }
 .shares tbody th {
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 550;
   line-height: 1.4;
 }
@@ -354,12 +354,12 @@
   min-height: 44px;
   padding-block: 13px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 600;
   cursor: pointer;
 }
 .details summary span {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
   font-weight: 450;
   margin-inline-start: 8px;
@@ -374,12 +374,12 @@
 .raw caption {
   padding: 0 0 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   text-align: start;
 }
 .raw tbody th,
 .raw td {
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.45;
 }
 .raw tbody th {
@@ -399,14 +399,14 @@
   padding-inline-start: var(--pad);
 }
 .sources h4 {
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .sources a {
   display: inline-block;
   margin-inline-end: 15px;
   padding: 6px 0;
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 550;
   color: var(--accent-ink);
 }
@@ -483,7 +483,7 @@
   }
   .mobileName {
     display: block;
-    font-size: 12px;
+    font-size: var(--type-detail);
     color: var(--muted);
     line-height: 1.4;
     margin: 2px 0;
@@ -507,7 +507,7 @@
 }
 
 @container voting-groups (max-width: 335px) {
-  .panelName { font-size: 14px; }
+  .panelName { font-size: var(--type-body); }
   .panelName .picker { padding-inline: 8px; gap: 5px; }
   .pairHeading h3 { font-size: 17px; }
 }
@@ -518,7 +518,7 @@
 }
 @container views (max-width: 340px) {
   .basis .picker {
-    font-size: 12px;
+    font-size: var(--type-detail);
     padding-inline: 7px;
   }
   .resultsHead {

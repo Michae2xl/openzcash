@@ -137,7 +137,7 @@ export function ArboristView({ calls }: { calls: ArboristCall[] }) {
               </div>
 
               {/* Meta + agenda */}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <p className="text-sm font-semibold text-stone-900">
                     {fmtDate(c.date, c.rawDate)}

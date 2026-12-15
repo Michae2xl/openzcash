@@ -1,12 +1,12 @@
 .oz-participate .proposal-card-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px 28px; }
 .oz-participate .proposal-card-primary { display: grid; gap: 6px; min-width: 0; }
-.oz-participate .proposal-card-metadata { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; list-style: none; padding: 0; margin: 0; color: var(--dao-muted); font-size: 12px; line-height: 1.5; }
+.oz-participate .proposal-card-metadata { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; list-style: none; padding: 0; margin: 0; color: var(--dao-muted); font-size: var(--type-detail); line-height: 1.5; }
 .oz-participate .proposal-card-metadata > li { display: inline-flex; align-items: baseline; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
 .oz-participate .proposal-card-separator { color: var(--dao-control-border); }
 @media (max-width: 800px) {
   .oz-participate .proposal-card-header { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 @media (max-width: 600px) {
-  .oz-participate .proposal-card-metadata { display: grid; gap: 3px; font-size: 11px; }
+  .oz-participate .proposal-card-metadata { display: grid; gap: 3px; font-size: var(--type-caption); }
   .oz-participate .proposal-card-separator { display: none; }
 }

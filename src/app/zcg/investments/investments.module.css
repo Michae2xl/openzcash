@@ -38,7 +38,7 @@
 }
 .eyebrow {
   display: block;
-  font-size: 10px;
+  font-size: var(--type-label);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -46,11 +46,11 @@
 }
 .fine {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.7;
 }
 .textLink {
-  font-size: 12px;
+  font-size: var(--type-detail);
   display: inline-flex;
   gap: 12px;
   align-items: center;
@@ -71,7 +71,7 @@
   padding: 24px 28px 0;
 }
 .heroTop > a {
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .protocol {
   display: flex;
@@ -122,7 +122,7 @@
   overflow-wrap: anywhere;
 }
 .heroVolume > p:not(.heroNumber):not(.eyebrow):not(.fine) {
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.7;
 }
 .heroVolume > .fine {
@@ -139,7 +139,7 @@
   min-width: 0;
 }
 .metric dt {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .metric dd {
@@ -152,7 +152,7 @@
 }
 .metric p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.6;
   margin-top: 3px;
 }
@@ -162,7 +162,7 @@
   margin-top: 3px;
 }
 .heroMetrics .metric p {
-  font-size: 10px;
+  font-size: var(--type-label);
   line-height: 1.4;
 }
 .sourceStrip {
@@ -172,14 +172,14 @@
   gap: 10px 20px;
   flex-wrap: wrap;
   align-items: center;
-  font-size: 10px;
+  font-size: var(--type-label);
   background: var(--surface2);
 }
 .sourceStrip > a {
   margin-left: auto;
 }
 .sourceStrip .fine {
-  font-size: 10px;
+  font-size: var(--type-label);
 }
 .sourceStatus {
   display: inline-flex;
@@ -240,7 +240,7 @@
 .segmented button,
 .periods button {
   font: inherit;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
   background: transparent;
   border: 0;
@@ -269,7 +269,7 @@
 }
 .chartReadout > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .chartReadout strong {
   color: var(--ink);
@@ -280,7 +280,7 @@
 }
 .chartReadout small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--type-label);
 }
 .chartFrame {
   display: flex;
@@ -294,7 +294,7 @@
   flex: 0 0 39px;
   height: 200px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--type-label);
   text-align: right;
   line-height: 1;
 }
@@ -358,7 +358,7 @@
   right: 0;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--type-label);
 }
 .xAxis span {
   min-width: 0;
@@ -374,7 +374,7 @@
 }
 .chartData summary {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   cursor: pointer;
   width: fit-content;
 }
@@ -413,7 +413,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .mixList i,
 .allocation i {
@@ -427,7 +427,7 @@
 }
 .mixList li > div > span {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .mixList p {
@@ -442,7 +442,7 @@
   letter-spacing: -0.04em;
 }
 .mixList small {
-  font-size: 10px;
+  font-size: var(--type-label);
   color: var(--muted);
 }
 .recent {
@@ -462,11 +462,11 @@
 }
 .recent > p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   margin: 5px 0 10px;
 }
 .recent > .fine {
-  font-size: 10px;
+  font-size: var(--type-label);
 }
 .treasury {
   margin: 42px 0 22px;
@@ -485,7 +485,7 @@
 }
 .sectionHeading p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
   max-width: 650px;
   line-height: 1.7;
 }
@@ -495,7 +495,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   padding: 5px 8px;
-  font-size: 10px;
+  font-size: var(--type-label);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -544,11 +544,11 @@
   align-items: baseline;
   gap: 10px;
   margin-bottom: 8px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .comparison strong {
-  font-size: 15px;
+  font-size: var(--type-body);
   color: var(--ink);
   font-weight: 500;
 }
@@ -578,14 +578,14 @@
   border-bottom: 1px solid var(--line);
 }
 .allocation dt {
-  font-size: 13px;
+  font-size: var(--type-control);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
 }
 .allocation dt small {
-  font-size: 10px;
+  font-size: var(--type-label);
   color: var(--muted);
 }
 .allocation dd {
@@ -595,13 +595,13 @@
 }
 .allocation dd small {
   display: block;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
   font-weight: 400;
   margin-top: 3px;
 }
 .withdrawal {
-  font-size: 11px;
+  font-size: var(--type-caption);
   margin-top: 18px;
   color: var(--muted);
   padding-top: 14px;
@@ -618,7 +618,7 @@
   letter-spacing: -0.04em;
 }
 .holderNote > p {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
   line-height: 1.85;
   margin: 12px 0;
@@ -630,7 +630,7 @@
 }
 .holderNote > div > span:first-child {
   display: block;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .holderNote strong {
@@ -641,7 +641,7 @@
   margin: 5px 0;
 }
 .holderNote a {
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .audit {
   border-top: 1px solid var(--line-strong);
@@ -658,7 +658,7 @@
   padding: 20px 0;
   cursor: pointer;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 500;
 }
 .audit > details > summary::-webkit-details-marker {
@@ -688,7 +688,7 @@
 .page table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 11px;
+  font-size: var(--type-caption);
   text-align: left;
   background: var(--surface);
 }
@@ -701,7 +701,7 @@
 .page thead {
   background: var(--surface2);
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--type-label);
 }
 .page th {
   font-weight: 500;
@@ -720,17 +720,17 @@
   margin: 24px 0 0;
 }
 .custodyGrid h3 {
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .custodyGrid p {
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.8;
   color: var(--muted);
   margin: 8px 0 12px;
 }
 .custodyGrid a,
 .sourceLinks {
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .sourceLinks {
   display: flex;
@@ -743,7 +743,7 @@
   margin: 0 0 22px;
   display: grid;
   gap: 12px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.8;
   color: var(--muted);
 }
@@ -754,7 +754,7 @@
 .empty {
   padding: 26px 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.8;
 }
 .srOnly {
@@ -813,10 +813,10 @@
     font-size: 22px;
   }
   .heroMetrics .metric p {
-    font-size: 10px;
+    font-size: var(--type-label);
   }
   .heroMetrics .metric dt {
-    font-size: 10px;
+    font-size: var(--type-label);
   }
   .sourceStrip {
     padding: 12px 20px;
@@ -866,17 +866,17 @@
     margin-top: 22px;
   }
   .sectionHeading p {
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
   .custodyGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
   .audit > details > summary {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .audit > details > summary .fine {
-    font-size: 10px;
+    font-size: var(--type-label);
   }
   .chartReadout small {
     min-height: 28px;
@@ -885,11 +885,11 @@
     font-size: 26px;
   }
   .xAxis {
-    font-size: 8px;
+    font-size: var(--type-label);
   }
   .yAxis {
     flex-basis: 34px;
-    font-size: 8px;
+    font-size: var(--type-label);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

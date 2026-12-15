@@ -38,7 +38,7 @@
 /* The Zcash Z: cap height of the name, its two strokes reaching just above and below. */
 .zarvis-wordmark { white-space: nowrap; }
 .zarvis-wordmark svg.zarvis-wordmark-z { display: inline-block; width: .61em; height: .986em; margin-right: .02em; vertical-align: -.138em; fill: currentColor; color: inherit; }
-.zarvis-text-button { background: none; border: none; color: var(--muted); padding: 5px 0; font-size: 12px; cursor: pointer; }
+.zarvis-text-button { background: none; border: none; color: var(--muted); padding: 5px 0; font-size: var(--type-detail); cursor: pointer; }
 .zarvis-text-button:hover { color: var(--ink); }
 .zarvis-text-button:disabled { opacity: .4; cursor: default; }
 .zarvis-messages { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; scroll-padding: 24px; scrollbar-width: thin; }
@@ -46,10 +46,10 @@
 .zarvis-welcome { padding: 28px 18px; width: 100%; text-align: center; }
 .zarvis-hero-mark { color: var(--accent); width: 124px; height: 124px; margin: 0; box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--line-strong); }
 .zarvis-welcome h2 { font-size: clamp(21px, 2.1vw, 24px); line-height: 1.2; letter-spacing: -.025em; font-weight: 500; margin: 0; text-wrap: balance; }
-.zarvis-welcome-note { margin: 18px auto 0; max-width: 560px; font-size: 12px; line-height: 1.5; color: var(--muted); text-align: center; }
+.zarvis-welcome-note { margin: 18px auto 0; max-width: 560px; font-size: var(--type-detail); line-height: 1.5; color: var(--muted); text-align: center; }
 .zarvis-welcome-note a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .zarvis-starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
-.zarvis-starters button { color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; text-align: center; font: inherit; font-size: 12px; line-height: 1.3; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.zarvis-starters button { color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; text-align: center; font: inherit; font-size: var(--type-detail); line-height: 1.3; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
 .zarvis-starters button:disabled { opacity: .45; cursor: default; pointer-events: none; }
 .zarvis-starters button:hover { color: var(--ink); border-color: var(--line-strong); background: var(--surface2); }
 .zarvis-starters button:focus-visible, .zarvis-welcome-note a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -63,10 +63,10 @@
 .zarvis-compose-area { padding: 12px 0 0; max-width: 800px; width: 100%; margin: 0 auto; }
 .rd-shell .zarvis-composer { padding: 16px 18px 12px; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--surface); box-shadow: 0 2px 12px #00000004; }
 .rd-shell .zarvis-composer:focus-within { border-color: var(--accent-muted); }
-.rd-shell .zarvis-composer textarea { width: 100%; display: block; resize: none; max-height: 140px; border: none; background: transparent; padding: 0; color: var(--ink); font: 15px/1.6 var(--font-geist), sans-serif; box-shadow: none; outline: none; border-radius: 0; }
+.rd-shell .zarvis-composer textarea { width: 100%; display: block; resize: none; max-height: 140px; border: none; background: transparent; padding: 0; color: var(--ink); font: var(--type-field)/1.6 var(--font-geist), sans-serif; box-shadow: none; outline: none; border-radius: 0; }
 .zarvis-composer textarea::placeholder { color: var(--dim); }
 .zarvis-composer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.zarvis-composer-bottom > span { font-size: 10px; color: var(--dim); }
+.zarvis-composer-bottom > span { font-size: var(--type-label); color: var(--dim); }
 .zarvis-send { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 24px; cursor: pointer; }
 .zarvis-send:disabled { opacity: .2; cursor: default; }
 .zarvis-send:hover:not(:disabled) { background: var(--accent-ink); }
@@ -92,19 +92,19 @@
 .rd-shell .zarvis-composer[data-dictating] { border-color: var(--accent-muted); }
 .zarvis-voice-strip { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .zarvis-voice-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--zarvis-rec); box-shadow: 0 0 0 4px var(--zarvis-rec-soft); animation: zarvis-voice-pulse 1.2s ease-in-out infinite; }
-.zarvis-voice-time { flex-shrink: 0; font: 500 13px var(--font-geist-mono), monospace; font-variant-numeric: tabular-nums; color: var(--ink); }
+.zarvis-voice-time { flex-shrink: 0; font: 500 var(--type-control) var(--font-geist-mono), monospace; font-variant-numeric: tabular-nums; color: var(--ink); }
 .zarvis-voice-time small { font-size: inherit; font-weight: 400; color: var(--dim); }
 .zarvis-voice-bars { flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; justify-content: flex-end; gap: 3px; overflow: hidden; }
 .zarvis-voice-bars i { flex: 0 0 3px; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: center; transition: transform 80ms linear; }
 .zarvis-voice-strip[data-busy] .zarvis-voice-bars i { background: var(--line-strong); }
-.zarvis-voice-label { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.zarvis-voice-label { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; font-size: var(--type-control); color: var(--muted); }
 .zarvis-voice-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: zarvis-voice-spin .8s linear infinite; }
-.zarvis-voice-note { margin: 8px 8px 0; font-size: 11px; line-height: 1.5; color: var(--dim); text-align: center; }
+.zarvis-voice-note { margin: 8px 8px 0; font-size: var(--type-caption); line-height: 1.5; color: var(--dim); text-align: center; }
 @keyframes zarvis-voice-pulse { 50% { opacity: .35; } }
 @keyframes zarvis-voice-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .zarvis-mic, .zarvis-voice-stop, .zarvis-voice-bars i { transition: none; } .zarvis-voice-dot, .zarvis-voice-spinner { animation: none; } }
 @media (max-width: 600px) { .zarvis-voice-strip { min-height: 51px; } .zarvis-voice-bars i { flex-basis: 2px; } }
-.zarvis-privacy { display: flex; justify-content: center; align-items: start; gap: 14px; margin-top: 10px; font-size: 10px; color: var(--dim); }
+.zarvis-privacy { display: flex; justify-content: center; align-items: start; gap: 14px; margin-top: 10px; font-size: var(--type-label); color: var(--dim); }
 .zarvis-privacy details { max-width: 350px; text-align: right; }
 .zarvis-privacy summary { cursor: pointer; }
 .zarvis-privacy p { text-align: left; margin: 8px 0; line-height: 1.65; }
@@ -115,18 +115,18 @@
 .zarvis-message-body { min-width: 0; }
 .zarvis-message-assistant .zarvis-message-body { padding-top: 15px; }
 .zarvis-message-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 10px; }
-.zarvis-message-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+.zarvis-message-label { font-size: var(--type-body); font-weight: 600; color: var(--ink); }
 .zarvis-message-user { margin-left: auto; width: fit-content; max-width: 85%; }
 .zarvis-message-user .zarvis-message-heading { display: none; }
 .zarvis-message-user .zarvis-prose { background: var(--surface2); padding: 12px 18px; border-radius: 20px; }
-.zarvis-prose { font-size: 14px; line-height: 1.8; color: var(--ink); }
+.zarvis-prose { font-size: var(--type-body); line-height: 1.8; color: var(--ink); }
 .zarvis-prose > :first-child { margin-top: 0; }
 .zarvis-prose > :last-child { margin-bottom: 0; }
 .zarvis-prose p, .zarvis-prose ul, .zarvis-prose ol { margin: 0 0 12px; }
 /* Comparisons arrive as GFM tables: flat hairlines, numbers aligned, scroll instead of wrap on phones. */
-.zarvis-prose table { display: block; width: 100%; max-width: 100%; overflow-x: auto; margin: 4px 0 14px; border-collapse: collapse; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.zarvis-prose table { display: block; width: 100%; max-width: 100%; overflow-x: auto; margin: 4px 0 14px; border-collapse: collapse; font-size: var(--type-control); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .zarvis-prose th, .zarvis-prose td { padding: 7px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
-.zarvis-prose th { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.zarvis-prose th { font-size: var(--type-caption); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .zarvis-prose td:not(:first-child), .zarvis-prose th:not(:first-child) { text-align: right; }
 .zarvis-prose tr:last-child td { border-bottom: 0; }
 .zarvis-prose ul, .zarvis-prose ol { padding-left: 22px; }
@@ -135,33 +135,33 @@
 .zarvis-prose h1, .zarvis-prose h2, .zarvis-prose h3, .zarvis-prose h4 { margin: 18px 0 8px; font-size: 16px; font-weight: 650; }
 .zarvis-prose a { text-decoration: underline; text-underline-offset: 3px; color: var(--accent-ink); }
 .zarvis-prose pre { max-width: 100%; overflow: auto; padding: 12px; background: var(--surface2); border-radius: 8px; }
-.zarvis-prose code { font-size: 12px; font-family: var(--font-geist-mono), monospace; }
+.zarvis-prose code { font-size: var(--type-detail); font-family: var(--font-geist-mono), monospace; }
 .zarvis-prose blockquote { padding-left: 12px; border-left: 2px solid var(--accent); color: var(--muted); }
-.zarvis-answer-sources { font-size: 11px; color: var(--muted); margin-top: 12px; }
+.zarvis-answer-sources { font-size: var(--type-caption); color: var(--muted); margin-top: 12px; }
 .zarvis-answer-sources summary { cursor: pointer; color: var(--muted); }
 .zarvis-answer-sources ol { padding: 8px 0; list-style: none; display: grid; gap: 8px; }
 .zarvis-answer-sources li { background: var(--surface2); padding: 8px 10px; border-radius: 8px; }
 .zarvis-answer-sources a { color: var(--ink); }
-.zarvis-answer-sources small { display: block; font-size: 9px; color: var(--dim); margin-top: 3px; }
+.zarvis-answer-sources small { display: block; font-size: var(--type-label); color: var(--dim); margin-top: 3px; }
 .zarvis-share { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
-.zarvis-copy { font-size: 10px; justify-self: start; }
-.zarvis-progress { font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zarvis-copy { font-size: var(--type-label); justify-self: start; }
+.zarvis-progress { font-size: var(--type-detail); line-height: 1.5; color: var(--muted); }
 .zarvis-thinking { height: 6px; width: 6px; border-radius: 50%; background: var(--accent); animation: zarvis-pulse 1.5s ease-in-out infinite; }
 @keyframes zarvis-pulse { 50% { opacity: .3; } }
-.zarvis-notice { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.zarvis-notice { color: var(--muted); font-size: var(--type-detail); line-height: 1.5; margin: 0 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .zarvis-notice button { font-weight: 600; text-decoration: underline; }
-.zarvis-incomplete { color: var(--dim); font-size: 10px; }
-.zarvis-provenance { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: 11px; line-height: 1.5; }
+.zarvis-incomplete { color: var(--dim); font-size: var(--type-label); }
+.zarvis-provenance { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: var(--type-caption); line-height: 1.5; }
 .zarvis-provenance-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); background: var(--surface2); }
 .zarvis-provenance-local { color: var(--accent-ink); }
 .zarvis-provenance-notice { color: var(--ink); font-weight: 500; }
 .zarvis-launcher-wrap { position: fixed; right: 24px; bottom: calc(var(--zarvis-footer-height, 90px) + 16px); z-index: 24; }
-.zarvis-launcher { position: relative; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); border-radius: 30px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 18px #00000012; padding: 9px 17px 9px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.zarvis-launcher { position: relative; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); border-radius: 30px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 18px #00000012; padding: 9px 17px 9px 11px; font-size: var(--type-detail); font-weight: 600; cursor: pointer; }
 .zarvis-launcher svg { width: 27px; height: 27px; color: var(--accent); }
 .zarvis-launcher:hover { background: var(--surface2); }
 .rd-shell[data-nav="open"] .zarvis-launcher-wrap { visibility: hidden; }
 /* Hide control: shown on hover or focus where there is a pointer, always on touch screens. */
-.zarvis-launcher-close { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--muted); font: inherit; font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+.zarvis-launcher-close { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--muted); font: inherit; font-size: var(--type-body); line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
 .zarvis-launcher-wrap:hover .zarvis-launcher-close, .zarvis-launcher-wrap:focus-within .zarvis-launcher-close { opacity: 1; }
 .zarvis-launcher-close:hover { color: var(--ink); background: var(--surface2); }
 .zarvis-launcher-close:focus-visible { opacity: 1; outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -172,7 +172,7 @@
 .zarvis-dock-heading { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 8px; }
 .zarvis-dock-heading > div { display: flex; align-items: center; gap: 9px; }
 .zarvis-dock-heading svg { height: 32px; width: 32px; color: var(--accent); }
-.zarvis-dock-heading strong { font-size: 15px; font-weight: 600; }
+.zarvis-dock-heading strong { font-size: var(--type-body); font-weight: 600; }
 .zarvis-dock-heading small { display: none; }
 .zarvis-dock-heading nav { display: flex; align-items: center; gap: 6px; }
 .zarvis-dock-heading nav > * { display: grid; place-items: center; width: 30px; height: 30px; border: 0; background: none; border-radius: 7px; color: var(--muted); cursor: pointer; font-size: 20px; }
@@ -183,12 +183,12 @@
 .zarvis-chat-compact .zarvis-hero-mark { width: 88px; height: 88px; margin: 0; }
 .zarvis-chat-compact .zarvis-welcome h2 { font-size: 20px; }
 .zarvis-chat-compact .zarvis-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.zarvis-chat-compact .zarvis-starters button { padding: 7px 12px; font-size: 12px; }
+.zarvis-chat-compact .zarvis-starters button { padding: 7px 12px; font-size: var(--type-detail); }
 .zarvis-chat-compact .zarvis-compose-area { padding: 10px 16px 0; }
 .zarvis-chat-compact > .zarvis-privacy { margin: 10px 16px 16px; }
 .zarvis-chat-compact .zarvis-thread { padding-left: 20px; padding-right: 20px; }
 .zarvis-page button:focus-visible, .zarvis-dock button:focus-visible, .zarvis-page a:focus-visible, .zarvis-dock a:focus-visible, .zarvis-launcher:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 600px) { .zarvis-chat { height: calc(100dvh - 215px); min-height: 410px; } .zarvis-chat-toolbar { padding: 0 0 8px; } .zarvis-chat-name { font-size: 17px; } .zarvis-welcome { padding: 8px 0 16px; } .zarvis-welcome h2 { font-size: 22px; } .zarvis-hero-mark { width: 88px; height: 88px; margin: 0; } .zarvis-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .zarvis-starters button { min-height: 44px; padding: 8px 12px; font-size: 13px; } .rd-shell .zarvis-composer textarea { font-size: 16px; } .zarvis-compose-area { padding-top: 8px; } .zarvis-thread { padding: 6px 0 12px; } .zarvis-launcher-wrap { right: 14px; } .zarvis-launcher { padding: 9px; } .zarvis-launcher span { display: none; } .zarvis-dock { inset: auto 8px 8px; width: calc(100vw - 16px); height: calc(100dvh - 16px); border-radius: 18px; padding-bottom: env(safe-area-inset-bottom); } .zarvis-dock .zarvis-chat { min-height: 0; height: auto; } }
+@media (max-width: 600px) { .zarvis-chat { height: calc(100dvh - 215px); min-height: 410px; } .zarvis-chat-toolbar { padding: 0 0 8px; } .zarvis-chat-name { font-size: 17px; } .zarvis-welcome { padding: 8px 0 16px; } .zarvis-welcome h2 { font-size: 22px; } .zarvis-hero-mark { width: 88px; height: 88px; margin: 0; } .zarvis-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .zarvis-starters button { min-height: 44px; padding: 8px 12px; font-size: var(--type-control); } .rd-shell .zarvis-composer textarea { font-size: 16px; } .zarvis-compose-area { padding-top: 8px; } .zarvis-thread { padding: 6px 0 12px; } .zarvis-launcher-wrap { right: 14px; } .zarvis-launcher { padding: 9px; } .zarvis-launcher span { display: none; } .zarvis-dock { inset: auto 8px 8px; width: calc(100vw - 16px); height: calc(100dvh - 16px); border-radius: 18px; padding-bottom: env(safe-area-inset-bottom); } .zarvis-dock .zarvis-chat { min-height: 0; height: auto; } }
 @media (prefers-reduced-motion: reduce) { .zarvis-mark, .zarvis-mark * { animation: none !important; transition: none !important; } .zarvis-mark, .zarvis-mark :not(.zarvis-pose) { transform: none !important; } .zarvis-thinking { animation: none; } .zarvis-starters button { transition: none; } }
 
 /* One grounded body, independent head and gestures, and blended pose changes. */
@@ -258,55 +258,55 @@
 /* Local review surface. The regular chat remains uncluttered. */
 .zarvis-studio { max-width: 1040px; margin: 0 auto; color: var(--ink); padding-bottom: 24px; }
 .zarvis-studio-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; }
-.zarvis-studio-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .12em; color: var(--dim); margin: 0 0 8px; }
+.zarvis-studio-eyebrow { font-size: var(--type-label); font-weight: 600; letter-spacing: .12em; color: var(--dim); margin: 0 0 8px; }
 .zarvis-studio-header h1 { margin: 0; font-size: clamp(27px, 3vw, 36px); letter-spacing: -.045em; line-height: 1.15; font-weight: 550; }
-.zarvis-studio-header p:not(.zarvis-studio-eyebrow) { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.65; }
-.zarvis-studio-header > a { font-size: 12px; color: var(--muted); padding-top: 6px; white-space: nowrap; }
+.zarvis-studio-header p:not(.zarvis-studio-eyebrow) { margin: 10px 0 0; font-size: var(--type-control); color: var(--muted); line-height: 1.65; }
+.zarvis-studio-header > a { font-size: var(--type-detail); color: var(--muted); padding-top: 6px; white-space: nowrap; }
 .zarvis-studio-controls { margin-bottom: 22px; }
 .zarvis-studio-controls [role="group"] { display: flex; flex-wrap: wrap; gap: 6px; }
-.zarvis-studio-controls button { border: 1px solid var(--line-strong); border-radius: 20px; padding: 8px 14px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+.zarvis-studio-controls button { border: 1px solid var(--line-strong); border-radius: 20px; padding: 8px 14px; background: transparent; color: var(--muted); font-size: var(--type-detail); cursor: pointer; }
 .zarvis-studio-controls button:hover { background: var(--surface2); color: var(--ink); }
 .zarvis-studio-controls button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .zarvis-studio-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
-.zarvis-studio-options label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.zarvis-studio-options label { display: flex; align-items: center; gap: 8px; font-size: var(--type-detail); color: var(--muted); cursor: pointer; }
 .zarvis-studio-options input { accent-color: var(--accent-ink); width: 15px; height: 15px; }
 .zarvis-studio-options button { border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 4px; }
-.zarvis-studio-controls > p { margin: 10px 0 0; color: var(--dim); font-size: 11px; }
+.zarvis-studio-controls > p { margin: 10px 0 0; color: var(--dim); font-size: var(--type-caption); }
 .zarvis-iteration-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .zarvis-iteration-card { min-width: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden; }
 .zarvis-iteration-card > header { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
-.zarvis-iteration-card header > span { font-size: 11px; color: var(--dim); }
-.zarvis-iteration-card h2 { font-size: 14px; font-weight: 600; margin: 0; }
-.zarvis-iteration-card small { margin-left: auto; font-size: 10px; color: var(--dim); }
+.zarvis-iteration-card header > span { font-size: var(--type-caption); color: var(--dim); }
+.zarvis-iteration-card h2 { font-size: var(--type-body); font-weight: 600; margin: 0; }
+.zarvis-iteration-card small { margin-left: auto; font-size: var(--type-label); color: var(--dim); }
 .zarvis-iteration-current small { color: var(--accent-ink); }
 .zarvis-iteration-stage { display: flex; align-items: center; justify-content: center; height: 282px; }
 .zarvis-iteration-stage .zarvis-figure { width: 280px; height: 266px; }
 .zarvis-iteration-before { width: 148px; height: 148px; box-shadow: 0 0 0 5px var(--surface), 0 0 0 6px var(--line-strong); }
-.zarvis-iteration-card > p { font-size: 11px; color: var(--muted); margin: 0; padding: 0 20px 18px; }
+.zarvis-iteration-card > p { font-size: var(--type-caption); color: var(--muted); margin: 0; padding: 0 20px 18px; }
 .zarvis-studio-live { margin-top: 32px; }
 .zarvis-studio-live > header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .zarvis-studio-live h2 { font-size: 23px; letter-spacing: -.03em; margin: 0; font-weight: 550; }
-.zarvis-studio-live > header > span { font-size: 11px; color: var(--muted); }
-.zarvis-studio-live > p { font-size: 11px; line-height: 1.6; color: var(--dim); margin: 10px 0 18px; }
+.zarvis-studio-live > header > span { font-size: var(--type-caption); color: var(--muted); }
+.zarvis-studio-live > p { font-size: var(--type-caption); line-height: 1.6; color: var(--dim); margin: 10px 0 18px; }
 .zarvis-studio-live > .zarvis-chat { height: 580px; min-height: 0; border: 1px solid var(--line); border-radius: 18px; padding-top: 12px; background: var(--surface); }
 .zarvis-gallery-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
-.zarvis-gallery-toolbar p, .zarvis-gallery-note { margin: 0; color: var(--dim); font-size: 11px; line-height: 1.6; }
-.zarvis-gallery-toolbar button { border: 1px solid var(--line-strong); border-radius: 20px; padding: 7px 12px; color: var(--muted); background: transparent; font-size: 11px; cursor: pointer; white-space: nowrap; }
+.zarvis-gallery-toolbar p, .zarvis-gallery-note { margin: 0; color: var(--dim); font-size: var(--type-caption); line-height: 1.6; }
+.zarvis-gallery-toolbar button { border: 1px solid var(--line-strong); border-radius: 20px; padding: 7px 12px; color: var(--muted); background: transparent; font-size: var(--type-caption); cursor: pointer; white-space: nowrap; }
 .zarvis-gallery-toolbar button:hover { color: var(--ink); background: var(--surface2); }
 .zarvis-pose-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .zarvis-pose-card { min-width: 0; display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .zarvis-pose-card header { display: flex; align-items: center; gap: 8px; }
-.zarvis-pose-card header > span { color: var(--dim); font-size: 10px; }
-.zarvis-pose-card h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.zarvis-pose-card header > span { color: var(--dim); font-size: var(--type-label); }
+.zarvis-pose-card h2 { margin: 0; font-size: var(--type-control); font-weight: 600; }
 .zarvis-pose-stage { display: grid; place-items: center; height: 152px; margin: 8px 0; }
 .zarvis-pose-stage .zarvis-figure { width: 160px; max-width: 100%; height: auto; }
-.zarvis-pose-card > p { font-size: 11px; line-height: 1.6; margin: 0 0 10px; color: var(--muted); }
-.zarvis-pose-card > small, .zarvis-example-question { margin-top: auto; font-size: 10px; line-height: 1.6; color: var(--dim); }
+.zarvis-pose-card > p { font-size: var(--type-caption); line-height: 1.6; margin: 0 0 10px; color: var(--muted); }
+.zarvis-pose-card > small, .zarvis-example-question { margin-top: auto; font-size: var(--type-label); line-height: 1.6; color: var(--dim); }
 .zarvis-example-question { padding: 0; border: 0; background: transparent; color: var(--accent-ink); text-align: left; cursor: pointer; }
 .zarvis-example-question:hover { text-decoration: underline; text-underline-offset: 3px; }
 .zarvis-gallery-note { margin-top: 12px; }
 .zarvis-studio-comparison { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 16px; }
-.zarvis-studio-comparison > summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.zarvis-studio-comparison > summary { cursor: pointer; font-size: var(--type-detail); color: var(--muted); }
 .zarvis-studio-comparison[open] > summary { margin-bottom: 20px; }
 #zarvis-live-title { scroll-margin-top: 82px; }
 @media (max-width: 1100px) { .zarvis-pose-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -316,7 +316,7 @@
   .zarvis-pose-card { padding: 12px; }
   .zarvis-pose-stage { height: 124px; }
   .zarvis-pose-stage .zarvis-figure { width: 130px; }
-  .zarvis-pose-card > p { font-size: 10px; }
+  .zarvis-pose-card > p { font-size: var(--type-label); }
 }
 
 .zarvis-studio :is(button, a, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -330,16 +330,16 @@
   .zarvis-companion { margin-bottom: 8px; }
   .zarvis-welcome { padding-bottom: 14px; }
   .zarvis-page .zarvis-chat[data-empty] { min-height: max(410px, calc(100dvh - 215px)); }
-  .zarvis-starters button { font-size: 12px; white-space: nowrap; }
+  .zarvis-starters button { font-size: var(--type-detail); white-space: normal; text-wrap: balance; overflow-wrap: anywhere; border-radius: 16px; }
   .zarvis-studio-header { flex-direction: column; gap: 10px; margin-bottom: 20px; }
   .zarvis-iteration-grid { gap: 10px; }
   .zarvis-iteration-card > header { padding: 13px 12px 0; flex-wrap: wrap; gap: 6px; }
-  .zarvis-iteration-card h2 { font-size: 12px; }
+  .zarvis-iteration-card h2 { font-size: var(--type-detail); }
   .zarvis-iteration-card small { width: 100%; margin: 0 0 0 20px; }
   .zarvis-iteration-stage { height: 184px; }
   .zarvis-iteration-stage .zarvis-figure { width: 100%; max-width: 184px; height: auto; }
   .zarvis-iteration-before { width: 82px; height: 82px; }
-  .zarvis-iteration-card > p { padding: 0 12px 13px; font-size: 10px; line-height: 1.5; }
+  .zarvis-iteration-card > p { padding: 0 12px 13px; font-size: var(--type-label); line-height: 1.5; }
   .zarvis-studio-live > .zarvis-chat { height: 540px; }
 }
 
@@ -350,23 +350,23 @@
 /* Conversational motion: a prepared gesture, a soft settle, then quiet reading. */
 /* A compact trigger, with detail revealed only when choosing a response mode. */
 .zarvis-depth-control { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.zarvis-character-count { font-size: 10px; color: var(--dim); white-space: nowrap; }
+.zarvis-character-count { font-size: var(--type-label); color: var(--dim); white-space: nowrap; }
 .zarvis-depth { position: relative; flex-shrink: 0; }
-.zarvis-depth-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 9px; margin-left: -5px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.zarvis-depth-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 9px; margin-left: -5px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: var(--type-detail); font-weight: 500; line-height: 20px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
 .zarvis-depth-trigger > svg { width: 16px; height: 16px; flex-shrink: 0; }
 .zarvis-depth-trigger .zarvis-depth-chevron { width: 12px; height: 12px; margin-left: 2px; color: var(--dim); transition: transform .15s; }
 .zarvis-depth-trigger:hover:not(:disabled), .zarvis-depth-trigger[aria-expanded="true"] { color: var(--ink); background: var(--surface2); border-color: var(--line); }
 .zarvis-depth-trigger[aria-expanded="true"] .zarvis-depth-chevron { transform: rotate(180deg); }
 .zarvis-depth-trigger:disabled { opacity: .45; cursor: default; }
 .zarvis-depth-menu { position: absolute; z-index: 30; left: -5px; bottom: calc(100% + 9px); width: min(288px, calc(100vw - 72px)); padding: 6px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); box-shadow: 0 12px 36px #00000016, 0 2px 6px #00000008; animation: zarvis-depth-appear .15s ease-out; transform-origin: bottom left; }
-.zarvis-depth-heading { padding: 7px 10px 8px; color: var(--dim); font-size: 10px; font-weight: 500; letter-spacing: .035em; }
+.zarvis-depth-heading { padding: 7px 10px 8px; color: var(--dim); font-size: var(--type-label); font-weight: 500; letter-spacing: .035em; }
 .zarvis-depth-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .zarvis-depth-option:hover, .zarvis-depth-option:focus-visible { background: var(--surface2); }
 .zarvis-depth-option[aria-checked="true"] { background: var(--accent-soft); }
 .zarvis-depth-option-icon { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; color: var(--muted); }
 .zarvis-depth-option-icon svg { width: 19px; height: 19px; }
-.zarvis-depth-option-copy { display: grid; gap: 3px; flex: 1; min-width: 0; font-size: 12px; font-weight: 500; line-height: 1.35; }
-.zarvis-depth-option-copy small { color: var(--muted); font-size: 10px; font-weight: 400; line-height: 1.45; }
+.zarvis-depth-option-copy { display: grid; gap: 3px; flex: 1; min-width: 0; font-size: var(--type-detail); font-weight: 500; line-height: 1.35; }
+.zarvis-depth-option-copy small { color: var(--muted); font-size: var(--type-label); font-weight: 400; line-height: 1.45; }
 .zarvis-depth-check { width: 15px; height: 15px; flex-shrink: 0; color: var(--accent-ink); visibility: hidden; }
 .zarvis-depth-option[aria-checked="true"] .zarvis-depth-check { visibility: visible; }
 .zarvis-depth-option[aria-checked="true"] .zarvis-depth-option-icon { color: var(--accent-ink); }

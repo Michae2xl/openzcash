@@ -11,12 +11,12 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   line-height: 1.4;
 }
 .label {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -34,7 +34,7 @@
 .title {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -69,11 +69,11 @@ a.home:hover {
 }
 .who {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-caption);
 }
 .what {
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 600;
 }
 a.home .what {
@@ -81,7 +81,7 @@ a.home .what {
 }
 .here {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-caption);
 }
 
 @media (max-width: 900px) {

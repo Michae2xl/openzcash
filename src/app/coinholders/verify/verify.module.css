@@ -26,7 +26,7 @@
 }
 .verdictKicker {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.5;
   color: var(--dim);
 }
@@ -47,7 +47,7 @@
 .verdictFail {
   max-width: 72ch;
   margin: 10px auto 0;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.55;
   color: var(--neg);
   text-wrap: pretty;
@@ -78,7 +78,7 @@
   border-left: 1px solid var(--line);
 }
 .checkLine {
-  font-size: 13.5px;
+  font-size: var(--type-control);
   line-height: 1.45;
   font-weight: 500;
   color: var(--ink);
@@ -108,7 +108,7 @@
   color: var(--neg);
 }
 .checkSub {
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.5;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
@@ -117,7 +117,7 @@
 .verdictSummary {
   max-width: 80ch;
   margin: 20px auto 0;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.6;
   color: var(--muted);
   text-wrap: pretty;
@@ -131,7 +131,7 @@
   gap: 6px 10px;
   max-width: 80ch;
   margin: 16px auto 0;
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.5;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
@@ -155,7 +155,7 @@
   background: var(--surface2);
   color: var(--ink);
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   line-height: 1.5;
   cursor: copy;
 }
@@ -194,7 +194,7 @@
 }
 .cardHeading {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--type-body);
   line-height: 1.4;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -202,7 +202,7 @@
 }
 .cardSub {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.5;
   color: var(--dim);
 }
@@ -225,7 +225,7 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
@@ -254,7 +254,7 @@
 .segTabs button {
   padding: 7px 14px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 
 /* ---------- How each question was decided ----------
@@ -281,7 +281,7 @@
   align-items: baseline;
   gap: 6px;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.4;
   color: var(--ink);
 }
@@ -305,7 +305,7 @@
   padding: 0 7px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: var(--type-label);
   line-height: 16px;
   color: var(--muted);
 }
@@ -352,7 +352,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   white-space: nowrap;
 }
 .dWord {
@@ -373,7 +373,7 @@
 .dNote {
   grid-column: 2 / -1;
   margin: 4px 0 2px;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   line-height: 1.5;
   color: var(--muted);
   text-wrap: pretty;
@@ -384,7 +384,8 @@
 .dNote a {
   color: var(--accent-ink);
   white-space: nowrap;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: .16em;
 }
 .dNote a:hover {
   text-decoration: underline;
@@ -404,7 +405,7 @@
   padding: 12px 24px;
   border-top: 1px solid var(--line);
   list-style: none;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .chartLegend li {
@@ -428,7 +429,7 @@
   justify-content: space-between;
   margin: 0;
   padding: 12px 50px 6px 24px;
-  font-size: 10.5px;
+  font-size: var(--type-label);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -465,7 +466,7 @@
 /* The row that sums up the three steps: a quieter circle. */
 .stepNum[data-sum] {
   border-style: dashed;
-  font-size: 10px;
+  font-size: var(--type-label);
   color: var(--dim);
 }
 .stepText {
@@ -474,13 +475,13 @@
   min-width: 0;
 }
 .stepTitle {
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.4;
   font-weight: 500;
   color: var(--ink);
 }
 .stepGist {
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -493,7 +494,7 @@
   background: var(--surface2);
   color: var(--ink);
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
@@ -518,13 +519,13 @@ details[open] > summary .chev {
 .stepCopy {
   max-width: 96ch;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.6;
   color: var(--muted);
 }
 .stepCopy code {
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -545,7 +546,7 @@ details[open] > summary .chev {
   margin: 0;
   padding: 12px 24px 14px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -555,7 +556,7 @@ details[open] > summary .chev {
   flex-wrap: wrap;
   gap: 4px 16px;
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--type-detail);
 }
 .stepLinks a {
   color: var(--accent-ink);
@@ -593,7 +594,7 @@ details[open] > summary .chev {
 }
 .allTitle {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.4;
   font-weight: 500;
   color: var(--ink);
@@ -669,6 +670,10 @@ details[open] > summary .chev {
   }
 }
 /* Phones: the checks stack, the outcomes tighten and a step's result goes under its title. */
+@container coinholders (max-width: 357px) {
+  .segTabs { flex-wrap: wrap; }
+  .segTabs button { flex: 1 1 auto; padding: 8px 5px; font-size: var(--type-detail); }
+}
 @container coinholders (max-width: 600px) {
   .verdictTitle {
     font-size: 24px;

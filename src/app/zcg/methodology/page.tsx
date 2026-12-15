@@ -24,7 +24,7 @@ function Section({
   return (
     <section id={id} className="mb-6">
       <h2 className="mb-2 text-sm font-semibold text-stone-800">{title}</h2>
-      <Card className="text-sm leading-relaxed text-stone-600">{children}</Card>
+      <Card className="wrap-anywhere text-sm leading-relaxed text-stone-600">{children}</Card>
     </section>
   );
 }

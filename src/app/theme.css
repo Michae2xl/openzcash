@@ -12,12 +12,12 @@
   --line-strong: #d8cfba;
   --ink: #1c1917;
   --muted: #57534e;
-  --dim: #78716c;
+  --dim: #68625c;
   --accent: #b7791f;
-  --accent-ink: #92600f;
+  --accent-ink: #80520c;
   --accent-soft: rgba(183, 121, 31, 0.1);
   --accent-muted: rgba(183, 121, 31, 0.35);
-  --pos: #15803d;
+  --pos: #136d36;
   --pos-soft: rgba(21, 128, 61, 0.1);
   --neg: #be123c;
   --neg-soft: rgba(190, 18, 60, 0.1);
@@ -29,7 +29,7 @@
   --side-bg: #f3efe6;
   --side-ink: #1c1917;
   --side-item: #44403c;
-  --side-dim: #78716c;
+  --side-dim: #68625c;
   --side-line: transparent;
   --side-hover: rgba(28, 25, 23, 0.06);
   --side-active: rgba(183, 121, 31, 0.14);
@@ -53,6 +53,8 @@
   font-family: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
   background: var(--bg);
   color: var(--ink);
+  font-size: var(--type-body);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 /* Dark: near-black with a light gold-to-black gradient, the house identity.
@@ -65,7 +67,7 @@
   --line-strong: rgba(231, 229, 228, 0.24);
   --ink: #f5f5f4;
   --muted: #a8a29e;
-  --dim: #78716c;
+  --dim: #a29b92;
   --accent: #d9a441;
   --accent-ink: #e8c06a;
   --accent-soft: rgba(217, 164, 65, 0.14);
@@ -99,7 +101,7 @@
 
 /* ---------- Shell layout: sidebar + body ---------- */
 .rd-shell {
-  --sidebar-width: 228px;
+  --sidebar-width: min(17rem, 29vw);
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
@@ -108,11 +110,12 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--side-bg);
   color: var(--side-ink);
-  font-size: 14px;
+  font-size: var(--type-body);
   z-index: 50;
 }
 .rd-side-brand {
@@ -126,7 +129,7 @@
   align-items: center;
   gap: 10px;
   color: var(--side-ink);
-  font-size: 15px;
+  font-size: var(--type-heading);
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -136,7 +139,7 @@
 }
 .rd-side-tag {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size: var(--type-label);
   color: var(--side-dim);
   border: 1px solid rgba(180, 183, 200, 0.2);
   border-radius: 999px;
@@ -157,7 +160,7 @@
   overflow: auto;
   /* Scrolls, but draws no track: the sidebar shows no lines at all. */
   scrollbar-width: none;
-  padding: 8px 10px 12px;
+  padding: 12px 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -169,11 +172,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
-  padding: 5px 8px;
+  min-height: 40px;
+  padding: 7px 10px;
   border-radius: 8px;
   color: var(--side-ink);
-  font-size: 13px;
+  font-size: var(--type-body);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -184,10 +187,11 @@
 .rd-side-item[aria-current="page"] {
   background: var(--side-active);
   color: var(--side-ink);
+  font-weight: 600;
 }
 .rd-side-item small {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--type-detail);
   color: var(--side-dim);
 }
 .rd-side-home {
@@ -209,7 +213,7 @@
   background: transparent;
   color: var(--side-dim);
   font: inherit;
-  font-size: 10.5px;
+  font-size: var(--type-label);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -219,12 +223,13 @@
   color: var(--side-ink);
 }
 .rd-side-foot {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 0;
   padding: 8px 10px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 500;
 }
 .rd-side-foot a {
@@ -284,7 +289,7 @@
   min-width: 0;
   margin: 0;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: var(--type-control);
   color: var(--dim);
   white-space: nowrap;
 }
@@ -297,9 +302,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(340px, 100%);
+  width: min(390px, 100%);
   min-width: 120px;
-  height: 34px;
+  height: 38px;
   margin-left: 4px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -307,7 +312,7 @@
   background: var(--surface2);
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-body);
   text-align: left;
   cursor: pointer;
 }
@@ -319,10 +324,14 @@
 }
 .rd-search kbd {
   font: inherit;
-  font-size: 11px;
+  font-size: var(--type-caption);
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 1px 5px;
+}
+.rd-topbar :is(.rd-button, .rd-icon-button, .rd-back) {
+  min-height: 36px;
+  min-width: 36px;
 }
 .rd-topbar-actions {
   flex-shrink: 0;
@@ -342,7 +351,7 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-control);
   white-space: nowrap;
 }
 .rd-button-primary {
@@ -410,7 +419,7 @@
   max-width: none;
   margin: 40px 0 0;
   padding: 18px 0 0;
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--dim);
 }
 .rd-treasury-bar {
@@ -430,15 +439,15 @@
   gap: 24px;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 10px 32px 12px;
-  font-size: 12.5px;
+  padding: 10px 24px 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .rd-treasury-pools {
   grid-column: 2;
   display: flex;
   align-items: flex-end;
-  gap: 44px;
+  gap: clamp(18px, 2.5vw, 42px);
 }
 /* Each pool: the name on its own line, the figures on a shared baseline. */
 .rd-treasury-pool {
@@ -458,20 +467,20 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-treasury-name {
   grid-area: name;
-  font-size: 10.5px;
+  font-size: var(--type-label);
   font-weight: 500;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--dim);
 }
 .rd-treasury-zec {
   grid-area: zec;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.1;
+  font-size: var(--type-lead);
+  font-weight: 600;
+  line-height: 1.15;
 }
 .rd-treasury-zec small {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 400;
   color: var(--muted);
 }
@@ -490,7 +499,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   gap: 8px;
 }
 .rd-treasury-asof {
-  font-size: 10.5px;
+  font-size: var(--type-label);
   color: var(--dim);
 }
 .rd-treasury-meta {
@@ -501,7 +510,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 /* Three pools and the block line do not fit one row beside the sidebar on a
    small laptop: the block line drops under the pools, and nothing is hidden. */
-@media (min-width: 961px) and (max-width: 1160px) {
+@media (min-width: 961px) and (max-width: 1310px) {
   .rd-treasury-inner {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -510,7 +519,10 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   }
   .rd-treasury-pools {
     grid-column: 1;
-    gap: 28px;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 6px;
   }
   .rd-treasury-meta {
     grid-column: 1;
@@ -530,7 +542,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 /* Page intros use the desktop width, up to about 120 characters a line, wrapped evenly. */
 .rd-content .oz-page-heading p {
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.55;
   color: var(--muted);
   max-width: 120ch;
@@ -567,14 +579,14 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   padding-right: 0;
 }
 .rd-content .oz-stat p:first-of-type {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--dim);
 }
 .rd-content .oz-stat .num-lg {
   margin: 8px 0 6px;
-  font-size: 28px;
+  font-size: clamp(1.375rem, 2.25vw, 1.75rem);
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.1;
@@ -591,7 +603,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   -webkit-text-fill-color: var(--neg);
 }
 .rd-content .oz-stat p:last-child:not(.num-lg) {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--muted);
 }
 .rd-content .oz-card {
@@ -606,12 +618,12 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-color: var(--line-strong);
 }
 .rd-content table {
-  font-size: 14px;
+  font-size: var(--type-control);
 }
 .rd-content th {
   background: var(--surface2);
   color: var(--dim);
-  font-size: 12px;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   padding-top: 12px;
@@ -764,6 +776,8 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .decoration-stone-300 {
   text-decoration-color: var(--accent-muted);
 }
+.rd-content .text-emerald-700\/70,
+.rd-content .text-emerald-700\/80,
 .rd-content .text-emerald-700,
 .rd-content .text-emerald-800,
 .rd-content .text-emerald-600 {
@@ -856,6 +870,16 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   }
 }
 
+/* Legacy utility labels follow the same scale as the CSS modules. */
+.rd-content .text-\[9px\],
+.rd-content .text-\[10px\] { font-size: var(--type-label); }
+.rd-content .text-\[11px\] { font-size: var(--type-caption); }
+.rd-content :is(p, li) > a.text-amber-700,
+.rd-content :is(p, li) > a.text-amber-800 {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
 /* ---------- Record meta pills, status cells and the selection strip ---------- */
 .ws-record-meta {
   display: flex;
@@ -863,7 +887,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   align-items: center;
   gap: 8px;
   margin: -14px 0 22px;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
 }
 .ws-record-meta > a {
   color: var(--accent-ink);
@@ -881,7 +905,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -932,7 +956,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-radius: 10px;
   background: var(--surface2);
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--type-detail);
 }
 .ws-selection strong {
   color: var(--ink);
@@ -971,13 +995,13 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-shell .ws-pipeline span {
   display: inline;
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .rd-shell .ws-pipeline strong {
   display: inline;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--type-detail);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--dim);
@@ -1039,7 +1063,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   margin: 6px 0 8px;
 }
 .rd-shell .ws-editorial p {
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.55;
 }
 .rd-shell .ws-editorial-side .ws-facts,
@@ -1064,11 +1088,11 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   margin: 4px 0;
 }
 .rd-shell .ws-feature-link p {
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.55;
 }
 .rd-shell .ws-feature-link small {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--dim);
@@ -1084,7 +1108,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--accent-ink);
 }
 .rd-shell .ws-nav-cards > a,
@@ -1099,8 +1123,8 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 
 /* Sidebar items: icon, label, count. */
 .rd-side-icon {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   color: var(--side-dim);
 }
@@ -1144,8 +1168,8 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-side-app-row > .rd-side-item {
   flex: 1;
   min-width: 0;
-  gap: 6px;
-  padding-inline: 6px;
+  gap: 9px;
+  padding-inline: 8px;
 }
 /* A long app name wraps to a second line instead of losing its end. */
 .rd-side-app-row > .rd-side-item[data-long] {
@@ -1165,8 +1189,8 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 /* App marks sit bare on the sidebar: no tile behind them in either theme. */
 .rd-side-logo {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   border-radius: 5px;
   object-fit: contain;
@@ -1180,10 +1204,10 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 32px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: var(--side-dim);
   cursor: pointer;
@@ -1205,8 +1229,8 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-left: 1px solid var(--line);
 }
 .rd-side-page {
-  min-height: 30px;
-  font-size: 12px;
+  min-height: 36px;
+  font-size: var(--type-control);
   font-weight: 400;
 }
 
@@ -1227,7 +1251,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-radius: 7px;
   background: var(--accent-soft);
   color: var(--side-ink);
-  font-size: 12px;
+  font-size: var(--type-control);
   font-weight: 550;
   cursor: pointer;
   text-align: left;
@@ -1269,6 +1293,10 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .overflow-auto {
   overflow-x: visible;
 }
+/* Keep wide source records inside their card as the sidebar narrows the page. */
+.rd-content .oz-card.overflow-x-auto:has(> table) {
+  overflow-x: auto;
+}
 .rd-content td,
 .rd-content th {
   overflow-wrap: anywhere;
@@ -1304,7 +1332,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-record-aside h2 {
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1318,14 +1346,14 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .ws-record-aside .ws-facts dl > div {
   padding: 7px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
+  font-size: var(--type-detail);
 }
 .rd-content .ws-record-aside .ws-facts dd {
   max-width: 60%;
 }
 .rd-content .ws-record-aside .ws-facts > p {
   margin-top: 10px;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   line-height: 1.55;
 }
 .rd-content .ws-record-aside .ws-related {
@@ -1342,28 +1370,28 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   gap: 5px;
   padding: 4px 0;
   border: 0;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
 }
 .rd-content .ws-record-aside .ws-related small {
   display: inline;
   margin: 0 0 0 4px;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
 }
 
 /* ---------- News: compact list, source pills and search on one line ---------- */
-.rd-content .ws-news-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
-.rd-content .ws-news-sources { display: flex; flex: 1; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.rd-content .ws-news-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; }
+.rd-content .ws-news-sources { display: flex; flex: 1 1 max-content; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .rd-content .ws-news-sources a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 11px;
+  min-height: 36px;
+  padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 550;
   line-height: 1;
   white-space: nowrap;
@@ -1371,35 +1399,35 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-news-sources a:hover { background: var(--surface2); color: var(--ink); }
 .rd-content .ws-news-sources a[aria-current="page"] { border-color: transparent; background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; }
-.rd-content .ws-news-sources strong { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.rd-content .ws-news-search { display: flex; align-items: center; gap: 8px; flex: 0 1 280px; min-width: 0; margin: 0; }
+.rd-content .ws-news-sources strong { font-size: var(--type-detail); font-weight: 500; font-variant-numeric: tabular-nums; }
+.rd-content .ws-news-search { display: flex; align-items: center; gap: 8px; flex: 1 1 270px; min-width: 0; margin: 0; }
 /* Match Legal's scoped override of the shared legacy field sizing. */
 .rd-content .ws-news-search input[type="search"]:not(#_) {
   width: 100%;
   min-width: 0;
-  height: 32px;
+  height: 38px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: 7px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-body);
   line-height: normal;
 }
-.rd-content .ws-news-search a { flex: none; font-size: 13px; color: var(--accent-ink); }
-.rd-content .ws-news-meta { margin: 0 0 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.rd-content .ws-news-search a { flex: none; font-size: var(--type-control); color: var(--accent-ink); }
+.rd-content .ws-news-meta { margin: 0 0 10px; font-size: var(--type-detail); line-height: 1.5; color: var(--muted); }
 .rd-content .ws-news-list { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.rd-content .ws-news-empty { margin: 0; padding: 24px 16px; text-align: center; font-size: 14px; color: var(--muted); }
+.rd-content .ws-news-empty { margin: 0; padding: 24px 16px; text-align: center; font-size: var(--type-body); color: var(--muted); }
 .rd-content .ws-news-row {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) minmax(80px, 0.16fr) minmax(110px, auto) 64px;
+  grid-template-columns: 18px minmax(0, 1fr) minmax(96px, 0.16fr) minmax(110px, auto) 72px;
   align-items: center;
   gap: 12px;
-  padding: 8px 14px;
+  padding: 10px 16px;
   border-top: 1px solid var(--line);
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.4;
 }
 .rd-content .ws-news-row:first-child { border-top: 0; }
@@ -1409,34 +1437,34 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .ws-news-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 520; color: inherit; text-decoration: none; }
 .rd-content .ws-news-title > span { overflow-wrap: anywhere; }
 .rd-content .ws-news-new { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--neg); }
-.rd-content .ws-news-kind { overflow-wrap: anywhere; font-size: 12px; color: var(--muted); }
+.rd-content .ws-news-kind { overflow-wrap: anywhere; font-size: var(--type-detail); color: var(--muted); }
 .rd-content .ws-news-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rd-content .ws-news-links { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
-.rd-content .ws-news-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 2px 8px; border-radius: 5px; background: var(--surface2); color: var(--muted); font-size: 11.5px; text-decoration: none; }
+.rd-content .ws-news-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 3px 9px; border-radius: 6px; background: var(--surface2); color: var(--muted); font-size: var(--type-detail); text-decoration: none; }
 .rd-content .ws-news-links a:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .rd-content .ws-news-links a:focus-visible, .rd-content .ws-news-title:focus-visible,
 .rd-content .ws-news-sources a:focus-visible, .rd-content .ws-news-coverage summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.rd-content .ws-news-date { font-size: 12px; color: var(--muted); text-align: right; }
-.rd-content .ws-news-coverage { margin-top: 18px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 12px; line-height: 1.7; }
+.rd-content .ws-news-date { font-size: var(--type-detail); color: var(--muted); text-align: right; }
+.rd-content .ws-news-coverage { margin-top: 18px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: var(--type-detail); line-height: 1.7; }
 .rd-content .ws-news-coverage summary { padding: 12px 0; cursor: pointer; }
 .rd-content .ws-news-coverage > div { padding-bottom: 14px; max-width: 850px; }
 .rd-content .ws-news-coverage p + p { margin-top: 6px; }
 @media (max-width: 1100px) {
-  .rd-content .ws-news-bar { flex-direction: column; align-items: stretch; }
-  .rd-content .ws-news-search { flex-basis: auto; }
+  .rd-content .ws-news-bar { flex-flow: column nowrap; align-items: stretch; }
+  .rd-content .ws-news-search, .rd-content .ws-news-sources { flex-basis: auto; }
   .rd-content .ws-news-row { grid-template-columns: 16px minmax(0, 1fr) minmax(110px, auto) 64px; }
   .rd-content .ws-news-kind { display: none; }
 }
 @media (max-width: 720px) {
   .rd-content .ws-news-sources { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .rd-content .ws-news-sources::-webkit-scrollbar { display: none; }
-  .rd-content .ws-news-sources a { height: 36px; }
+  .rd-content .ws-news-sources a { flex: none; min-height: 40px; }
   .rd-content .ws-news-search input[type="search"]:not(#_) { height: 40px; font-size: 16px; }
-  .rd-content .ws-news-row { grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 4px 10px; padding: 11px 14px; }
-  .rd-content .ws-news-title { font-size: 15px; }
+  .rd-content .ws-news-row { grid-template-columns: 16px auto minmax(0, 1fr); align-items: start; gap: 6px 10px; padding: 11px 14px; }
+  .rd-content .ws-news-title { grid-column: 2 / -1; }
   .rd-content .ws-news-mark { margin-top: 3px; }
-  .rd-content .ws-news-date { grid-column: 2; grid-row: 2; align-self: center; text-align: left; }
-  .rd-content .ws-news-links { grid-column: 2; grid-row: 2; justify-self: end; }
+  .rd-content .ws-news-date { grid-column: 2; grid-row: 2; white-space: nowrap; align-self: center; text-align: left; }
+  .rd-content .ws-news-links { grid-column: 3; grid-row: 2; justify-self: end; }
   .rd-content .ws-news-links a { min-height: 32px; }
 }
 .rd-content img,
@@ -1474,12 +1502,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  border-radius: 4px;
   object-fit: contain;
-}
-.rd-side-page-icon {
-  width: 15px;
-  height: 15px;
   border-radius: 0;
   opacity: 0.9;
 }
@@ -1535,7 +1558,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   flex-direction: column;
 }
 .rd-brand-text strong {
-  font-size: 15px;
+  font-size: var(--type-heading);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -1569,7 +1592,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-radius: 10px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   text-decoration: none;
 }
 .rd-content .ws-month-strip a:hover {
@@ -1581,12 +1604,12 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background: var(--accent-soft);
 }
 .rd-content .ws-month-strip strong {
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 500;
   color: var(--ink);
 }
 .rd-content .ws-month-strip small {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--dim);
 }
 
@@ -1607,7 +1630,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   max-width: 52ch;
   margin: 0 0 18px;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: var(--type-body);
   letter-spacing: 0;
   line-height: 1.6;
   color: var(--muted);
@@ -1630,7 +1653,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   overflow: auto;
   white-space: nowrap;
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   color: var(--ink);
 }
 .rd-content .ws-install button {
@@ -1641,7 +1664,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background: var(--surface2);
   color: var(--ink);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-detail);
   cursor: pointer;
 }
 .rd-content .ws-install button:hover {
@@ -1649,7 +1672,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-copilot-fine {
   margin: 10px 0 0;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   line-height: 1.5;
   color: var(--dim);
 }
@@ -1659,17 +1682,17 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-copilot-fine code {
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .rd-content .ws-copilot-setup {
   margin-top: 20px;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.6;
   color: var(--muted);
 }
 .rd-content .ws-copilot-setup > p { margin: 0; }
 .rd-content .ws-copilot-setup ol { margin: 8px 0 12px; padding-left: 20px; }
-.rd-content .ws-copilot-setup .ws-copilot-fine { font-size: 12px; }
+.rd-content .ws-copilot-setup .ws-copilot-fine { font-size: var(--type-detail); }
 .rd-content .ws-copilot .ws-install code {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -1677,7 +1700,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-terminal-body.ws-terminal-example { height: auto; min-height: 360px; overflow: visible; }
 .rd-content .ws-copilot-start {
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -1695,7 +1718,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   cursor: pointer;
 }
 .rd-content .ws-copilot-start > button:hover { opacity: .9; }
-.rd-content .ws-copilot-disclosure { font-size: 13px; line-height: 1.65; }
+.rd-content .ws-copilot-disclosure { font-size: var(--type-control); line-height: 1.65; }
 .rd-content .ws-copilot-disclosure > summary {
   padding: 10px 0;
   cursor: pointer;
@@ -1716,29 +1739,29 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-radius: 10px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.8;
 }
 .rd-content .ws-copilot-guide { max-width: 100ch; margin-top: 24px; }
 
 /* Shared research entry: local assistant selection and a read-only prompt. */
-.rd-content .ws-copilot > p.ws-copilot-intro { max-width: 88ch; margin: 0 0 28px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+.rd-content .ws-copilot > p.ws-copilot-intro { max-width: 88ch; margin: 0 0 28px; font-size: var(--type-body); line-height: 1.7; color: var(--muted); }
 .rd-content .ws-setup-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 12px; }
-.rd-content .ws-setup-heading h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
-.rd-content .ws-setup-heading > span { font-size: 12px; color: var(--muted); }
+.rd-content .ws-setup-heading h2 { margin: 0; font-size: var(--type-body); font-weight: 600; color: var(--ink); }
+.rd-content .ws-setup-heading > span { font-size: var(--type-detail); color: var(--muted); }
 .rd-content .ws-setup-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
 .rd-content .ws-setup-levels button { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
 .rd-content .ws-setup-levels button:hover { border-color: var(--line-strong); }
 .rd-content .ws-setup-levels button[aria-pressed="true"] { border-color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
-.rd-content .ws-setup-number { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; font-size: 13px; font-weight: 600; }
+.rd-content .ws-setup-number { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; font-size: var(--type-control); font-weight: 600; }
 .rd-content .ws-setup-levels button[aria-pressed="true"] .ws-setup-number { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.rd-content .ws-setup-levels strong { display: block; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; }
-.rd-content .ws-setup-levels small { display: block; margin-top: 3px; font-size: 11px; line-height: 1.4; }
+.rd-content .ws-setup-levels strong { display: block; color: var(--ink); font-size: var(--type-control); font-weight: 600; line-height: 1.4; }
+.rd-content .ws-setup-levels small { display: block; margin-top: 3px; font-size: var(--type-caption); line-height: 1.4; }
 .rd-content .ws-setup-panel > h2 { margin: 0 0 14px; font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.5px; color: var(--ink); }
-.rd-content .ws-setup-panel > p, .rd-content .ws-setup-panel > ol { font-size: 13px; line-height: 1.7; color: var(--muted); }
+.rd-content .ws-setup-panel > p, .rd-content .ws-setup-panel > ol { font-size: var(--type-control); line-height: 1.7; color: var(--muted); }
 .rd-content .ws-setup-panel > ol { padding-left: 20px; margin: 20px 0; }
 .rd-content .ws-setup-panel li + li { margin-top: 10px; }
-.rd-content .ws-setup-access { margin-top: 16px; font-size: 12px; }
+.rd-content .ws-setup-access { margin-top: 16px; font-size: var(--type-detail); }
 .rd-content .ws-research-actions button:disabled { opacity: .65; cursor: progress; }
 .rd-content .ws-copilot .ws-copilot-hero {
   grid-template-columns: minmax(0, 1.2fr) minmax(280px, .85fr);
@@ -1752,47 +1775,47 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-research-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; justify-content: space-between; margin-bottom: 16px; }
 .rd-content .ws-research-heading h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.4px; color: var(--ink); }
-.rd-content .ws-research-heading > span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 11px; color: var(--muted); }
+.rd-content .ws-research-heading > span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: var(--type-caption); color: var(--muted); }
 .rd-content .ws-research-assistants { min-width: 0; padding: 0; margin: 0; border: 0; }
-.rd-content .ws-research-assistants legend { margin-bottom: 10px; padding: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+.rd-content .ws-research-assistants legend { margin-bottom: 10px; padding: 0; font-size: var(--type-control); font-weight: 600; color: var(--ink); }
 .rd-content .ws-assistant-groups { display: inline-flex; gap: 3px; padding: 3px; margin-bottom: 12px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--line); }
-.rd-content .ws-assistant-groups button { min-height: 32px; padding: 4px 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.rd-content .ws-assistant-groups button { min-height: 32px; padding: 4px 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); font: inherit; font-size: var(--type-detail); cursor: pointer; }
 .rd-content .ws-assistant-groups button[aria-pressed="true"] { background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: 0 1px 3px #00000008; }
 .rd-content .ws-assistant-grid { display: flex; flex-wrap: wrap; gap: 7px; }
-.rd-content .ws-assistant-choice { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 500; line-height: 1.25; cursor: pointer; transition: border-color .12s, background .12s; }
+.rd-content .ws-assistant-choice { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: var(--type-detail); font-weight: 500; line-height: 1.25; cursor: pointer; transition: border-color .12s, background .12s; }
 .rd-content .ws-assistant-choice:hover { border-color: var(--line-strong); background: var(--surface2); }
 .rd-content .ws-assistant-choice[data-selected="true"] { border-color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: inset 0 0 0 1px var(--accent-ink); }
 .rd-content .ws-assistant-choice:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 .rd-content .ws-assistant-logo { display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; padding: 2px; border-radius: 5px; background: #fff; }
 .rd-content .ws-assistant-logo img { width: 18px; height: 18px; object-fit: contain; }
-.rd-content .ws-research-picker > p.ws-assistant-hint { min-height: 0; margin: 10px 0 16px; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.rd-content .ws-research-question > label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
-.rd-content .ws-research-question > label span { font-size: 11px; font-weight: 400; color: var(--muted); }
-.rd-content #copilot-question { display: block; width: 100%; height: auto; min-height: 86px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface2); color: var(--ink); font: inherit; font-size: 13px; line-height: 1.6; }
+.rd-content .ws-research-picker > p.ws-assistant-hint { min-height: 0; margin: 10px 0 16px; font-size: var(--type-detail); line-height: 1.6; color: var(--muted); }
+.rd-content .ws-research-question > label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: var(--type-control); font-weight: 600; color: var(--ink); }
+.rd-content .ws-research-question > label span { font-size: var(--type-caption); font-weight: 400; color: var(--muted); }
+.rd-content #copilot-question { display: block; width: 100%; height: auto; min-height: 86px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface2); color: var(--ink); font: inherit; font-size: var(--type-field); line-height: 1.6; }
 .rd-content .ws-research-question textarea::placeholder { color: var(--muted); opacity: .85; }
 .rd-content .ws-research-question textarea:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .rd-content .ws-research-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-.rd-content .ws-research-presets button { min-height: 30px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+.rd-content .ws-research-presets button { min-height: 30px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted); font: inherit; font-size: var(--type-caption); cursor: pointer; }
 .rd-content .ws-research-presets button:hover { color: var(--ink); border-color: var(--line-strong); }
 .rd-content .ws-research-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 22px; }
-.rd-content .ws-research-actions > button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--ink); border-radius: 8px; background: var(--ink); color: var(--surface); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.rd-content .ws-research-actions > a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--accent-ink); font-size: 13px; font-weight: 500; text-decoration: none; }
+.rd-content .ws-research-actions > button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--ink); border-radius: 8px; background: var(--ink); color: var(--surface); font: inherit; font-size: var(--type-control); font-weight: 600; cursor: pointer; }
+.rd-content .ws-research-actions > a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--accent-ink); font-size: var(--type-control); font-weight: 500; text-decoration: none; }
 .rd-content .ws-research-actions > a:hover { text-decoration: underline; }
-.rd-content .ws-research-picker > p.ws-research-feedback { margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
-.rd-content .ws-research-picker .ws-copilot-disclosure > summary { font-size: 12px; }
+.rd-content .ws-research-picker > p.ws-research-feedback { margin: 12px 0 0; font-size: var(--type-caption); line-height: 1.6; color: var(--muted); }
+.rd-content .ws-research-picker .ws-copilot-disclosure > summary { font-size: var(--type-detail); }
 .rd-content .ws-research-brief { padding: 26px 24px; background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; }
-.rd-content .ws-research-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
+.rd-content .ws-research-eyebrow { font-size: var(--type-caption); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
 .rd-content .ws-research-brief > h2 { margin: 12px 0 24px; max-width: 20ch; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; letter-spacing: -.8px; font-weight: 600; color: var(--ink); }
 .rd-content .ws-research-brief ol { display: flex; flex-direction: column; gap: 16px; padding: 0; margin: 0; list-style: none; }
 .rd-content .ws-research-brief li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; }
-.rd-content .ws-research-brief li > span { padding-top: 2px; font-family: var(--font-geist-mono), monospace; font-size: 12px; color: var(--accent-ink); }
-.rd-content .ws-research-brief h3 { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: var(--ink); }
-.rd-content .ws-research-brief li p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--muted); }
+.rd-content .ws-research-brief li > span { padding-top: 2px; font-family: var(--font-geist-mono), monospace; font-size: var(--type-detail); color: var(--accent-ink); }
+.rd-content .ws-research-brief h3 { margin: 0 0 5px; font-size: var(--type-body); font-weight: 600; color: var(--ink); }
+.rd-content .ws-research-brief li p { margin: 0; font-size: var(--type-control); line-height: 1.65; color: var(--muted); }
 .rd-content .ws-research-brief-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
-.rd-content .ws-research-brief-links > span { width: 100%; font-size: 11px; color: var(--muted); }
-.rd-content .ws-research-brief-links a { font-size: 13px; font-weight: 500; color: var(--accent-ink); text-decoration: none; }
+.rd-content .ws-research-brief-links > span { width: 100%; font-size: var(--type-caption); color: var(--muted); }
+.rd-content .ws-research-brief-links a { font-size: var(--type-control); font-weight: 500; color: var(--accent-ink); text-decoration: none; }
 .rd-content .ws-research-brief-links a:hover { text-decoration: underline; }
-.rd-content .ws-research-brief .ws-research-footnote { margin: 18px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.rd-content .ws-research-brief .ws-research-footnote { margin: 18px 0 0; font-size: var(--type-caption); line-height: 1.6; color: var(--muted); }
 @media (max-width: 960px) {
   .rd-content .ws-copilot .ws-copilot-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .rd-content .ws-research-brief > h2 { max-width: 24ch; }
@@ -1800,11 +1823,11 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 @media (max-width: 480px) {
   .rd-content .ws-setup-levels { gap: 6px; }
   .rd-content .ws-setup-levels button { align-items: flex-start; flex-direction: column; gap: 8px; padding: 10px 9px; }
-  .rd-content .ws-setup-levels strong { font-size: 12px; }
-  .rd-content .ws-setup-levels small { font-size: 11px; }
+  .rd-content .ws-setup-levels strong { font-size: var(--type-detail); }
+  .rd-content .ws-setup-levels small { font-size: var(--type-caption); }
   .rd-content .ws-research-picker { padding: 16px; }
   .rd-content .ws-assistant-grid { gap: 6px; }
-  .rd-content .ws-assistant-choice { min-height: 44px; font-size: 12px; }
+  .rd-content .ws-assistant-choice { min-height: 44px; font-size: var(--type-detail); }
   .rd-content .ws-research-presets button { min-height: 34px; }
   .rd-content .ws-research-brief { padding: 24px 20px; }
 }
@@ -1816,7 +1839,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 
 .rd-content .ws-copilot-label {
   margin: 24px 0 10px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1837,14 +1860,14 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   cursor: pointer;
 }
 .rd-content .ws-agent-chip:hover {
   border-color: var(--line-strong);
 }
 .rd-content .ws-agent-chip small {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--dim);
 }
 .rd-content .ws-agent-mark {
@@ -1860,12 +1883,12 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-chat-alternatives { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .rd-content .ws-chat-alternatives .ws-copilot-label { margin: 0 0 10px; }
-.rd-content .ws-chat-alternatives .ws-copilot-label span { margin-left: 8px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.rd-content .ws-chat-alternatives .ws-copilot-label span { margin-left: 8px; font-size: var(--type-detail); text-transform: none; letter-spacing: 0; }
 .rd-content .ws-install-details { margin-top: 16px; }
-.rd-content .ws-install-details > summary { font-size: 12px; }
+.rd-content .ws-install-details > summary { font-size: var(--type-detail); }
 .rd-content .ws-copilot-resources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 28px; }
 .rd-content .ws-copilot-resources > details { min-width: 0; padding: 4px 0 12px; border-top: 1px solid var(--line); }
-.rd-content .ws-copilot-resources summary { min-height: 44px; padding: 12px 0; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.rd-content .ws-copilot-resources summary { min-height: 44px; padding: 12px 0; font-size: var(--type-body); font-weight: 500; color: var(--ink); cursor: pointer; }
 .rd-content .ws-copilot-resources summary::marker { color: var(--muted); }
 .rd-content .ws-copilot-resources .ws-copilot-examples,
 .rd-content .ws-copilot-resources .ws-copilot-sources { grid-template-columns: minmax(0, 1fr); }
@@ -1885,7 +1908,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .ws-terminal-head {
   padding: 8px 14px;
   border-bottom: 1px solid var(--line);
-  font-size: 11px;
+  font-size: var(--type-caption);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--dim);
@@ -1898,7 +1921,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   overflow: hidden;
   padding: 16px 18px;
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   line-height: 1.65;
   color: var(--ink);
 }
@@ -1908,7 +1931,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .ws-t-ink { color: var(--ink); }
 .rd-content .ws-t-body { color: var(--muted); }
 .rd-content .ws-t-dim { color: var(--dim); }
-.rd-content .ws-t-note { font-size: 11px; color: var(--dim); }
+.rd-content .ws-t-note { font-size: var(--type-caption); color: var(--dim); }
 .rd-content .ws-t-prompt { margin-right: 8px; color: var(--accent-ink); }
 .rd-content .ws-t-usd { color: var(--accent-ink); }
 .rd-content .ws-t-pos { font-weight: 500; color: var(--pos); }
@@ -1931,7 +1954,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-copilot-block h2 {
   margin: 0 0 6px;
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 500;
   color: var(--ink);
 }
@@ -1952,7 +1975,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .ws-copilot-q {
   margin: 0;
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   color: var(--ink);
 }
 .rd-content .ws-copilot-q::before {
@@ -1961,33 +1984,33 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-copilot-a {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   line-height: 1.5;
   color: var(--muted);
 }
 .rd-content .ws-copilot-sources strong {
   display: block;
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 500;
   color: var(--ink);
 }
 .rd-content .ws-copilot-sources span {
   display: block;
   margin-top: 3px;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   line-height: 1.5;
   color: var(--muted);
 }
 .rd-content .ws-copilot-note {
   max-width: 72ch;
   margin: 16px 0 0;
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.55;
   color: var(--dim);
 }
 .rd-content .ws-copilot-note code {
   font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 @media (max-width: 960px) {
   .rd-content .ws-copilot-hero,
@@ -2017,7 +2040,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   padding: 0;
 }
 .rd-content .rd-office-copy > span {
-  font-size: 11px;
+  font-size: var(--type-caption);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--dim);
@@ -2032,7 +2055,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .rd-office-copy p {
   max-width: 40ch;
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -2044,7 +2067,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-radius: 999px;
   background: var(--accent);
   color: #ffffff;
-  font-size: 13px;
+  font-size: var(--type-control);
   font-weight: 500;
   cursor: pointer;
 }
@@ -2052,7 +2075,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background: var(--accent-ink);
 }
 .rd-content .rd-office-copy small {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--dim);
 }
 .rd-content .rd-office-art {
@@ -2092,7 +2115,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   padding-top: 9px;
   padding-bottom: 9px;
   background: var(--surface2);
-  font-size: 11px;
+  font-size: var(--type-caption);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--dim);
@@ -2104,7 +2127,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .ws-stipend-row {
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   text-decoration: none;
 }
 .rd-content .ws-stipend-row:hover {
@@ -2140,11 +2163,11 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 .rd-content .ws-stipend-who small {
   display: block;
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   color: var(--dim);
 }
 .rd-content .ws-stipend-amount {
-  font-size: 15px;
+  font-size: var(--type-body);
   font-weight: 500;
   color: var(--ink);
 }
@@ -2174,7 +2197,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-reconcile h2 {
   margin: 10px 0 4px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2187,7 +2210,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   gap: 16px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .rd-content .ws-reconcile-row strong {
@@ -2197,7 +2220,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-reconcile-row a {
   text-align: right;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
   color: var(--accent-ink);
 }
 .rd-content .ws-reconcile-sum {
@@ -2246,7 +2269,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   max-width: 120ch;
   text-wrap: pretty;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -2255,7 +2278,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   flex-wrap: wrap;
   gap: 4px 16px;
   margin-top: 10px !important;
-  font-size: 12.5px;
+  font-size: var(--type-detail);
 }
 .rd-content .ws-org-links a {
   color: var(--accent-ink);
@@ -2277,7 +2300,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   padding: 10px 16px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-control);
   text-decoration: none;
 }
 .rd-content .ws-org-row:first-child {
@@ -2298,14 +2321,14 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   display: block;
   overflow: hidden;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.45;
   color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .rd-content .ws-org-row-meta {
-  font-size: 12px;
+  font-size: var(--type-detail);
   color: var(--dim);
 }
 .rd-content .ws-org-row > span:last-child {
@@ -2401,7 +2424,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-custody p {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -2430,7 +2453,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   gap: 16px;
   padding: 8px 0;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .rd-content .ws-position dl > div:first-child {
   border-top: 0;
@@ -2444,7 +2467,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-position > p {
   margin: 10px 0 4px;
-  font-size: 12px;
+  font-size: var(--type-detail);
   line-height: 1.55;
   color: var(--dim);
 }
@@ -2460,7 +2483,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 
 /* ---------- Controls: one size, one radius, one border, everywhere ----------
    Fields (inputs, selects) are 36px, radius 8, hairline border, surface
-   background, 13px text. A field wrapped in a box (.ws-field: the table
+   background, responsive field text. A field wrapped in a box (.ws-field: the table
    search, the explorer search) draws the box, and the input inside it is
    bare. Toolbar buttons match the field height. These selectors outrank the
    legacy rules in workspace.css and redesign.css. Participate selects and
@@ -2476,7 +2499,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background-color: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-field);
   line-height: 34px;
   box-shadow: none;
 }
@@ -2498,7 +2521,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background-color: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-field);
   box-shadow: none;
 }
 .rd-content :is(input, select, textarea)::placeholder {
@@ -2521,7 +2544,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   border-radius: 8px;
   background: var(--surface);
   color: var(--dim);
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .rd-content .ws-field:focus-within {
   outline: 2px solid var(--accent);
@@ -2545,7 +2568,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-field);
   line-height: normal;
   box-shadow: none;
   outline: none;
@@ -2557,7 +2580,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   box-sizing: border-box;
   height: 36px;
   padding: 0 16px;
-  font-size: 13px;
+  font-size: var(--type-control);
   line-height: 34px;
 }
 .rd-content .ws-table-facets select {
@@ -2569,7 +2592,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   min-height: 30px;
   padding: 0 26px 0 10px;
   line-height: 28px;
-  font-size: 12.5px;
+  font-size: var(--type-field);
 }
 .rd-content .ws-table-footer button {
   width: 30px;
@@ -2587,11 +2610,11 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   min-height: 48px;
   padding: 12px 16px;
   border-radius: 5px 5px 0 0;
-  font-size: 15px;
+  font-size: var(--type-body);
   line-height: 1.4;
   color: var(--muted);
 }
-.rd-content .ws-status-tabs span { font-size: 12px; }
+.rd-content .ws-status-tabs span { font-size: var(--type-detail); }
 .rd-content .ws-status-tabs button[aria-pressed="true"],
 .rd-content .ws-catalog-tabs [aria-current],
 .rd-content .ws-catalog-tabs [aria-pressed="true"] {
@@ -2602,8 +2625,8 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 }
 .rd-content .ws-status-tabs button:focus-visible,
 .rd-content .ws-catalog-tabs :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.rd-content .ws-grant-name { min-width: 220px; font-size: 15px; line-height: 1.5; }
-.rd-content .ws-grantee { font-size: 12px; line-height: 1.5; }
+.rd-content .ws-grant-name { min-width: 220px; font-size: var(--type-body); line-height: 1.5; }
+.rd-content .ws-grantee { font-size: var(--type-detail); line-height: 1.5; }
 /* Tab rows never push their controls out of the column. */
 .rd-content .ws-catalog-tabs {
   flex-wrap: wrap;
@@ -2647,7 +2670,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   .rd-content .ws-pipeline span {
     font-size: 16px;
   }
-  .rd-content .ws-status-tabs span { font-size: 13px; }
+  .rd-content .ws-status-tabs span { font-size: var(--type-control); }
   .rd-content .ws-pipeline a { min-height: 48px; }
   .rd-content .ws-filter-panel button {
     min-height: 44px;
@@ -2681,7 +2704,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   background: var(--accent);
 }
 .rd-content .ws-earnings small {
-  font-size: 10px;
+  font-size: var(--type-label);
   color: var(--dim);
   white-space: nowrap;
 }
@@ -2709,7 +2732,7 @@ a.rd-treasury-pool:hover .rd-treasury-name {
     font-size: 24px;
   }
   .rd-content .oz-stat p:first-of-type {
-    font-size: 10.5px;
+    font-size: var(--type-label);
   }
   /* Fields at 16px: iOS zooms into anything smaller on focus. */
   .rd-content
@@ -2825,4 +2848,4 @@ a.rd-treasury-pool:hover .rd-treasury-name {
 @media(prefers-reduced-motion:reduce) { .rd-test-category-trigger > svg:last-child { transition:none; } }
 
 /* Public read-only modules. */
-.rd-nav-beta{font-size:9px;line-height:1.4;padding:2px 5px;border:1px solid var(--line-strong);border-radius:4px;color:var(--muted);font-weight:500;flex-shrink:0}
+.rd-nav-beta{font-size:var(--type-label);line-height:1.4;padding:2px 5px;border:1px solid var(--line-strong);border-radius:4px;color:var(--muted);font-weight:500;flex-shrink:0}
