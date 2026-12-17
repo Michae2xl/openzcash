@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Q4_QUESTIONS, q4ProposalHref } from "@/lib/coinholder/q4-live";
 import { ACTIVE_CYCLE, cycleHref, Q4_ANNOUNCED_AT, roundParam } from "@/lib/coinholder/cycles";
 import { Q4Dashboard } from "./q4-dashboard";
 import { CycleTab, PendingCycle } from "../cycle-view";
@@ -21,16 +23,34 @@ export const metadata = pageMetadata({
 // Activity archives only exist for Q3; other historical rounds remain in Results and Verify.
 const ARCHIVED_ROUND = { id: "q3-2026", label: "Q3 2026" };
 
+function hasActivity(now = Date.now()) {
+  return ACTIVE_CYCLE.id === "q4-2026" && now >= Date.parse(Q4_ANNOUNCED_AT);
+}
+
 async function currentActivity() {
-  if (ACTIVE_CYCLE.id !== "q4-2026" || Date.now() < Date.parse(Q4_ANNOUNCED_AT)) return null;
+  if (!hasActivity()) return null;
   const { readQ4Activity } = await import("@/lib/coinholder/q4-activity");
   return readQ4Activity();
 }
 
 export default async function CoinholderActivityPage({ searchParams }: {
-  searchParams: Promise<{ round?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const id = roundParam((await searchParams).round);
+  const params = await searchParams;
+  const id = roundParam(params.round);
+  // Preserve shared links from before the activity and proposal views merged.
+  if ((!id || id === "q4-2026") && hasActivity()) {
+    const slug = roundParam(params.proposal);
+    const question = Q4_QUESTIONS.find(q => String(q.issue ?? "fpf") === slug);
+    if (question) {
+      const rest = new URLSearchParams();
+      for (const [key, values] of Object.entries(params)) {
+        if (values === undefined || key === "round" || key === "proposal") continue;
+        for (const value of Array.isArray(values) ? values : [values]) rest.append(key, value);
+      }
+      redirect(q4ProposalHref(question) + (rest.size ? "?" + rest.toString() : ""));
+    }
+  }
   const archived = id === ARCHIVED_ROUND.id;
   const current = archived ? ARCHIVED_ROUND.id : ACTIVE_CYCLE.id;
   const navigation = <RoundTabsNav current={current}>

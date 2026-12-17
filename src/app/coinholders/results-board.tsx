@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { IconSearch } from "@/components/icons";
 import { proposalVerifyHref } from "@/lib/coinholder/proposal-decision";
 import type {
   BallotOption,
@@ -18,16 +19,18 @@ import {
   formatZec,
   groupByOutcome,
 } from "@/lib/coinholder/derive";
-import { ResultBar, ResultHeader, voteOptions } from "./result-bar";
+import { ResultBar, ResultComparison, ResultHeader, ResultMode, voteOptions } from "./result-bar";
 import results from "./result-bar.module.css";
 import styles from "./coinholders.module.css";
 
-type Sort = "amount" | "approval" | "turnout" | "name";
+type Sort = "volume" | "amount" | "approval" | "turnout" | "name" | "ballot";
 const SORT_LABEL: Record<Sort, string> = {
+  volume: "Most ZEC",
   amount: "Requested amount",
   approval: "Approval share",
   turnout: "ZEC for or against",
   name: "Name",
+  ballot: "Ballot order",
 };
 /** Below this share of the votes for or against, the lower-amount option is not called out. */
 const LOWER_SIGNAL = 0.05;
@@ -92,39 +95,96 @@ function VoteBar({ tally, ballot }: { tally: Tally; ballot: BallotOption[] }) {
   );
 }
 
-function FinalBar({ tally, title }: { tally: Tally; title: string }) {
-  const share = approvalShare(tally);
+function FinalRow({ p, roundId, compare }: { p: RoundProposal; roundId: string; compare: boolean }) {
+  const [open, setOpen] = useState(false);
+  const { tally } = p;
+  const values = tally && voteOptions.map(({ key }) => tally[key] ?? 0);
+  const share = tally && approvalShare(tally);
+  const outcome = OUTCOME_LABEL[p.outcome];
+  const action = p.notes?.length ? "Notes" : "Sources";
   return (
-    <ResultBar proposal={title} options={voteOptions} unit="ZEC"
-      values={voteOptions.map(({ key }) => tally[key] ?? 0)}>
-      <p>{share === null ? "No votes for or against" :
-        <>Approval excluding abstentions <strong>{formatPct(share)}</strong> of {formatZec(decidedZec(tally), 3)} ZEC</>}
-      </p>
-    </ResultBar>
+    <li className={results.row}>
+      <div className={results.proposal}>
+        <div className={results.identity}>
+          <span className={results.number} title="Ballot number">#{p.question}</span>
+          <div className={results.description}>
+            <Link className={styles.proposalLink} href={proposalVerifyHref(roundId, p.id)} prefetch={false}>
+              {p.title}
+            </Link>
+            <div className={results.meta}>
+              <span>{p.applicant ?? p.summary}</span>
+              {p.notes?.length || p.links.length ? (
+                <button type="button" aria-expanded={open} aria-label={`${outcome} · ${action} for ${p.title}`}
+                  title={p.notes?.length ? "Notes and sources" : "Sources"} onClick={() => setOpen(!open)}>
+                  {outcome}
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
+                    <path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                </button>
+              ) : <span>{outcome}</span>}
+            </div>
+            {open && <>
+              {p.notes?.map(note => <p key={note} className={styles.note}>{note}</p>)}
+              <div className={results.meta}><Sources p={p} /></div>
+            </>}
+          </div>
+        </div>
+        <Notices p={p} />
+      </div>
+      <div className={results.amount}>
+        <span className="sr-only">Requested </span>
+        {p.requestedUsdCents === null ? "—" : usd(p.requestedUsdCents)}
+        {p.requestedNote && <small>{p.requestedNote}</small>}
+      </div>
+      {compare ? <ResultComparison values={values} unit="ZEC" /> : (
+        <ResultBar proposal={p.title} options={voteOptions} unit="ZEC" values={values}>
+          {tally && <p>{share === null ? "No votes for or against" :
+            <>Approval excluding abstentions <strong>{formatPct(share)}</strong> of {formatZec(decidedZec(tally), 3)} ZEC</>}
+          </p>}
+        </ResultBar>
+      )}
+    </li>
   );
+}
+
+function Sources({ p }: { p: RoundProposal }) {
+  return p.links.map(l => (
+    <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
+      {l.label} ↗
+    </a>
+  ));
+}
+
+function Notices({ p }: { p: RoundProposal }) {
+  return <>
+    {p.correction ? (
+      <p className={styles.dispute}>
+        <strong>Result corrected.</strong> {p.correction.text}{" "}
+        <a href={p.correction.href} target="_blank" rel="noreferrer">FPF&apos;s reply ↗</a>
+      </p>
+    ) : null}
+    {p.dispute ? (
+      <p className={styles.dispute}>
+        <strong>Result disputed on the forum.</strong> {p.dispute.by} argued that, {p.dispute.text}{" "}
+        <a href={p.dispute.href} target="_blank" rel="noreferrer">Read the post ↗</a>
+      </p>
+    ) : null}
+  </>;
 }
 
 function Row({
   p,
   ballot,
   showAmount,
-  compact,
   roundId,
 }: {
   p: RoundProposal;
   ballot: BallotOption[];
   showAmount: boolean;
-  compact: boolean;
   roundId: string;
 }) {
-  const [notesOpen, setNotesOpen] = useState(false);
-  const sources = p.links.map((l) => (
-    <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-      {l.label} ↗
-    </a>
-  ));
   return (
-    <li className={compact ? `${styles.row} ${results.row}` : styles.row} data-amount={(!compact && showAmount) || undefined}>
+    <li className={styles.row} data-amount={showAmount || undefined}>
       <div className={styles.rowTitle}>
         <span className={`${styles.dot} ${styles[`o_${p.outcome}`]}`} title={OUTCOME_LABEL[p.outcome]} aria-hidden />
         <div className={styles.rowText}>
@@ -134,64 +194,45 @@ function Row({
             ) : null}
             <Link href={proposalVerifyHref(roundId, p.id)} className={styles.proposalLink}>{p.title}</Link>
           </p>
-          <div className={compact ? results.meta : styles.applicant}>
+          <div className={styles.applicant}>
             <span className="sr-only">
               Outcome: {OUTCOME_LABEL[p.outcome]}.{" "}
             </span>
             <span>{p.applicant ?? p.summary ?? ""}</span>
-            {compact && <>
-              {p.notes?.length ? <button type="button" aria-expanded={notesOpen}
-                aria-label={`Notes for ${p.title}`} onClick={() => setNotesOpen(!notesOpen)}>
-                Notes <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden><path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
-              </button> : null}
-              {sources}
-            </>}
           </div>
-          {(!compact || notesOpen) && p.notes?.map((n) => (
+          {p.notes?.map((n) => (
             <p key={n} className={styles.note}>
               {n}
             </p>
           ))}
-          {p.correction ? (
-            <p className={styles.dispute}>
-              <strong>Result corrected.</strong> {p.correction.text}{" "}
-              <a href={p.correction.href} target="_blank" rel="noreferrer">FPF&apos;s reply ↗</a>
-            </p>
-          ) : null}
-          {p.dispute ? (
-            <p className={styles.dispute}>
-              <strong>Result disputed on the forum.</strong> {p.dispute.by} argued that, {p.dispute.text}{" "}
-              <a href={p.dispute.href} target="_blank" rel="noreferrer">Read the post ↗</a>
-            </p>
-          ) : null}
+          <Notices p={p} />
         </div>
       </div>
       {showAmount ? (
         <p className={styles.amount}>
-          {compact && <span className="sr-only">Requested </span>}
           {p.requestedUsdCents === null ? "·" : usd(p.requestedUsdCents)}
-          {(!compact || p.requestedNote || p.requestedUsdCents === null) && <small>
+          <small>
             {p.requestedNote ??
               (p.requestedUsdCents === null ? "no request" : "requested")}
-          </small>}
+          </small>
         </p>
       ) : null}
-      {compact && p.tally ? <FinalBar tally={p.tally} title={p.title} /> : p.tally ? (
+      {p.tally ? (
         <VoteBar tally={p.tally} ballot={ballot} />
       ) : (
         <p className={`${styles.vote} ${styles.voteMissing}`}>
           No tally published.
         </p>
       )}
-      {!compact && <p className={styles.rowLinks}>
+      <p className={styles.rowLinks}>
         <Link href={proposalVerifyHref(roundId, p.id)}>Tally & decision →</Link>
-        {sources}
-      </p>}
+        <Sources p={p} />
+      </p>
     </li>
   );
 }
 
-/** Filter by outcome, search and sort in one quiet row; groups keep the order of the results post (funded first). */
+/** Q3 compares all proposals in one list. Earlier rounds retain their published outcome groups. */
 export function ResultsBoard({
   proposals,
   ballot,
@@ -201,21 +242,25 @@ export function ResultsBoard({
   ballot: BallotOption[];
   roundId: string;
 }) {
-  const [filter, setFilter] = useState<Outcome | "all">("all");
-  const [sort, setSort] = useState<Sort>("amount");
-  const [query, setQuery] = useState("");
   const compact = roundId === "q3-2026";
+  const [filter, setFilter] = useState<Outcome | "all">("all");
+  const [compare, setCompare] = useState(false);
+  const [sort, setSort] = useState<Sort>(compact ? "volume" : "amount");
+  const [query, setQuery] = useState("");
   const hasTallies = proposals.some((p) => p.tally);
   const showAmount = proposals.some((p) => p.requestedUsdCents !== null);
   const sorts = (Object.keys(SORT_LABEL) as Sort[]).filter(
     (s) =>
+      (compact || (s !== "volume" && s !== "ballot")) &&
       (showAmount || s !== "amount") &&
-      (hasTallies || (s !== "approval" && s !== "turnout")),
+      (hasTallies || (s !== "volume" && s !== "approval" && s !== "turnout")),
   );
   // The list follows what the select shows: a sort this round cannot offer falls back to the first one it can.
   const activeSort = sorts.includes(sort) ? sort : sorts[0];
   const sorted = useMemo(() => {
     const key = (p: RoundProposal): number | string => {
+      if (activeSort === "volume") return -(p.tally ? castZec(p.tally) : -1);
+      if (activeSort === "ballot") return p.question ?? 0;
       if (activeSort === "name") return p.title.toLowerCase();
       if (activeSort === "amount") return -(p.requestedUsdCents ?? -1);
       if (activeSort === "approval")
@@ -229,15 +274,62 @@ export function ResultsBoard({
     });
   }, [proposals, activeSort]);
   const q = query.trim().toLowerCase();
-  const matches = (p: RoundProposal) =>
-    !q || `${p.title} ${p.applicant ?? ""}`.toLowerCase().includes(q);
-  const groups = groupByOutcome(sorted.filter(matches))
-    .filter((g) => filter === "all" || g.outcome === filter);
-  const shown = groups.reduce((n, g) => n + g.rows.length, 0);
+  const exactNumber = compact && /^#\d+$/.test(q);
+  const rows = sorted.filter(p => {
+    if (filter !== "all" && p.outcome !== filter) return false;
+    if (exactNumber) return `#${p.question}` === q;
+    const number = compact ? `#${p.question} ` : "";
+    return !q || `${number}${p.title} ${p.applicant ?? ""}`.toLowerCase().includes(q);
+  });
+  const shown = rows.length;
   const counts = groupByOutcome(proposals).map((g) => ({
     outcome: g.outcome,
     n: g.rows.length,
   }));
+
+  if (compact) {
+    return <>
+      <p className={results.caption} role="status">
+        <span>{shown !== proposals.length && `${shown} of `}{proposals.length} proposals</span>
+        Percentages include abstentions. Approval excludes them.
+      </p>
+      <div className={results.controls}>
+        <label className={results.search}>
+          <IconSearch />
+          <input type="search" aria-label="Search proposals or applicants"
+            placeholder="Proposal, number or applicant" value={query} onChange={e => setQuery(e.target.value)} />
+        </label>
+        <label className={results.filter}>
+          <select aria-label="Filter by outcome" value={filter} onChange={e => setFilter(e.target.value as Outcome | "all")}>
+            <option value="all">All outcomes</option>
+            {counts.map(c => <option key={c.outcome} value={c.outcome}>{OUTCOME_LABEL[c.outcome]} ({c.n})</option>)}
+          </select>
+        </label>
+        <label className={results.sort}>
+          <span>Sort by</span>
+          <select aria-label="Sort by" value={activeSort} onChange={e => setSort(e.target.value as Sort)}>
+            {sorts.map(s => <option key={s} value={s}>{SORT_LABEL[s]}</option>)}
+          </select>
+        </label>
+        <ResultMode compare={compare} onChange={setCompare} />
+      </div>
+      {shown ? (
+        <div className={`${results.board} ${compare ? results.compare : ""}`} data-unit="ZEC">
+          <ResultHeader unit="ZEC" compare={compare} sort={activeSort} onSort={setSort} />
+          <ul className={styles.list} aria-label="Proposals">
+            {rows.map(p => <FinalRow key={p.id} p={p} roundId={roundId} compare={compare} />)}
+          </ul>
+        </div>
+      ) : (
+        <p className={styles.boardEmpty}>
+          No proposals match.{" "}
+          <button type="button" className={styles.boardButton} onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button>
+        </p>
+      )}
+    </>;
+  }
+
+  const groups = groupByOutcome(rows);
   const chips = counts.length > 1;
   // A poll (no money asked) is made of questions, not proposals.
   const noun = showAmount ? "proposals" : "questions";
@@ -304,7 +396,7 @@ export function ResultsBoard({
             </label>
           ) : null}
         </div>
-        {hasTallies && !compact ? (
+        {hasTallies ? (
           <div className={styles.boardFoot}>
             <ul className={styles.voteLegend} aria-label="Vote bar legend">
               {ballot.map((o) => (
@@ -325,18 +417,13 @@ export function ResultsBoard({
           </div>
         ) : null}
       </div>
-      {compact && <p className={results.caption} role="status">
-        {shown !== proposals.length && <span>{shown} of {proposals.length} proposals</span>}
-        Bars show all ZEC cast. Approval excludes abstentions.
-      </p>}
       {shown === 0 ? (
         <p className={styles.boardEmpty}>
           No {showAmount ? "proposal" : "question"} matches
           {q ? ` “${query.trim()}”` : " this filter"}.
         </p>
       ) : null}
-      {shown > 0 && <div className={compact ? results.board : undefined}>
-        {compact && hasTallies && <ResultHeader />}
+      {shown > 0 && <div>
         {groups.map((g) => (
           <section
             key={g.outcome}
@@ -350,7 +437,7 @@ export function ResultsBoard({
             </h3>
             <ul className={styles.list}>
               {g.rows.map((p) => (
-                <Row key={p.id} p={p} ballot={ballot} showAmount={showAmount} compact={compact} roundId={roundId} />
+                <Row key={p.id} p={p} ballot={ballot} showAmount={showAmount} roundId={roundId} />
               ))}
             </ul>
           </section>

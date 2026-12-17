@@ -4,24 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACTIVE_CYCLE, Q4_ANNOUNCED_AT } from "@/lib/coinholder/cycles";
 import { Q4_PARTS, Q4_QUESTIONS, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import ResultsPage from "./results/page";
+import results from "./result-bar.module.css";
 import ActivityPage from "./activity/page";
 import Detail from "./proposals/[number]/page";
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), casts: vi.fn(), tally: vi.fn(), archived: vi.fn(), refresh: vi.fn(), proposals: vi.fn() }));
+const mocks = vi.hoisted(() => ({ push: vi.fn(), read: vi.fn(), casts: vi.fn(), tally: vi.fn(), archived: vi.fn(), refresh: vi.fn(), proposals: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/coinholder/q4-casts", () => ({ readQ4Casts: mocks.casts }));
 vi.mock("@/lib/coinholder/q4-tally", () => ({ readQ4Tally: mocks.tally }));
-vi.mock("next/navigation", async () => {
-  const { useSyncExternalStore } = await import("react");
-  const subscribe = (callback: () => void) => {
-    window.addEventListener("popstate", callback);
-    return () => window.removeEventListener("popstate", callback);
-  };
-  return {
-    useRouter: () => ({ refresh: mocks.refresh }), notFound: vi.fn(),
-    useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
-  };
-});
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: mocks.refresh, push: mocks.push }), notFound: vi.fn(),
+  redirect: (href: string) => { throw new Error("redirect " + href); },
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock("@/lib/coinholder/q4-live-server", () => ({ readQ4Live: mocks.read }));
 vi.mock("@/lib/coinholder/analytics/server", () => ({ readCoinholderDashboard: mocks.archived }));
 vi.mock("@/lib/coinholder/q4-server", () => ({ readQ4: mocks.proposals }));
@@ -35,11 +30,6 @@ const snapshots: Q4LivePart[] = Q4_PARTS.map(({ part, questions }) => ({
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/coinholders/activity?round=q4-2026");
-  const replace = window.history.replaceState.bind(window.history);
-  vi.spyOn(window.history, "replaceState").mockImplementation((...args) => {
-    replace(...args);
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.useFakeTimers();
   vi.setSystemTime(new Date(Q4_ANNOUNCED_AT));
@@ -66,9 +56,10 @@ describe("Compact results", () => {
     expect(document.querySelectorAll("li[id^='part-'] dl")).toHaveLength(0);
     expect(screen.getAllByRole("button", { name: /vote breakdown/ })).toHaveLength(55);
     const trigger = breakdown("#part-1-q1");
-    const swatches = [...key.querySelectorAll("span")];
-    const segments = [...trigger.querySelectorAll<HTMLElement>("span > span")];
+    const swatches = [...key.querySelectorAll("li [aria-hidden]")];
+    const segments = [...trigger.querySelectorAll<HTMLElement>(`.${results.track} > span`)];
     expect(segments.map(el => el.style.width)).toEqual(["25%", "25%", "50%"]);
+    expect(segments.map(el => el.textContent)).toEqual(["25.0%", "25.0%", "50.0%"]);
     expect(segments.every((el, i) => swatches[[0, 2, 3][i]].classList.contains(el.className))).toBe(true);
     fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
@@ -90,7 +81,7 @@ describe("Compact results", () => {
     fireEvent.click(document.body);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-    expect(screen.queryByRole("list", { name: "Vote bar legend" })).toBeNull();
+    expect(screen.getByRole("list", { name: "Vote bar legend" })).toBe(key);
   });
 
   it("keeps Q3 final weights, the corrected result and both percentage bases accessible", async () => {
@@ -129,18 +120,23 @@ describe("Q4 public shares", () => {
     expect(document.querySelector("#part-2-q1 dd span")?.textContent).toBe("2");
     expect(document.querySelector("#part-1-q1 dl")).toBeNull();
     fireEvent.click(breakdown("#part-2-q32"));
-    expect(document.querySelector("#part-1-q1")?.textContent).toContain("4 shares");
-    expect(document.querySelector("#part-2-q1")?.textContent).toContain("5 shares");
+    expect(breakdown("#part-1-q1").getAttribute("aria-label")).toContain("4 shares");
+    expect(breakdown("#part-2-q1").getAttribute("aria-label")).toContain("5 shares");
     expect(document.querySelectorAll("#part-2-q32 dt")).toHaveLength(2);
     expect(view.container.textContent).not.toMatch(/% accept|ZEC for or against|Funded|results check out/);
     const sort = screen.getByRole<HTMLSelectElement>("combobox", { name: /sort/i });
-    expect(sort.value).toBe("amount");
+    expect(sort.selectedOptions[0].textContent).toBe("Most shares");
+    expect(rows().slice(0, 4).map(row => row.id)).toEqual(["part-2-q32", "part-2-q1", "part-2-q2", "part-2-q3"]);
+    fireEvent.change(sort, { target: { value: "amount" } });
     expect(rows().slice(0, 4).map((row) => row.id)).toEqual(["part-1-q16", "part-1-q17", "part-2-q29", "part-2-q1"]);
     fireEvent.change(sort, { target: { value: "name" } });
     expect(rows()[0].textContent).toContain("Any Wallet Kit");
     fireEvent.change(sort, { target: { value: "ballot" } });
     expect(rows()[0].id).toBe("part-1-q1");
     expect(rows()[23].id).toBe("part-2-q1");
+    fireEvent.click(screen.getByRole("button", { name: "Shares" }));
+    expect(rows()[0].id).toBe("part-2-q32");
+    expect(sort.selectedOptions[0].textContent).toBe("Most shares");
   });
 
   it("shows percentages of one proposal's shares, including both reject options and abstentions", async () => {
@@ -154,9 +150,27 @@ describe("Q4 public shares", () => {
     };
     expect(percentages("#part-1-q1")).toEqual(["42.9%", "14.3%", "14.3%", "28.6%"]);
     expect(percentages("#part-1-q2")).toEqual([]);
-    expect(percentages("#part-1-q3")).toEqual([">99.9%", "<0.1%", "0%", "0%"]);
-    expect(percentages("#part-2-q32")).toEqual(["70%", "30%"]);
+    expect(percentages("#part-1-q3")).toEqual([">99.9%", "<0.1%", "0.0%", "0.0%"]);
+    expect(percentages("#part-2-q32")).toEqual(["70.0%", "30.0%"]);
     expect(document.querySelector("#part-2-q32 a")?.getAttribute("href")).toBe("/coinholders/proposals/fpf");
+  });
+
+  it("keeps small segments proportional and moves their percentages below narrow bars", async () => {
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private notify: (entries: { contentRect: { width: number } }[]) => void) {}
+      observe() { this.notify([{ contentRect: { width: 300 } }]); }
+      disconnect() {}
+    });
+    mocks.read.mockResolvedValueOnce([{ ...snapshots[0], counts: { ...snapshots[0].counts,
+      1: [7, 0, 1, 5],
+    } }, snapshots[1]]);
+    render(await ResultsPage(params()));
+    const bar = breakdown("#part-1-q1");
+    const segments = bar.querySelectorAll<HTMLElement>(`.${results.track} > span`);
+    expect(segments).toHaveLength(3);
+    expect(parseFloat(segments[1].style.width)).toBeCloseTo(100 / 13);
+    expect([...segments].map(el => el.textContent)).toEqual(["53.8%", "", "38.5%"]);
+    expect(bar.querySelector(`.${results.tiny}`)?.textContent).toBe("7.7%");
   });
 
   it("keeps the selected breakdown current across refresh and dismisses it on filtering", async () => {
@@ -167,26 +181,37 @@ describe("Q4 public shares", () => {
       ...snapshots[1].counts, 1: [3, 1, 0, 0],
     } }]);
     view.rerender(await ResultsPage(params()));
-    expect(trigger.textContent).toContain("4 shares");
-    expect(document.querySelector("#part-2-q1 dd small")?.textContent).toBe("75%");
+    expect(trigger.getAttribute("aria-label")).toContain("4 shares");
+    expect(document.querySelector("#part-2-q1 dd small")?.textContent).toBe("75.0%");
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "#126" } });
     expect(document.querySelector("#part-2-q1")).toBeNull();
-    expect(screen.queryByText("75%")).toBeNull();
+    expect(screen.queryByLabelText("Revealed shares by option")).toBeNull();
   });
 
-  it("compares shares with consistent columns and keeps the FPF exception distinct from zero", async () => {
+  it("keeps one sorted grid in both views, with option percentages, counts and the two-option FPF exception", async () => {
     render(await ResultsPage(params()));
+    const proposals = screen.getByRole("list", { name: "Proposals" });
+    const sort = screen.getByRole<HTMLSelectElement>("combobox", { name: /Sort/ });
+    fireEvent.change(sort, { target: { value: "amount" } });
     fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-    const table = screen.getByRole("table", { name: /Revealed shares and percentages/ });
-    expect(table.querySelectorAll("tbody tr")).toHaveLength(55);
-    const row = (id: string) => [...table.querySelectorAll(id + " td")].map(cell => cell.textContent);
-    expect(row("#part-1-q1").slice(1, 5)).toEqual(["1 25%", "0 0%", "1 25%", "2 50%"]);
-    expect(row("#part-2-q32").slice(1, 5)).toEqual(["7 70%", "3 30%", "N/A", "N/A"]);
+    expect(screen.getByRole("list", { name: "Proposals" })).toBe(proposals);
+    expect(proposals.children).toHaveLength(55);
+    expect(proposals.firstElementChild?.id).toBe("part-1-q16");
+    expect(sort.value).toBe("amount");
+    const values = (id: string, key: string) =>
+      [...proposals.querySelectorAll(`#${id} .${key}`)].map(cell => cell.textContent);
+    expect(values("part-1-q1", results.chip)).toEqual(["25.0%", "0.0%", "25.0%", "50.0%"]);
+    expect(values("part-1-q1", results.raw)).toEqual(["1", "0", "1", "2"]);
+    expect(values("part-2-q32", results.chip)).toEqual(["70.0%", "30.0%"]);
+    expect(values("part-2-q32", results.raw)).toEqual(["7", "3"]);
+    expect(within(document.getElementById("part-2-q32")!).getAllByText("N/A")).toHaveLength(2);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "#107" } });
-    expect(table.querySelectorAll("tbody tr")).toHaveLength(1);
-    expect(within(table).getByRole("link", { name: "Vizor" }).getAttribute("href")).toBe("/coinholders/proposals/107");
-    fireEvent.click(screen.getByRole("button", { name: "List" }));
+    expect(proposals.children).toHaveLength(1);
+    expect(within(proposals).getByRole("link").getAttribute("href")).toBe("/coinholders/proposals/107");
+    fireEvent.click(screen.getByRole("button", { name: "Bars" }));
     expect(screen.getByText("1 of 55 proposals")).toBeTruthy();
+    expect(sort.value).toBe("amount");
+    expect(breakdown("#part-2-q1")).toBeTruthy();
   });
 
   it("sorts by revealed volume, filters ballot categories and keeps a summary open through refresh", async () => {
@@ -195,15 +220,15 @@ describe("Q4 public shares", () => {
       32: { category: "Administration", summary: "Administration request" },
     } }]);
     const view = render(await ResultsPage(params()));
-    fireEvent.change(screen.getByRole("combobox", { name: /sort/i }), { target: { value: "shares" } });
     expect(document.querySelector("li[id^='part-']")?.id).toBe("part-2-q32");
     fireEvent.change(screen.getByRole("combobox", { name: /category/i }), { target: { value: "Wallets" } });
     expect(screen.getByText("1 of 55 proposals")).toBeTruthy();
-    const toggle = screen.getByRole("button", { name: "Ballot summary for #107" });
+    expect(screen.queryByRole("button", { name: /Ballot summary/ })).toBeNull();
+    const toggle = breakdown("#part-2-q1");
     fireEvent.click(toggle);
     view.rerender(await ResultsPage(params()));
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByText("Self-custody wallet").closest("[hidden]")).toBeNull();
+    expect(document.getElementById(toggle.getAttribute("aria-controls")!)?.textContent).toContain("Self-custody wallet");
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "FPF" } });
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(screen.getByRole("list", { name: "Proposals" }).children).toHaveLength(55);
@@ -220,19 +245,17 @@ describe("Q4 public shares", () => {
     }
   });
 
-  it("steps across the ballot boundary in Activity and links to the FPF reader", async () => {
+  it("opens the canonical proposal from the round picker and steps across the ballot boundary", async () => {
     render(await ActivityPage(params()));
     const picker = screen.getByRole<HTMLSelectElement>("combobox", { name: "Activity proposal" });
     expect(screen.getByText(/Select a proposal above/)).toBeTruthy();
-    fireEvent.change(picker, { target: { value: "85" } });
-    fireEvent.click(screen.getByRole("button", { name: "Next →" }));
-    expect(picker.value).toBe("107");
-    expect(window.location.search).toContain("proposal=107");
-    fireEvent.click(screen.getByRole("button", { name: "← Previous" }));
-    expect(picker.value).toBe("85");
-    fireEvent.change(picker, { target: { value: "0" } });
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next →" }).disabled).toBe(true);
-    expect(screen.getByRole("link", { name: "View proposal →" }).getAttribute("href")).toBe("/coinholders/proposals/fpf");
+    for (const slug of ["85", "107", "126", "fpf"]) {
+      fireEvent.change(picker, { target: { value: slug === "fpf" ? "0" : slug } });
+      expect(mocks.push).toHaveBeenLastCalledWith("/coinholders/proposals/" + slug);
+    }
+    cleanup();
+    render(await Detail({ params: Promise.resolve({ number: "85" }) }));
+    expect(screen.getByRole("link", { name: /Next proposal/ }).getAttribute("href")).toBe("/coinholders/proposals/107");
   });
 
   it("refreshes without resetting a search across all proposals", async () => {
@@ -248,18 +271,32 @@ describe("Q4 public shares", () => {
     expect(mocks.archived).not.toHaveBeenCalled();
   });
 
-  it("matches #numbers exactly and opens the corresponding Activity for grants and FPF", async () => {
+  it("keeps the title as the only proposal link across both views, including grants and FPF", async () => {
+    render(await ResultsPage(params()));
+    const proposals = screen.getByRole("list", { name: "Proposals" });
+    for (const mode of ["Bars", "Compare"]) {
+      fireEvent.click(screen.getByRole("button", { name: mode }));
+      expect(proposals.querySelectorAll("a")).toHaveLength(Q4_QUESTIONS.length);
+      for (const q of Q4_QUESTIONS) {
+        const title = proposals.querySelector(`#part-${q.part}-q${q.id} a`);
+        expect(title?.textContent).toBe(q.title);
+        expect(title?.getAttribute("href")).toBe(`/coinholders/proposals/${q.issue ?? "fpf"}`);
+      }
+      expect(proposals.textContent).not.toContain("Activity →");
+    }
+  });
+
+  it("matches #numbers exactly and keeps each title linked to the filtered proposal", async () => {
     render(await ResultsPage(params()));
     const search = screen.getByRole("searchbox");
-    const activity = (name: string) => screen.getByRole("link", { name: `Activity for ${name}` }).getAttribute("href");
-    expect(activity("FPF")).toBe("/coinholders/activity?round=q4-2026&proposal=fpf");
     fireEvent.change(search, { target: { value: "#10" } });
     expect(screen.getByText("No proposals match this search.")).toBeTruthy();
     fireEvent.change(search, { target: { value: "10" } });
-    expect(activity("#107")).toBe("/coinholders/activity?round=q4-2026&proposal=107");
-    fireEvent.change(search, { target: { value: "#107" } });
-    expect(screen.getByRole("list", { name: "Proposals" }).children).toHaveLength(1);
-    expect(activity("#107")).toBe("/coinholders/activity?round=q4-2026&proposal=107");
+    expect(screen.getByRole("link", { name: "Vizor" }).getAttribute("href")).toBe("/coinholders/proposals/107");
+    fireEvent.change(search, { target: { value: "#126" } });
+    const proposals = screen.getByRole("list", { name: "Proposals" });
+    expect(proposals.children).toHaveLength(1);
+    expect(within(proposals).getByRole("link", { name: /ZODL Q3/ }).getAttribute("href")).toBe("/coinholders/proposals/126");
   });
 
   it("clears an empty search without losing keyboard focus or the selected sort", async () => {
@@ -292,6 +329,11 @@ describe("Q4 public shares", () => {
     expect(document.querySelector("#part-2-q1")?.textContent).not.toContain("0 shares");
     expect(document.querySelector("#part-2-q1 dd small")).toBeNull();
     expect(screen.getByText(/Stale · last checked/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    expect(document.querySelector("#part-1-q1")?.textContent).toContain("Stale");
+    expect(document.querySelectorAll("#part-2-q1 [aria-label='Unavailable']")).toHaveLength(4);
+    expect(document.querySelectorAll("#part-2-q32 [aria-label='Unavailable']")).toHaveLength(2);
+    expect(within(document.getElementById("part-2-q32")!).getAllByText("N/A")).toHaveLength(2);
   });
 
   it("connects all 55 bars and one proposal picker to the correct source, including FPF", async () => {
@@ -314,26 +356,15 @@ describe("Q4 public shares", () => {
     expect(view.container.textContent).not.toMatch(/Sep 17|Q3 2026 · Final|Verify totals/);
     expect(view.container.querySelectorAll(".coin-share-weight-zec[style]")).toHaveLength(0);
     fireEvent.click(activity.getByRole("button", { name: /Zebra 6.2.0/ }));
-    expect(activity.getByRole("link", { name: /Zebra 6.2.0/ }).getAttribute("href")).toContain("#part-1-q1");
+    expect(mocks.push).toHaveBeenLastCalledWith("/coinholders/proposals/93");
     const select = screen.getByRole<HTMLSelectElement>("combobox", { name: "Activity proposal" });
     expect(select.options).toHaveLength(56);
-    const renewal = within(select).getByRole<HTMLOptionElement>("option", { name: /FPF Administrative/ });
-    fireEvent.change(select, { target: { value: renewal.value } });
-    expect(activity.getByRole("link", { name: /FPF Administrative/ }).getAttribute("href")).toContain("#part-2-q32");
-    expect(activity.queryByText("Abstain", { selector: "dt" })).toBeNull();
-    expect(select.value).toBe("0");
-    const comparison = within(screen.getByRole("region", { name: "Shares vs ZEC" }));
-    expect(comparison.getAllByRole("row")).toHaveLength(3);
-    expect(comparison.getByText("7 shares")).toBeTruthy();
-    fireEvent.click(activity.getByRole("button", { name: /Vizor\b.*5 shares/ }));
-    expect(activity.getByRole("link", { name: /Vizor/ }).getAttribute("href")).toContain("#part-2-q1");
-    expect(activity.getByText("Abstain", { selector: "dt" })).toBeTruthy();
-    expect(select.value).toBe("107");
-    expect(comparison.getByText("2 shares", { selector: "tr:first-child strong" })).toBeTruthy();
+    fireEvent.click(activity.getByRole("button", { name: /FPF Administrative/ }));
+    expect(mocks.push).toHaveBeenLastCalledWith("/coinholders/proposals/fpf");
+    fireEvent.click(activity.getByRole("button", { name: /Vizor.*5 shares/ }));
+    expect(mocks.push).toHaveBeenLastCalledWith("/coinholders/proposals/107");
     act(() => vi.advanceTimersByTime(60_000));
     expect(mocks.refresh).toHaveBeenCalledOnce();
-    view.rerender(await ActivityPage(params()));
-    expect(select.value).toBe("107");
     expect(mocks.archived).not.toHaveBeenCalled();
   });
 
@@ -354,10 +385,10 @@ describe("Q4 public shares", () => {
     expect(tabStops()).toEqual([bars[54]]);
     expect(selected.value).toBe("all");
     fireEvent.click(bars[54]);
-    expect(selected.value).toBe("0");
+    expect(mocks.push).toHaveBeenCalledWith("/coinholders/proposals/fpf");
     fireEvent.keyDown(bars[54], { key: "Home" });
     expect(document.activeElement).toBe(bars[0]);
-    expect(bars[54].getAttribute("aria-pressed")).toBe("true");
+    expect(mocks.push).toHaveBeenCalledOnce();
     fireEvent.keyDown(bars[0], { key: "Escape" });
     expect(selected.value).toBe("all");
     expect(tabStops()).toEqual([bars[0]]);
@@ -371,13 +402,10 @@ describe("Q4 public shares", () => {
     render(await ActivityPage(params()));
     const activity = within(screen.getByRole("region", { name: "Proposal activity" }));
     expect(activity.getByText(/88 shares across 23 proposals/)).toBeTruthy();
-    fireEvent.click(activity.getByRole("button", { name: /Zebra 6.2.0/ }));
-    expect(activity.getByText("0 shares")).toBeTruthy();
+    fireEvent.click(activity.getByRole("button", { name: /Zebra 6.2.0.*0 shares/ }));
+    expect(mocks.push).toHaveBeenLastCalledWith("/coinholders/proposals/93");
     fireEvent.click(activity.getByRole("button", { name: /Vizor · Shares unavailable/ }));
-    expect(activity.getByText("Shares unavailable")).toBeTruthy();
-    expect(activity.queryByText("0 shares")).toBeNull();
-    expect(activity.getAllByText("—")).toHaveLength(4);
-    expect(activity.getByRole("link", { name: /Vizor/ }).getAttribute("href")).toContain("#part-2-q1");
+    expect(mocks.push).toHaveBeenLastCalledWith("/coinholders/proposals/107");
   });
 
   it("fills final charts only after the chain supplies weights, with no implied published outcome", async () => {
@@ -396,8 +424,12 @@ describe("Q4 public shares", () => {
     expect(view.container.textContent).not.toMatch(/Published outcome|Verify totals|Funded/);
     expect(view.container.querySelectorAll(".coin-share-weight-amount strong")).toHaveLength(55);
     fireEvent.change(screen.getByRole("combobox", { name: "Activity proposal" }), { target: { value: "0" } });
-    expect(screen.getAllByText(/The FPF renewal only offers/)).toHaveLength(2);
-    expect(view.container.querySelector(".coin-share-weight-amount strong")?.textContent).toBe("425,000 ZEC");
+    expect(mocks.push).toHaveBeenLastCalledWith("/coinholders/proposals/fpf");
+    cleanup();
+    const detail = render(await Detail({ params: Promise.resolve({ number: "fpf" }) }));
+    expect(detail.container.querySelector(".coin-share-weight-amount strong")?.textContent).toBe("425,000 ZEC");
+    expect(screen.queryByRole("region", { name: "Matching tallies" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Recurring amounts" })).toBeNull();
     expect(mocks.read).not.toHaveBeenCalled();
   });
 
@@ -408,13 +440,14 @@ describe("Q4 public shares", () => {
     const view = render(await Detail({ params: Promise.resolve({ number: "107" }) }));
     expect(view.container.textContent).not.toMatch(/Part [12]\b/i);
     expect(screen.getByRole("link", { name: /Revealed shares/ }).getAttribute("href")).toContain("#part-2-q1");
-    expect(screen.getByText("Lower amount")).toBeTruthy();
+    expect(screen.getByText("Lower amount", { selector: "dt" })).toBeTruthy();
     cleanup();
     vi.setSystemTime(new Date(ACTIVE_CYCLE.voteClose));
     render(await Detail({ params: Promise.resolve({ number: "107" }) }));
     expect(screen.getByText("Awaiting published results")).toBeTruthy();
     expect(screen.queryByText("Ready for vote")).toBeNull();
-    expect(screen.queryByText("Lower amount")).toBeNull();
+    expect(screen.getByText("Lower amount", { selector: "dt" })).toBeTruthy();
+    expect(mocks.tally).toHaveBeenCalledOnce();
     expect(mocks.read).toHaveBeenCalledOnce();
   });
 
@@ -430,17 +463,41 @@ describe("Q4 public shares", () => {
     expect(mocks.read).not.toHaveBeenCalled();
   });
 
-  it("opens a shared Activity URL, preserves other parameters and clears the selection", async () => {
-    window.history.replaceState(null, "", "/coinholders/activity?round=q4-2026&proposal=107&src=test");
-    render(await ActivityPage(params()));
-    const picker = screen.getByRole<HTMLSelectElement>("combobox", { name: "Activity proposal" });
-    expect(picker.value).toBe("107");
-    fireEvent.change(picker, { target: { value: "0" } });
-    expect(new URLSearchParams(location.search).get("proposal")).toBe("fpf");
-    expect(location.search).toContain("src=test");
-    fireEvent.change(picker, { target: { value: "all" } });
-    expect(location.search).not.toContain("proposal=");
-    act(() => window.history.replaceState(null, "", "?round=q4-2026&proposal=unknown"));
-    expect(picker.value).toBe("all");
+  it("redirects only known live proposal links, preserving other parameters", async () => {
+    const page = (proposal: string, round?: string) => ActivityPage({
+      searchParams: Promise.resolve({ round, proposal, src: ["first", "second"] }),
+    });
+    await expect(page("126", "Q4-2026")).rejects.toThrow("redirect /coinholders/proposals/126?src=first&src=second");
+    await expect(page("FPF")).rejects.toThrow("redirect /coinholders/proposals/fpf");
+    expect(mocks.read).not.toHaveBeenCalled();
+    await page("126", "q3-2026");
+    expect(mocks.archived).toHaveBeenCalledOnce();
+    await page("unknown", "q4-2026");
+    expect(mocks.read).toHaveBeenCalledOnce();
+    vi.setSystemTime(new Date(Date.parse(Q4_ANNOUNCED_AT) - 1));
+    await page("126", "q4-2026");
+    expect(mocks.read).toHaveBeenCalledOnce();
+  });
+
+  it("combines the application, live breakdown and scoped history for #126 with one refresh", async () => {
+    mocks.proposals.mockResolvedValue({ status: "current", proposals: [
+      { number: 126, body: "ZODL application text", requestedUsdCents: 95000000, updatedAt: Q4_ANNOUNCED_AT },
+    ] });
+    mocks.read.mockResolvedValueOnce([{ ...snapshots[0], counts: { ...snapshots[0].counts, 16: [7, 0, 0, 3] } }, snapshots[1]]);
+    const view = render(await Detail({ params: Promise.resolve({ number: "126" }) }));
+    expect(screen.getByText("ZODL application text")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("ZODL");
+    expect(screen.getByRole("region", { name: "Voting activity" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Activity/ })).toBeNull();
+    expect(screen.getByText("10 shares")).toBeTruthy();
+    expect(screen.getByText("70.0%", { selector: "b" })).toBeTruthy();
+    expect([...view.container.querySelectorAll(".coin-panel h2")].map(h => h.textContent)).toEqual([
+      "Cast volume", "Revealed shares", "Reveal heatmap",
+    ]);
+    expect(screen.queryByRole("combobox", { name: "Activity proposal" })).toBeNull();
+    expect(mocks.read).toHaveBeenCalledOnce();
+    expect(mocks.casts).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(mocks.refresh).toHaveBeenCalledOnce();
   });
 });

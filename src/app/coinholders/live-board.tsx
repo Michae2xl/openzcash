@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { IconClose, IconSearch } from "@/components/icons";
-import { ACTIVE_CYCLE } from "@/lib/coinholder/cycles";
-import { Q4_PARTS, Q4_QUESTIONS, q4ActivityHref, q4Anchor, q4ResultHref, type Q4Question, type Q4LivePart } from "@/lib/coinholder/q4-live";
+import { Q4_PARTS, Q4_QUESTIONS, q4Anchor, q4ProposalHref, type Q4Question, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import base from "./coinholders.module.css";
 import styles from "./live-voting.module.css";
-import { ResultBar, ResultHeader, sharePercent, voteOptions } from "./result-bar";
+import { ResultBar, ResultComparison, ResultHeader, ResultMode, sharePercent, VoteDistribution, voteOptions } from "./result-bar";
 import results from "./result-bar.module.css";
 
 const options = voteOptions.map(({ label, key }) => ({ label, color: base[`v_${key}`] }));
@@ -44,10 +43,7 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
   const total = counts && sum(counts);
   return <div className={`${base.vote} ${styles.shares}`} data-status={source.status}>
     <div className={styles.shareTotal}>
-      <div className={base.voteBar} aria-hidden>
-        {counts && total ? counts.map((n, i) => n > 0 &&
-          <span key={i} className={options[i].color} style={{ width: `${n / total * 100}%` }} />) : null}
-      </div>
+      {counts ? <VoteDistribution values={counts} options={voteOptions} unit="shares" /> : <div aria-hidden />}
       <span>{total === undefined ? "Shares unavailable" : shareLabel(total)}</span>
     </div>
     <dl className={styles.options} aria-label="Revealed shares by option, count and percentage" data-renewal={question.issue === null || undefined}>
@@ -55,14 +51,12 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
         <div key={label}><dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
           <dd aria-label={counts ? undefined : "Unavailable"}>
             <span>{counts ? format(counts[i]) : "—"}</span>
-            {counts && total ? <small> {sharePercent(counts[i], total)}</small> : null}
+            {counts && total ? <small className="sr-only"> {sharePercent(counts[i], total)}</small> : null}
           </dd></div>)}
     </dl>
     {source.status === "stale" && <p className={base.voteMissing}>Last known shares · stale</p>}
   </div>;
 }
-
-const proposalHref = (q: Q4Question) => `${ACTIVE_CYCLE.href}/${q.issue ?? "fpf"}`;
 
 export function ProposalPicker() {
   const [choice, setChoice] = useState("");
@@ -76,83 +70,41 @@ export function ProposalPicker() {
         {proposalId(q)} · {q.title}
       </option>)}
     </select>
-    {selected ? <Link href={proposalHref(selected)} prefetch={false}>Open →</Link> : <span>Open →</span>}
+    {selected ? <Link href={q4ProposalHref(selected)} prefetch={false}>Open →</Link> : <span>Open →</span>}
   </div>;
 }
 
 function QuestionLink({ q }: { q: Q4Question }) {
-  return <Link className={base.proposalLink} href={proposalHref(q)} prefetch={false}>{q.title}</Link>;
+  return <Link className={base.proposalLink} href={q4ProposalHref(q)} prefetch={false}>{q.title}</Link>;
 }
 
-function ProposalRow({ q, source }: { q: Q4Question; source: Q4LivePart }) {
-  const [expanded, setExpanded] = useState(false);
+function ProposalRow({ q, source, compare }: { q: Q4Question; source: Q4LivePart; compare: boolean }) {
   const detail = source.details?.[q.id];
-  const id = q4Anchor(q);
-  const counts = source.counts?.[q.id];
-  return <li id={id} className={`${base.row} ${results.row}`}>
-    <div className={base.rowText}>
-      <p className={base.name}><span className={base.qnum}>{proposalId(q)} · </span><QuestionLink q={q} /></p>
-      <div className={results.meta}>
-        <span>{q.applicant}</span>
-        {detail?.summary && <button type="button" aria-expanded={expanded} aria-controls={`${id}-summary`}
-          aria-label={`Ballot summary for ${proposalId(q)}`} onClick={() => setExpanded(!expanded)}>
-          Summary <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden><path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
-        </button>}
-        <Link href={q4ActivityHref(q)} prefetch={false} aria-label={`Activity for ${proposalId(q)}`}>Activity →</Link>
+  const counts = source.counts?.[q.id] ?? null;
+  const twoOptions = q.issue === null;
+  const stale = source.status === "stale";
+  return <li id={q4Anchor(q)} className={results.row}>
+    <div className={results.proposal}>
+      <div className={results.identity}>
+        <span className={results.number}>{proposalId(q)}</span>
+        <div className={results.description}>
+          <QuestionLink q={q} />
+          <div className={results.meta}><span>{q.applicant}</span></div>
+        </div>
       </div>
     </div>
-    <p className={base.amount}><span className="sr-only">Requested </span>${format(q.usd)}</p>
-    {counts ? <ResultBar proposal={proposalId(q)} unit="shares" values={counts}
-      options={q.issue === null ? voteOptions.slice(0, 2) : voteOptions} stale={source.status === "stale"} />
-      : <p className={`${base.voteMissing} ${results.missing}`}>Shares unavailable</p>}
-    {detail?.summary && <div hidden={!expanded} id={`${id}-summary`} className={styles.preview}>
-      <span>{detail.category || "Ballot summary"}</span>
-      <p>{detail.summary}</p>
-    </div>}
+    <div className={results.amount}><span className="sr-only">Requested </span>${format(q.usd)}</div>
+    {compare
+      ? <ResultComparison unit="shares" values={counts} stale={stale} twoOptions={twoOptions} />
+      : <ResultBar proposal={proposalId(q)} unit="shares" values={counts}
+          options={twoOptions ? voteOptions.slice(0, 2) : voteOptions} stale={stale}>
+          {detail?.summary && <p><strong>{detail.category || "Ballot summary"}</strong> · {detail.summary}</p>}
+        </ResultBar>}
   </li>;
 }
 
-function Comparison({ id, entries }: {
-  id: string;
-  entries: { q: Q4Question; source: Q4LivePart }[];
-}) {
-  return <>
-    <p className={styles.swipe}>Scroll across to compare all four options →</p>
-    <div className={styles.compare} id={id} tabIndex={0} role="region" aria-label="Compare revealed shares">
-      <table aria-label="Revealed shares and percentages by proposal">
-        <thead><tr>
-          <th scope="col">Proposal</th>
-          <th scope="col">Shares</th>
-          {options.map(({ label, color }) => <th scope="col" key={label}>
-            <span className={`${base.dot} ${color}`} aria-hidden /> {label}
-          </th>)}
-          <th scope="col">Requested</th>
-        </tr></thead>
-        <tbody>{entries.map(({ q, source }) => {
-          const counts = source.counts?.[q.id];
-          const total = counts && sum(counts);
-          return <tr key={q4Anchor(q)} id={q4Anchor(q)}>
-            <th scope="row"><span>{proposalId(q)}</span>{" "}<QuestionLink q={q} /></th>
-            <td>
-              {total === undefined ? <span aria-label="Unavailable">—</span> :
-                <Link href={q4ActivityHref(q)} prefetch={false} aria-label={`${shareLabel(total)}, activity for ${proposalId(q)}`}>{format(total)} ↗</Link>}
-              {source.status === "stale" && <small>Stale</small>}
-            </td>
-            {options.map(({ label }, i) => <td key={label}>
-              {q.issue === null && i >= 2 ? <abbr title="Option not on this ballot">N/A</abbr> :
-                counts ? <>{format(counts[i])}{total ? <small> {sharePercent(counts[i], total)}</small> : null}</> :
-                  <span aria-label="Unavailable">—</span>}
-            </td>)}
-            <td>${format(q.usd)}</td>
-          </tr>;
-        })}</tbody>
-      </table>
-    </div>
-  </>;
-}
-
 export function LiveBoard({ parts }: Props) {
-  const [sort, setSort] = useState("amount");
+  const [sort, setSort] = useState("volume");
   const [compare, setCompare] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -174,54 +126,47 @@ export function LiveBoard({ parts }: Props) {
   const shown = entries.filter(({ q, topic }) =>
     (!category || topic === category) && (issue ? q.issue === Number(issue)
       : `${q.title} ${q.applicant} ${proposalId(q)} ${topic ?? ""}`.toLowerCase().includes(search)));
-  if (sort === "shares") shown.sort((a, b) => b.volume - a.volume);
+  if (sort === "volume") shown.sort((a, b) => b.volume - a.volume);
   if (sort === "name") shown.sort((a, b) => a.q.title.localeCompare(b.q.title, "en"));
   if (sort === "amount") shown.sort((a, b) => b.q.usd - a.q.usd);
   return <>
-    <div className={base.boardBar}>
-      <div className={base.boardControls}>
-        <div className={`ws-field ${base.boardSearch} ${styles.search}`}>
-          <label htmlFor={`${listId}-search`}><IconSearch className={styles.icon} /></label>
-          <input ref={input} id={`${listId}-search`} type="search" aria-controls={listId} aria-label="Search proposals or applicants"
-            placeholder="Proposal, number or applicant" value={query} onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && query) {
-                event.preventDefault();
-                clear();
-              }
-            }} />
-          {query && <button type="button" className={styles.clear} onClick={clear} aria-label="Clear search">
-            <IconClose className={styles.icon} />
-          </button>}
-        </div>
-        {categories.length > 0 && <label className={`${base.boardSort} ${styles.topic}`}>Category
-          <select aria-controls={listId} value={category} onChange={event => setCategory(event.target.value)}>
-            <option value="">All categories</option>
-            {categories.map(name => <option key={name} value={name}>{name}</option>)}
-          </select>
-        </label>}
-        <label className={base.boardSort}>Sort
-          <select aria-controls={listId} value={sort} onChange={(event) => setSort(event.target.value)}>
-            <option value="amount">Requested amount</option>
-            <option value="shares">Most shares</option>
-            <option value="name">Name</option>
-            <option value="ballot">Ballot order</option>
-          </select>
-        </label>
+    <div className={results.controls}>
+      <div className={results.search}>
+        <label htmlFor={`${listId}-search`}><IconSearch className={styles.icon} /></label>
+        <input ref={input} id={`${listId}-search`} type="search" aria-controls={listId} aria-label="Search proposals or applicants"
+          placeholder="Proposal, number or applicant" value={query} onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && query) {
+              event.preventDefault();
+              clear();
+            }
+          }} />
+        {query && <button type="button" className={styles.clear} onClick={clear} aria-label="Clear search">
+          <IconClose className={styles.icon} />
+        </button>}
       </div>
-      <div className={base.boardFoot}>
-        <div className={base.segmented} role="group" aria-label="Display proposals">
-          <button className={base.segment} type="button" aria-pressed={!compare} aria-controls={listId} onClick={() => setCompare(false)}>List</button>
-          <button className={base.segment} type="button" aria-pressed={compare} aria-controls={listId} onClick={() => setCompare(true)}>Compare</button>
-        </div>
-        <span className={base.boardCount} role="status">{(search || category) && `${shown.length} of ${Q4_QUESTIONS.length} proposals`}</span>
-      </div>
+      {categories.length > 0 && <label className={results.filter}>
+        <select aria-label="Category" aria-controls={listId} value={category} onChange={event => setCategory(event.target.value)}>
+          <option value="">All categories</option>
+          {categories.map(name => <option key={name} value={name}>{name}</option>)}
+        </select>
+      </label>}
+      <label className={results.sort}><span>Sort by</span>
+        <select aria-label="Sort by" aria-controls={listId} value={sort} onChange={(event) => setSort(event.target.value)}>
+          <option value="volume">Most shares</option>
+          <option value="amount">Requested amount</option>
+          <option value="name">Name</option>
+          <option value="ballot">Ballot order</option>
+        </select>
+      </label>
+      <ResultMode compare={compare} onChange={setCompare} />
     </div>
-    {shown.length > 0 && compare ? <Comparison id={listId} entries={shown} /> : shown.length ? (
-      <div className={results.board} id={listId}>
-        <ResultHeader />
+    {(search || category) && <p className={results.caption} role="status">{shown.length} of {Q4_QUESTIONS.length} proposals</p>}
+    {shown.length ? (
+      <div id={listId} data-unit="shares" className={`${results.board} ${compare ? results.compare : ""}`}>
+        <ResultHeader unit="shares" compare={compare} sort={sort} onSort={setSort} />
         <ul className={base.list} aria-label="Proposals">
-          {shown.map(({ q, source }) => <ProposalRow key={q4Anchor(q)} q={q} source={source} />)}
+          {shown.map(({ q, source }) => <ProposalRow key={q4Anchor(q)} q={q} source={source} compare={compare} />)}
         </ul>
       </div>
     ) : <p id={listId} className={base.boardEmpty}>No proposals match this search.{category && <>{" "}<button type="button" className={base.boardButton}
@@ -231,10 +176,8 @@ export function LiveBoard({ parts }: Props) {
 
 // The two source ballots restart at Q1. Keep the original pair as the key
 // even though the chart and proposal picker span the entire round.
-export function ActivityChart({ parts, selectedBallot, onSelectBallot, open }: Props & {
-  selectedBallot: number | null;
-  onSelectBallot: (ballot: number | null) => void;
-  open: boolean;
+export function ActivityChart({ parts, onSelectBallot }: Props & {
+  onSelectBallot: (ballot: number) => void;
 }) {
   const chart = useRef<HTMLDivElement>(null);
   const hint = useId();
@@ -245,37 +188,12 @@ export function ActivityChart({ parts, selectedBallot, onSelectBallot, open }: P
     const counts = source.counts?.[q.id];
     return { q, source, key: q4Anchor(q), total: counts && sum(counts) };
   });
-  const selected = rows.findIndex(({ q }) => (q.issue ?? 0) === selectedBallot);
-  const current = rows[selected];
-  const inspected = rows[hover ?? focus ?? selected];
+  const inspected = rows[hover ?? focus ?? -1];
   const known = rows.flatMap(({ total }) => total === undefined ? [] : [total]);
   const hasCounts = known.length > 0;
   const max = Math.max(0, ...known);
 
-  // Follow the shared selector without moving the page away from its current chart.
-  useEffect(() => {
-    const strip = chart.current;
-    const bar = strip?.children[selected];
-    if (!strip || !bar) return;
-    const reveal = () => {
-      if (strip.scrollWidth <= strip.clientWidth) return;
-      const bounds = strip.getBoundingClientRect();
-      const target = bar.getBoundingClientRect();
-      if (target.left < bounds.left || target.right > bounds.right) {
-        strip.scrollLeft += target.left - bounds.left - (bounds.width - target.width) / 2;
-      }
-    };
-    reveal();
-    const resize = new ResizeObserver(reveal);
-    resize.observe(strip);
-    return () => resize.disconnect();
-  }, [selected, hasCounts]);
-
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (event.key === "Escape") {
-      onSelectBallot(null);
-      return;
-    }
     const next = event.key === "ArrowLeft" ? index - 1 : event.key === "ArrowRight" ? index + 1
       : event.key === "Home" ? 0 : event.key === "End" ? rows.length - 1 : null;
     if (next === null) return;
@@ -285,60 +203,49 @@ export function ActivityChart({ parts, selectedBallot, onSelectBallot, open }: P
     if (bar instanceof HTMLButtonElement) bar.focus();
   }
 
-  if (!hasCounts && !current) return null;
+  if (!hasCounts) return null;
   return <section className={styles.distribution} aria-label="Proposal activity">
-    {hasCounts && <>
-      <p className={base.voteMissing}>
-        {shareLabel(sum(known))} across {known.length} proposals with data.
-        {" "}Select a bar or choose a proposal to see the breakdown.
-      </p>
-      <ul className={base.voteLegend} aria-label="Proposal bar legend">
-        {options.map(({ label, color }) => <li key={label}>
-          <span className={base.dot + " " + color} aria-hidden />{label}
-        </li>)}
-      </ul>
-      <p className="coin-sr-only" id={hint}>Use left or right arrows, Home and End to inspect. Press Enter to select a proposal or Escape to clear.</p>
-      <div className={styles.plot}>
-        <div className={styles.scale} aria-hidden="true">
-          {max > 0 && <span>{format(max)}</span>}<span>0</span>
-        </div>
-        <div ref={chart} className={styles.chart} role="group" aria-label="Revealed shares per proposal" aria-describedby={hint}
-          onPointerLeave={() => setHover(null)} onBlur={() => setFocus(null)}>
-          {rows.map(({ q, key, total, source }, index) => {
-            const count = total === undefined ? "Shares unavailable" : shareLabel(total);
-            const label = `${proposalId(q)} · ${q.title} · ${count}${source.status === "stale" ? " · stale" : ""}`;
-            return <button key={key} type="button" aria-pressed={index === selected}
-              tabIndex={index === (focus ?? Math.max(0, selected)) ? 0 : -1}
-              aria-label={label} data-empty={total === 0 || undefined} data-status={source.status}
-              onPointerEnter={(event) => { if (event.pointerType === "mouse") setHover(index); }}
-              onFocus={() => setFocus(index)} onKeyDown={(event) => navigate(event, index)}
-              title={label} onClick={() => onSelectBallot(index === selected ? null : (q.issue ?? 0))}>
-              {total !== undefined && <span aria-hidden className={styles.stack} style={{ height: max ? `${total / max * 100}%` : "0%" }}>
-                {total > 0 && source.counts?.[q.id].map((n, i) => n > 0 &&
-                  <span key={i} className={options[i].color} style={{ height: `${n / total * 100}%` }} />)}
-              </span>}
-            </button>;
-          })}
-        </div>
+    <p className={base.voteMissing}>
+      {shareLabel(sum(known))} across {known.length} proposals with data.
+      {" "}Select a bar to open the proposal.
+    </p>
+    <ul className={base.voteLegend} aria-label="Proposal bar legend">
+      {options.map(({ label, color }) => <li key={label}>
+        <span className={base.dot + " " + color} aria-hidden />{label}
+      </li>)}
+    </ul>
+    <p className="coin-sr-only" id={hint}>Use left or right arrows, Home and End to inspect. Press Enter to open a proposal.</p>
+    <div className={styles.plot}>
+      <div className={styles.scale} aria-hidden="true">
+        {max > 0 && <span>{format(max)}</span>}<span>0</span>
       </div>
-      <div className={styles.readout} aria-hidden="true">
-        {inspected && inspected !== current ? <>
-          <span>{proposalId(inspected.q)} · {inspected.q.title}</span>
-          <strong>{inspected.total === undefined ? "Unavailable" : shareLabel(inspected.total)}{inspected.source.status === "stale" ? " · stale" : ""}</strong>
-        </> : <>
-          <span>Proposals in ballot order</span>
-          <strong className={styles.scrollHint}>Scroll ↔</strong>
-        </>}
+      <div ref={chart} className={styles.chart} role="group" aria-label="Revealed shares per proposal" aria-describedby={hint}
+        onPointerLeave={() => setHover(null)} onBlur={() => setFocus(null)}>
+        {rows.map(({ q, key, total, source }, index) => {
+          const count = total === undefined ? "Shares unavailable" : shareLabel(total);
+          const label = `${proposalId(q)} · ${q.title} · ${count}${source.status === "stale" ? " · stale" : ""}`;
+          return <button key={key} type="button"
+            tabIndex={index === (focus ?? 0) ? 0 : -1}
+            aria-label={label} data-empty={total === 0 || undefined} data-status={source.status}
+            onPointerEnter={(event) => { if (event.pointerType === "mouse") setHover(index); }}
+            onFocus={() => setFocus(index)} onKeyDown={(event) => navigate(event, index)}
+            title={label} onClick={() => onSelectBallot(q.issue ?? 0)}>
+            {total !== undefined && <span aria-hidden className={styles.stack} style={{ height: max ? `${total / max * 100}%` : "0%" }}>
+              {total > 0 && source.counts?.[q.id].map((n, i) => n > 0 &&
+                <span key={i} className={options[i].color} style={{ height: `${n / total * 100}%` }} />)}
+            </span>}
+          </button>;
+        })}
       </div>
-    </>}
-    {current && <div className={styles.breakdown} aria-live="polite">
-      <div>
-        <p className={base.name}>{open ? <Link href={q4ResultHref(current.q)} className={base.proposalLink}>
-          {proposalId(current.q)} · {current.q.title} →
-        </Link> : <QuestionLink q={current.q} />}</p>
-        <p className={base.applicant}>{current.q.applicant} · ${format(current.q.usd)} requested</p>
-      </div>
-      <Shares question={current.q} source={current.source} />
-    </div>}
+    </div>
+    <div className={styles.readout} aria-hidden="true">
+      {inspected ? <>
+        <span>{proposalId(inspected.q)} · {inspected.q.title}</span>
+        <strong>{inspected.total === undefined ? "Unavailable" : shareLabel(inspected.total)}{inspected.source.status === "stale" ? " · stale" : ""}</strong>
+      </> : <>
+        <span>Proposals in ballot order</span>
+        <strong className={styles.scrollHint}>Scroll ↔</strong>
+      </>}
+    </div>
   </section>;
 }

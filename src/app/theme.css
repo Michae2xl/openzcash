@@ -1200,12 +1200,25 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  border-radius: 8px;
 }
 .rd-side-app-row > .rd-side-item {
   flex: 1;
   min-width: 0;
   gap: 9px;
   padding-inline: 8px;
+}
+/* Paint the full row once, including the gap and the separate toggle. */
+@supports selector(:has(*)) {
+  .rd-side-app-row:has(> .rd-side-item:hover) {
+    background: var(--side-hover);
+  }
+  .rd-side-app-row:has(> .rd-side-item[aria-current="page"]) {
+    background: var(--side-active);
+  }
+  .rd-side-app-row > .rd-side-item {
+    background: transparent;
+  }
 }
 /* A long app name wraps to a second line instead of losing its end. */
 .rd-side-app-row > .rd-side-item[data-long] {

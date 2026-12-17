@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SourceRefresh } from "@/components/source-refresh";
-import { ACTIVE_CYCLE, cycleHref } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, cycleHref } from "@/lib/coinholder/cycles";
 import { Q4_QUESTIONS, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import { CycleTimeline } from "./cycle-view";
 import { Stat } from "./stat";
@@ -8,6 +8,7 @@ import { LiveBoard, PartSource, ProposalPicker, RefreshShares } from "./live-boa
 import base from "./coinholders.module.css";
 import styles from "./live-voting.module.css";
 
+const quorum = "420,000";
 const requested = Q4_QUESTIONS.reduce((sum, q) => sum + q.usd, 0);
 
 export function LiveVoting({ parts }: { parts: Q4LivePart[] }) {
@@ -16,20 +17,15 @@ export function LiveVoting({ parts }: { parts: Q4LivePart[] }) {
     <section className={base.roundCard} aria-labelledby="live-round">
       <div className={base.roundTop}>
         <h2 id="live-round" className={base.status} style={{ margin: 0 }}>Voting open</h2>
-        <p className={base.roundLinks}>
-          <Link href={ACTIVE_CYCLE.href}>Proposals →</Link>
-          <Link href={cycleHref("activity")}>Voting activity →</Link>
-          <a href="https://zecblock.com/governance" target="_blank" rel="noreferrer">ZecBlock guide ↗</a>
-        </p>
       </div>
       <p className={`${base.roundSummary} ${styles.summary}`}>
         Complete both ballots in your wallet by <strong>December 29 at 20:00 UTC</strong>.
       </p>
-      <CycleTimeline outcome />
+      <CycleTimeline outcome showCalendarNote={false} />
       <div className={`${base.stats} ${base.flush} ${styles.stats}`}>
         <Stat label="Proposals" value={Q4_QUESTIONS.length} />
-        <Stat label="Requested" value={`$${requested.toLocaleString("en-US")}`} sub="Including FPF renewal" />
-        <Stat label="Quorum required" value="420,000" unit="ZEC" sub="Per proposal" />
+        <Stat label="Requested" value={`$${requested.toLocaleString("en-US")}`} />
+        <Stat label="Quorum required" value={quorum} unit="ZEC" />
       </div>
     </section>
     <ProposalPicker />
@@ -55,10 +51,17 @@ export function LiveVoting({ parts }: { parts: Q4LivePart[] }) {
     <details className={base.more}>
       <summary>Counting rules and sources</summary>
       <ul className={base.bullets}>
-        <li>Once the quorum is met, Accept must outweigh Reject and Lower amount combined. Abstain counts toward quorum only. Skipping a question leaves it unanswered.</li>
-        <li>The FPF renewal offers only Accept and Reject.</li>
+        <li>Each proposal needs {quorum} ZEC to reach quorum. Accept must outweigh Reject and Lower amount combined. Abstain counts toward quorum only. Skipping a question leaves it unanswered.</li>
+        <li>The requested total includes the FPF renewal, which offers only Accept and Reject.</li>
         <li>Both ballots use snapshot block 3,685,010. The wallet lists 23 proposals on one ballot and 32 on the other.</li>
       </ul>
+      <p className={base.sources}>
+        <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">How to vote · FPF ↗</a>
+        <a href={ACTIVE_CYCLE.source} target="_blank" rel="noreferrer">FPF calendar ↗</a>
+        <a href="https://zecblock.com/governance" target="_blank" rel="noreferrer">ZecBlock guide ↗</a>
+        <Link href={ACTIVE_CYCLE.href}>Proposals</Link>
+        <Link href={cycleHref("activity")}>Voting activity</Link>
+      </p>
       {parts.map((source) => <PartSource key={source.part} source={source} />)}
     </details>
   </>;

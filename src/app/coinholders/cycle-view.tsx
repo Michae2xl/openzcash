@@ -46,7 +46,11 @@ export function CycleTab({ view, current }: { view: "results" | "activity" | "ve
   </Link>;
 }
 
-export function CycleTimeline({ outcome = false, now }: { outcome?: boolean; now?: number }) {
+export function CycleTimeline({ outcome = false, now, showCalendarNote = true }: {
+  outcome?: boolean;
+  now?: number;
+  showCalendarNote?: boolean;
+}) {
   const phase = cyclePhase(ACTIVE_CYCLE, now);
   const windows = cycleWindows();
   const stages = windows.map((w) => ({ ...w, dates: cycleDateRange(w.start, w.end) }));
@@ -60,11 +64,11 @@ export function CycleTimeline({ outcome = false, now }: { outcome?: boolean; now
         <div className={styles.stageText}><span className={styles.stageLabel}><span className={styles.stageName}>{stage.label}{i < phase.passed ? <span className="sr-only"> · closed</span> : next === i ? <span className="sr-only"> · next</span> : null}</span>{phase.step === i ? <span className={styles.now}>Now</span> : next === i ? <span className={styles.now} aria-hidden>Next</span> : null}</span><strong>{stage.dates}</strong></div>
       </li>)}
     </ol>
-    <div className={styles.calendarNote}>
+    {showCalendarNote && <div className={styles.calendarNote}>
       <span>Deadlines at {cycleDeadline()}</span>
       {q4VotingOpen(now) && <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">How to vote · FPF <span aria-hidden>↗</span></a>}
       <a href={ACTIVE_CYCLE.source} target="_blank" rel="noreferrer">FPF calendar <span aria-hidden>↗</span></a>
-    </div>
+    </div>}
   </>;
 }
 

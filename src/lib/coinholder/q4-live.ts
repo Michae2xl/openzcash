@@ -1,5 +1,5 @@
 import ballots from "./q4-ballots.json";
-import { cycleHref } from "./cycles";
+import { ACTIVE_CYCLE, cycleHref } from "./cycles";
 
 // Two independently numbered Valar ballots. Pin the questions (including the
 // forum-only FPF renewal) even when GitHub labels change or a host is down.
@@ -26,6 +26,5 @@ export type Q4Question = typeof Q4_QUESTIONS[number];
 export const q4Anchor = (q: Q4Question) => `part-${q.part}-q${q.id}`;
 export const q4ResultHref = (q: Q4Question) => `${cycleHref("results", "q4-2026")}#${q4Anchor(q)}`;
 
-// Use public issue numbers in shared links. The two wallet ballots both have a Q1.
-export const q4ActivityHref = (q: Q4Question) =>
-  `${cycleHref("activity", "q4-2026")}&proposal=${q.issue ?? "fpf"}`;
+// Share the public issue, never a ballot-local question number.
+export const q4ProposalHref = (q: Q4Question) => ACTIVE_CYCLE.href + "/" + (q.issue ?? "fpf");

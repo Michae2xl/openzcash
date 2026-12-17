@@ -67,3 +67,17 @@
   .pager { gap: 4px; font-size: var(--type-detail); }
   .shares.shares { padding-inline: 12px; }
 }
+
+.activity { margin: 20px 0 28px; }
+.activity h2, .activity ~ [id="application"] { scroll-margin-top: 90px; }
+.shortcuts { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--accent-ink); font-size: var(--type-detail); }
+.shortcuts a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.shares.shares { margin: 0 0 16px; }
+.activity .charts { gap: 16px; }
+.charts :global(.coin-chart-index) { display: none; }
+.charts :global(.coin-series-heading) > div:first-child { grid-template-columns: minmax(0, 1fr); }
+.charts :global(.coin-series-heading) p { grid-column: 1; }
+@container coinholder-analytics (min-width: 1120px) {
+  .activity .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts > :nth-child(n+3) { grid-column: 1 / -1; }
+}
