@@ -5,6 +5,7 @@ import {
   NU7_HEIGHT,
   blockRewardsAt,
   lockboxAccruedZec,
+  devLegalLockboxZat,
   lockboxZecAt,
 } from "@/lib/zcash/lockbox";
 import { Card, Stat } from "@/components/ui";
@@ -161,7 +162,9 @@ export function LockboxLiveFeed({
         <Stat
           label={height <= 0 ? "8% stream" : rewards.fdldfZec ? "Dev & legal lockbox" : "ZCG grants"}
           value={height > 0 ? zecExact(rewards.zcgZec + rewards.fdldfZec) : "—"}
-          sub={height > 0 ? "ZEC / block · 8%" : "Waiting for chain height"}
+          sub={height <= 0 ? "Waiting for chain height"
+            : rewards.fdldfZec ? `ZEC / block · 8% · holds ${zecExact(devLegalLockboxZat(height) / 1e8)} ZEC`
+            : "ZEC / block · 8%"}
         />
         <Stat
           label="Block subsidy"

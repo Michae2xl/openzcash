@@ -344,3 +344,27 @@ describe("getTreasurySummary · the NSM balance beside the treasuries", () => {
     );
   });
 });
+
+describe("getTreasurySummary · the Dev & Legal lockbox", () => {
+  const at = (height: number) => ({ zat: 1n, height, baselineHeight: height, snap: null });
+
+  beforeEach(() => {
+    snapshot.mockReset().mockResolvedValue(null);
+    price.mockReset().mockResolvedValue(65_335);
+    nsm.mockReset().mockResolvedValue(null);
+  });
+
+  it("matches the balance the node reported, to the zatoshi", async () => {
+    lockbox.mockReset().mockResolvedValue(at(3_685_066));
+    const t = await getTreasurySummary();
+    expect(t?.devLegal).toMatchObject({ name: "Lockbox · Dev & Legal", zec: "2.79", href: "/lockbox" });
+    expect(t?.devLegal?.exact).toContain("2.79166622 ZEC");
+  });
+
+  it("is absent before NU8 and present from its first block", async () => {
+    lockbox.mockReset().mockResolvedValue(at(3_684_999));
+    expect((await getTreasurySummary())?.devLegal).toBeNull();
+    lockbox.mockResolvedValue(at(3_685_000));
+    expect((await getTreasurySummary())?.devLegal?.exact).toContain("0.04166666 ZEC");
+  });
+});

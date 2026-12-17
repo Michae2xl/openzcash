@@ -452,7 +452,7 @@
 /* Each pool: the name on its own line, the figures on a shared baseline. */
 .rd-treasury-pool {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto 1fr;
   grid-template-areas:
     "name name"
     "zec usd";
@@ -508,9 +508,9 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   color: var(--dim);
   white-space: nowrap;
 }
-/* Three pools and the block line do not fit one row beside the sidebar on a
+/* Four pools and the block line do not fit one row beside the sidebar on a
    small laptop: the block line drops under the pools, and nothing is hidden. */
-@media (min-width: 961px) and (max-width: 1310px) {
+@media (min-width: 961px) and (max-width: 1439px) {
   .rd-treasury-inner {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -527,6 +527,15 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   .rd-treasury-meta {
     grid-column: 1;
     justify-self: center;
+  }
+}
+
+/* Narrower still, four pools read as two even rows rather than three and one. */
+@media (min-width: 961px) and (max-width: 1139px) {
+  .rd-treasury-pools {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 36px;
   }
 }
 

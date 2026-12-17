@@ -79,6 +79,16 @@ export function lockboxAccruedZat(
   return allocationBetween(afterHeight + 1, throughHeight).lockbox;
 }
 
+/**
+ * Zatoshis in the Future Dev and Legal Defense Fund Lockbox at a height. It
+ * opened empty at NU8 and ZIP 1018 defines no withdrawal, so its balance is the
+ * 8% stream itself; equal to the node's `fdldf` pool at block 3,685,066.
+ */
+export function devLegalLockboxZat(height: number): number {
+  if (height < HEIGHTS.nu8) return 0;
+  return allocationBetween(HEIGHTS.nu8, height).fdldf;
+}
+
 export function lockboxAccruedZec(
   afterHeight: number,
   throughHeight: number,
