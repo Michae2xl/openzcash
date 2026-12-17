@@ -18,6 +18,8 @@ import {
   formatZec,
   groupByOutcome,
 } from "@/lib/coinholder/derive";
+import { ResultBar, ResultHeader, voteOptions } from "./result-bar";
+import results from "./result-bar.module.css";
 import styles from "./coinholders.module.css";
 
 type Sort = "amount" | "approval" | "turnout" | "name";
@@ -90,24 +92,41 @@ function VoteBar({ tally, ballot }: { tally: Tally; ballot: BallotOption[] }) {
   );
 }
 
+function FinalBar({ tally, title }: { tally: Tally; title: string }) {
+  const share = approvalShare(tally);
+  return (
+    <ResultBar proposal={title} options={voteOptions} unit="ZEC"
+      values={voteOptions.map(({ key }) => tally[key] ?? 0)}>
+      <p>{share === null ? "No votes for or against" :
+        <>Approval excluding abstentions <strong>{formatPct(share)}</strong> of {formatZec(decidedZec(tally), 3)} ZEC</>}
+      </p>
+    </ResultBar>
+  );
+}
+
 function Row({
   p,
   ballot,
   showAmount,
+  compact,
   roundId,
 }: {
   p: RoundProposal;
   ballot: BallotOption[];
   showAmount: boolean;
+  compact: boolean;
   roundId: string;
 }) {
+  const [notesOpen, setNotesOpen] = useState(false);
+  const sources = p.links.map((l) => (
+    <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
+      {l.label} ↗
+    </a>
+  ));
   return (
-    <li className={styles.row} data-amount={showAmount || undefined}>
+    <li className={compact ? `${styles.row} ${results.row}` : styles.row} data-amount={(!compact && showAmount) || undefined}>
       <div className={styles.rowTitle}>
-        <span
-          className={`${styles.dot} ${styles[`o_${p.outcome}`]}`}
-          aria-hidden
-        />
+        <span className={`${styles.dot} ${styles[`o_${p.outcome}`]}`} title={OUTCOME_LABEL[p.outcome]} aria-hidden />
         <div className={styles.rowText}>
           <p className={styles.name}>
             {p.question ? (
@@ -115,13 +134,20 @@ function Row({
             ) : null}
             <Link href={proposalVerifyHref(roundId, p.id)} className={styles.proposalLink}>{p.title}</Link>
           </p>
-          <p className={styles.applicant}>
+          <div className={compact ? results.meta : styles.applicant}>
             <span className="sr-only">
               Outcome: {OUTCOME_LABEL[p.outcome]}.{" "}
             </span>
-            {p.applicant ?? p.summary ?? ""}
-          </p>
-          {p.notes?.map((n) => (
+            <span>{p.applicant ?? p.summary ?? ""}</span>
+            {compact && <>
+              {p.notes?.length ? <button type="button" aria-expanded={notesOpen}
+                aria-label={`Notes for ${p.title}`} onClick={() => setNotesOpen(!notesOpen)}>
+                Notes <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden><path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
+              </button> : null}
+              {sources}
+            </>}
+          </div>
+          {(!compact || notesOpen) && p.notes?.map((n) => (
             <p key={n} className={styles.note}>
               {n}
             </p>
@@ -142,28 +168,25 @@ function Row({
       </div>
       {showAmount ? (
         <p className={styles.amount}>
+          {compact && <span className="sr-only">Requested </span>}
           {p.requestedUsdCents === null ? "·" : usd(p.requestedUsdCents)}
-          <small>
+          {(!compact || p.requestedNote || p.requestedUsdCents === null) && <small>
             {p.requestedNote ??
               (p.requestedUsdCents === null ? "no request" : "requested")}
-          </small>
+          </small>}
         </p>
       ) : null}
-      {p.tally ? (
+      {compact && p.tally ? <FinalBar tally={p.tally} title={p.title} /> : p.tally ? (
         <VoteBar tally={p.tally} ballot={ballot} />
       ) : (
         <p className={`${styles.vote} ${styles.voteMissing}`}>
           No tally published.
         </p>
       )}
-        <p className={styles.rowLinks}>
-          <Link href={proposalVerifyHref(roundId, p.id)}>Tally & decision →</Link>
-          {p.links.map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-              {l.label} ↗
-            </a>
-          ))}
-        </p>
+      {!compact && <p className={styles.rowLinks}>
+        <Link href={proposalVerifyHref(roundId, p.id)}>Tally & decision →</Link>
+        {sources}
+      </p>}
     </li>
   );
 }
@@ -181,6 +204,7 @@ export function ResultsBoard({
   const [filter, setFilter] = useState<Outcome | "all">("all");
   const [sort, setSort] = useState<Sort>("amount");
   const [query, setQuery] = useState("");
+  const compact = roundId === "q3-2026";
   const hasTallies = proposals.some((p) => p.tally);
   const showAmount = proposals.some((p) => p.requestedUsdCents !== null);
   const sorts = (Object.keys(SORT_LABEL) as Sort[]).filter(
@@ -280,7 +304,7 @@ export function ResultsBoard({
             </label>
           ) : null}
         </div>
-        {hasTallies ? (
+        {hasTallies && !compact ? (
           <div className={styles.boardFoot}>
             <ul className={styles.voteLegend} aria-label="Vote bar legend">
               {ballot.map((o) => (
@@ -301,30 +325,37 @@ export function ResultsBoard({
           </div>
         ) : null}
       </div>
+      {compact && <p className={results.caption} role="status">
+        {shown !== proposals.length && <span>{shown} of {proposals.length} proposals</span>}
+        Bars show all ZEC cast. Approval excludes abstentions.
+      </p>}
       {shown === 0 ? (
         <p className={styles.boardEmpty}>
           No {showAmount ? "proposal" : "question"} matches
           {q ? ` “${query.trim()}”` : " this filter"}.
         </p>
       ) : null}
-      {groups.map((g) => (
-        <section
-          key={g.outcome}
-          className={styles.group}
-          aria-labelledby={`group-${g.outcome}`}
-        >
-          <h3 id={`group-${g.outcome}`} className={styles.groupHead}>
-            {OUTCOME_LABEL[g.outcome]}
-            {/* With filter chips, each chip already carries the count. */}
-            {chips ? null : <span>{g.rows.length}</span>}
-          </h3>
-          <ul className={styles.list}>
-            {g.rows.map((p) => (
-              <Row key={p.id} p={p} ballot={ballot} showAmount={showAmount} roundId={roundId} />
-            ))}
-          </ul>
-        </section>
-      ))}
+      {shown > 0 && <div className={compact ? results.board : undefined}>
+        {compact && hasTallies && <ResultHeader />}
+        {groups.map((g) => (
+          <section
+            key={g.outcome}
+            className={styles.group}
+            aria-labelledby={`group-${g.outcome}`}
+          >
+            <h3 id={`group-${g.outcome}`} className={styles.groupHead}>
+              {OUTCOME_LABEL[g.outcome]}
+              {/* With filter chips, each chip already carries the count. */}
+              {chips ? null : <span>{g.rows.length}</span>}
+            </h3>
+            <ul className={styles.list}>
+              {g.rows.map((p) => (
+                <Row key={p.id} p={p} ballot={ballot} showAmount={showAmount} compact={compact} roundId={roundId} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>}
     </>
   );
 }
