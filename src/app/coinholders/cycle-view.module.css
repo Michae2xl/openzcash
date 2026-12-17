@@ -1,7 +1,7 @@
 .card { position: relative; margin: 0 0 18px; border: 1px solid color-mix(in srgb, var(--accent-ink) 20%, var(--line)); border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--accent) 8%, var(--surface)), transparent 68%), var(--surface); box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 2%, transparent); color: var(--ink); }
 .card::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-ink) 42%, transparent) 24%, transparent 78%); pointer-events: none; }
 .card :where(a):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
-.tabDot { display: inline-block; width: 5px; height: 5px; margin: 0 0 2px 8px; border-radius: 50%; background: var(--accent-ink); }
+.tabDot { display: inline-block; width: 5px; height: 5px; margin-inline-start: 8px; border-radius: 50%; background: var(--accent-ink); }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brandLogo { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border: 1px solid color-mix(in srgb, var(--accent-ink) 28%, var(--line)); border-radius: 50%; background: var(--surface2); color: var(--accent-ink); }
 .zcashMark { display: block; flex: 0 0 auto; width: 26px; height: 26px; background: currentColor; mask: url("/brand/zcash-currency-mark.png") center / auto 100% no-repeat; -webkit-mask: url("/brand/zcash-currency-mark.png") center / auto 100% no-repeat; }
@@ -61,14 +61,17 @@
 .scene[data-pose="carry"]::after, .scene[data-pose="cast"]::after { display: block; }
 .links { display: grid; justify-items: end; gap: 2px; flex-shrink: 0; font-size: var(--type-control); }
 .links a { padding: 4px 0; }
-@container coinholders (max-width: 760px) {
+@container (max-width: 760px) {
   .pendingHero { gap: 16px; padding: 18px; }
   .timeline { --timeline-gap: 16px; padding: 16px 20px 14px; }
   .calendarNote { padding-inline: 20px; }
   .compactHead { padding: 18px; }
   .brandTitle { gap: 7px 12px; }
 }
-@container coinholders (max-width: 560px) {
+@container (min-width: 561px) and (max-width: 720px) {
+  .timeline[data-outcome] .stageLabel { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+}
+@container (max-width: 560px) {
   .brand { gap: 10px; }
   .brandLogo { width: 36px; height: 36px; }
   .brandLogo .zcashMark { width: 24px; height: 24px; }

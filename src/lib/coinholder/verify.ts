@@ -21,7 +21,7 @@ export const ZIP_1016_RULE = {
   quorumZec: QUORUM_ZEC,
   /** The reading applied to the minimum: every option, Abstain included. */
   quorumCountsAbstain: true,
-  text: "FPF’s current counting rule: all options, including explicit Abstain, count toward the 420,000 ZEC minimum. Accept must exceed both Reject options combined; Abstain is excluded from the majority. ZIP 1016 does not explicitly define Abstain’s treatment. FPF clarified the Q3 rule on October 2, 2026 and will state it in the Q4 voting announcement.",
+  text: "FPF’s current counting rule: all options, including explicit Abstain, count toward the 420,000 ZEC minimum. Accept must exceed both Reject options combined; Abstain is excluded from the majority. ZIP 1016 does not explicitly define Abstain’s treatment. FPF clarified the Q3 rule on October 2, 2026.",
   href: "https://zips.z.cash/zip-1016",
   /** FPF's reply covers the majority test only. */
   confirmedBy: {
@@ -31,7 +31,7 @@ export const ZIP_1016_RULE = {
   },
   participationConfirmedBy: {
     label: "FPF counting and ballot clarification, October 2, 2026",
-    covers: "Explicit Abstain counts toward the minimum; Q3 did not default to Abstain. Q4 counting rules will be stated in its voting announcement.",
+    covers: "Explicit Abstain counts toward the minimum; Q3 did not default to Abstain.",
     href: "https://forum.zcashcommunity.com/t/q3-coinholder-directed-retroactive-grants-program-results/57909/19",
   },
 } as const;

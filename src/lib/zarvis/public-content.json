@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceRevision": "f67baad4f5c53640",
+  "sourceRevision": "7b09b0eb6e434fa6",
   "sourceFiles": 73,
   "documents": [
     {
@@ -175,7 +175,7 @@
       "id": "src/app/coinholders/proposals/page.tsx:0",
       "url": "https://openzcash.org/coinholders/proposals",
       "title": "coinholders · proposals",
-      "text": "Proposals · Coinholder Grants · OpenZcash\nCoinholder grant proposals, requested funding and the current round's schedule.\nProposals\nLive shares →\nSubmit proposal\n↗\nUSD\nproposal(s) have no specified USD amount.\nProgram administration\nNot a retroactive grant\nForum\nRevealed shares →\nRequested\nRead on the forum\n:\nSources & method\nThe list tracks open GitHub applications with FPF's “\n” label. A forum decision can temporarily keep a hidden application in review.\nAmounts reflect each applicant's latest request. FPF's published review list records the amounts at the submission deadline.\nFPF review list ↗\nThe count and total also include program administration filed on the forum, which is not a GitHub application.\nChecks every 5 minutes. Withdrawn, decided and earlier-round applications are excluded.\nAI-generated tags describe the work, not funding decisions. Full applications are reanalyzed when their content changes; original categories remain in the source.\nGitHub submissions\nChecked"
+      "text": "Proposals · Coinholder Grants · OpenZcash\nCoinholder grant proposals, requested funding and the current round's schedule.\nProposals\nLive shares →\nSubmit proposal\n↗\nUSD\nproposal(s) have no specified USD amount.\nSources & method\nThe list tracks open GitHub applications with FPF's “\n” label. A forum decision can temporarily keep a hidden application in review.\nAmounts reflect each applicant's latest request. FPF's published review list records the amounts at the submission deadline.\nFPF review list ↗\nThe count and total also include program administration filed on the forum, which is not a GitHub application.\nChecks every 5 minutes. Withdrawn, decided and earlier-round applications are excluded.\nAI-generated tags describe the work, not funding decisions. Full applications are reanalyzed when their content changes; original categories remain in the source.\nGitHub submissions\nChecked"
     },
     {
       "id": "src/app/coinholders/results/page.tsx:0",

@@ -3,36 +3,141 @@
 .stats.stats { border-top: 1px solid var(--line); }
 .toolbar, .toolbar > div, .source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .toolbar { justify-content: space-between; margin: 0 0 14px; color: var(--muted); font-size: var(--type-detail); }
-.toolbar :is(h2, h3) { margin: 0; }
+.toolbar h2 { margin: 0; }
+.toolbar .refresh { min-width: 7em; justify-content: center; }
+.refresh:disabled { cursor: wait; }
+.warning { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; font-size: var(--type-detail); background: var(--warn-soft); color: var(--ink); }
 .source { margin-top: 10px; font-size: var(--type-detail); color: var(--muted); font-variant-numeric: tabular-nums; }
 .source a { color: var(--accent-ink); }
 .source span:not([data-status="current"]) { color: var(--ink); font-weight: 500; }
-.question.question > :last-child { grid-column: auto; }
-.question.question { grid-template-columns: minmax(0, 1.2fr) max-content minmax(350px, 1fr); scroll-margin-top: 100px; overflow-wrap: anywhere; }
-.question:target { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); box-shadow: inset 3px 0 var(--accent); }
-.shareTotal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: var(--type-detail); color: var(--ink); font-variant-numeric: tabular-nums; }
-.options { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin: 10px 0 0; }
-.options > div { display: grid; gap: 4px; justify-items: center; }
-.options dt { display: flex; align-items: center; gap: 5px; font-size: var(--type-caption); color: var(--muted); }
-.options dd { margin: 0; font-size: var(--type-body); color: var(--ink); font-variant-numeric: tabular-nums; }
-.chart { display: flex; gap: 2px; align-items: stretch; height: 128px; margin: 18px 0; border-bottom: 1px solid var(--line-strong); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 25%; }
-.distribution .chart button { display: flex; align-items: end; justify-content: center; flex: 1; min-width: 0; padding: 0; border: 0; cursor: pointer; background: transparent; }
-.chart button span { width: 90%; border-radius: 3px 3px 0 0; background: var(--muted); }
-.chart button[data-status="unavailable"] { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 6px); }
-.chart button[data-status="stale"] span { opacity: .55; }
-.chart button[data-empty] { box-shadow: inset 0 -2px var(--line-strong); }
-.chart button:is([aria-pressed="true"], :hover) span { background: var(--accent); }
-.chart button:is(:focus-visible, [aria-pressed="true"]) { outline: 2px solid var(--accent-ink); outline-offset: -1px; }
-.distribution { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); min-width: 0; }
-.breakdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(350px, 1fr); align-items: center; gap: 14px 24px; overflow-wrap: anywhere; }
-@container coinholders (max-width: 755px) {
-  .question.question { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px; }
-  .question.question > :last-child { grid-column: 1 / -1; }
-  .breakdown { grid-template-columns: minmax(0, 1fr); }
+
+.icon { width: 18px; height: 18px; }
+.search.search { min-width: min(280px, 100%); }
+.search label { display: flex; cursor: text; }
+.search input::-webkit-search-cancel-button { appearance: none; }
+.clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 100%;
+  margin-right: -8px;
+  color: var(--muted);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
 }
-@container coinholders (max-width: 420px) {
-  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
-  .options > div { display: flex; align-items: center; justify-content: space-between; }
+.clear:hover { background: var(--surface2); color: var(--ink); }
+.clear:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -3px; }
+
+/* Keep amounts and corresponding options on the same tracks across rows. */
+.question.question {
+  grid-template-columns: minmax(0, 1.2fr) 7rem minmax(360px, 1fr);
+  scroll-margin-top: 100px;
+  overflow-wrap: anywhere;
+}
+.question > p { white-space: nowrap; }
+.question:is(:focus-within, :target) { background: var(--accent-soft); }
+.question:target { box-shadow: inset 3px 0 var(--accent); }
+.question a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.applicant { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+.applicant a { display: inline-flex; align-items: center; min-height: 28px; white-space: nowrap; color: var(--accent-ink); }
+.applicant a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .question:hover:not(:target, :focus-within) { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+}
+
+/* Shares appears in Results, proposal details and the Activity inspector.
+   Use the actual vote column width, including when inside a narrow panel. */
+.shares { container: shares / inline-size; }
+.shareTotal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  font-size: var(--type-detail);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.shareTotal > span { min-width: 10ch; text-align: right; font-weight: 500; }
+.shares[data-status="unavailable"] .shareTotal > div { background: none; border: 1px dashed var(--line-strong); }
+.shares[data-status="unavailable"] :is(dd, .shareTotal > span) { color: var(--muted); }
+.shares[data-status="stale"] > p { margin-top: 6px; color: var(--warn); }
+.accept { background: var(--pos); }
+.reject { background: var(--neg); }
+.lower { background: var(--accent); }
+.abstain { background: var(--dim); }
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr 1fr;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.options[data-renewal] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options > div { display: grid; gap: 3px; justify-items: center; align-items: end; min-width: 0; }
+.options dt { display: flex; align-items: center; gap: 5px; font-size: var(--type-caption); color: var(--muted); }
+.options dd { margin: 0; font-size: var(--type-body); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+@container shares (max-width: 355px) {
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
+  .options > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+}
+@container shares (max-width: 280px) {
+  .options > div { display: grid; align-items: end; gap: 2px; }
+}
+
+/* Interactive proposal distribution inside the shared Revealed shares panel. */
+.distribution { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); min-width: 0; }
+.plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-top: 20px; }
+.scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: var(--type-caption); color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1; }
+.scale > :last-child { margin-top: auto; }
+.chart {
+  display: flex;
+  align-items: stretch;
+  height: 136px;
+  border-bottom: 1px solid var(--line-strong);
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 25%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+.distribution .chart button {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+}
+.chart button span { width: 76%; border-radius: 3px 3px 0 0; background: var(--muted); }
+.distribution .chart button[data-status="unavailable"] { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 6px); }
+.chart button[data-status="stale"] span { opacity: .6; }
+.chart button[data-empty] span { min-height: 2px; background: var(--line-strong); }
+.chart button:is([aria-pressed="true"], :focus-visible, :hover) span { background: var(--accent); }
+.distribution .chart button[aria-pressed="true"] { background-color: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-ink); }
+.distribution .chart button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.readout { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--muted); font-size: var(--type-caption); line-height: 1.5; }
+.readout span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.readout strong { white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+.scrollHint { display: none; }
+.breakdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); align-items: center; gap: 14px 24px; overflow-wrap: anywhere; margin-top: 18px; }
+/* The enclosing page or analytics panel is supplied by another CSS module. */
+@container (max-width: 810px) {
+  .question.question { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px; }
+  .question .shares { grid-column: 1 / -1; }
+  .breakdown { grid-template-columns: minmax(0, 1fr); }
+  .distribution .chart button { min-width: 28px; }
+  .scrollHint { display: inline; }
+}
+@container (max-width: 420px) {
+  .toolbar > div { width: 100%; justify-content: space-between; }
+  .toolbar .refresh { flex: none; }
   .question.question { gap: 12px; }
-  .stats.stats p { overflow-wrap: anywhere; }
+}
+@container (max-width: 340px) {
+  .stats.stats > div > p:nth-child(2) { font-size: clamp(1.125rem, 6.5cqi, 1.375rem); }
 }

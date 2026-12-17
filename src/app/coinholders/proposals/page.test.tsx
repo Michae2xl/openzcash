@@ -34,6 +34,8 @@ describe("Q4 entry and source failure", () => {
     const html = renderToStaticMarkup(await Page());
     expect(html).toContain("Proposals are temporarily unavailable");
     expect(html).not.toContain("No proposals yet");
+    expect(html).toContain("2027 Renewal");
+    expect(html).not.toContain("0 grant applications");
     const response = await GET();
     expect(response.status).toBe(503);
     expect((await response.json()).totals).toBeNull();

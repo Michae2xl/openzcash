@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Proposals } from "./proposals";
+import { cycleAdministration } from "@/lib/coinholder/administration";
 import type { Q4ProposalSummary } from "@/lib/coinholder/q4";
 import { TOPIC_ANALYSIS_VERSION } from "@/lib/coinholder/proposal-topics";
 
@@ -47,6 +48,36 @@ describe("Q4 proposal exploration", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(window.location.search).toBe("?sort=highest");
     expect(screen.getAllByRole("article")).toHaveLength(3);
+  });
+  it("matches an exact #issue in a shared URL and counts the separate forum request", () => {
+    window.history.replaceState(null, "", "/coinholders/proposals?q=%23107");
+    const entries = [{ ...proposals[1], number: 107, title: "Vizor" }, { ...proposals[0], number: 1070, title: "See #107" }];
+    render(<Proposals proposals={entries} administration={cycleAdministration()} open />);
+    expect(screen.getByRole("status").textContent).toBe("1 of 3 proposals");
+    expect(screen.getByRole("article").textContent).toContain("Vizor");
+    expect(screen.queryByText("Not a retroactive grant")).toBeNull();
+    expect(screen.getByRole("link", { name: /Revealed shares/ }).getAttribute("href")).toContain("#part-2-q1");
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByRole("status").textContent).toBe("2 grant applications");
+    expect(screen.getByRole("link", { name: /1 administration request/ }).getAttribute("href")).toBe("#program-administration");
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+    expect(within(screen.getByRole("list", { name: "Official proposals" })).getAllByRole("article")).toHaveLength(2);
+  });
+  it("searches administration alongside applications while keeping its own topic and ballot", () => {
+    render(<Proposals proposals={proposals} administration={cycleAdministration()} open />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "FPF" } });
+    expect(screen.getByRole("status").textContent).toBe("1 of 4 proposals");
+    expect(screen.getByRole("article").textContent).toContain("2027 Renewal");
+    expect(screen.queryByText("No matching proposals")).toBeNull();
+    expect(screen.getByRole("link", { name: /Revealed shares/ }).getAttribute("href")).toContain("#part-2-q32");
+    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Research" } });
+    expect(screen.getByRole("status").textContent).toBe("0 of 4 proposals");
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.getByText("No matching proposals")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Program administration" } });
+    expect(screen.getByRole("article").textContent).toContain("Financial Privacy Foundation");
+    expect(screen.getByText("Not a retroactive grant")).toBeTruthy();
   });
   it("ignores unknown topic and sort parameters in a shared link", () => {
     window.history.replaceState(null, "", "/coinholders/proposals?topic=removed&sort=bad");

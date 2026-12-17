@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { CoinholderRevealHistory } from "@/lib/coinholder/analytics/reveals";
 import { CoinholderChartHelp } from "@/components/coinholder-analytics/coinholder-chart-help";
-import { CoinholderChartAxes, coinholderAxisIndices, coinholderAxisIntervals, coinholderCountScale, coinholderPlot as plot, coinholderTooltipPercent, coinholderPointerX, useCoinholderChartGeometry } from "@/components/coinholder-analytics/coinholder-chart-axis";
+import { CoinholderChartAxes, coinholderAxisIndices, coinholderAxisIntervals, coinholderCountScale, coinholderPlot as plot, coinholderTooltipLeft, useCoinholderInspection } from "@/components/coinholder-analytics/coinholder-chart-axis";
 
 export type RevealSeries = Pick<CoinholderRevealHistory, "days" | "proposals"> & { sha256?: string; complete?: boolean };
 type RevealDay = CoinholderRevealHistory["days"][number];
@@ -25,35 +25,22 @@ const cutoffLabel = (day: RevealDay) => `${dayLabel.format(new Date(day.until))}
 
 function RevealPlot({ days, view, options }: { days: RevealDay[]; view: RevealView; options: typeof allOptions }) {
   const id = useId();
-  const { svg, container, geometry, measure } = useCoinholderChartGeometry();
-  const focused = useRef(false);
-  const [inspection, setInspection] = useState<{ index: number; method: "pointer" | "keyboard" | "touch" } | null>(null);
   const step = plot.width / days.length;
   const barWidth = Math.min(120, Math.max(.3, step - Math.min(12, step / 4)));
   const values = (day: RevealDay) => view === "daily" ? day.counts : day.cumulative;
   const largest = view === "daily" ? Math.max(...days.map(day => day.total))
     : Math.max(...days.flatMap(day => options.map(option => day.cumulative[option.key])));
+  const defaultIndex = view === "cumulative" ? days.length - 1 : days.findIndex(day => day.total === largest);
+  const { svg, container, geometry, inspection, currentIndex, targetProps } = useCoinholderInspection(days.length, defaultIndex);
   const { max, ticks } = coinholderCountScale(largest, coinholderAxisIntervals(geometry));
   const y = (value: number) => plot.top + plot.height - value / max * plot.height;
-  const defaultIndex = view === "cumulative" ? days.length - 1 : days.findIndex(day => day.total === largest);
-  const currentIndex = Math.min(inspection?.index ?? defaultIndex, days.length - 1);
   const current = days[currentIndex];
   const currentValues = values(current);
   const currentTotal = view === "daily" ? current.total : current.cumulativeTotal;
   const markerX = plot.left + (currentIndex + (view === "daily" ? .5 : 1)) * step;
-  const tooltipX = plot.left + (currentIndex + .5) * step;
-  const tooltipPercent = coinholderTooltipPercent(tooltipX, geometry);
   const period = view === "cumulative" || endsWithinDay(current) ? `Through ${cutoffLabel(current)}` : "During this day";
   const selectionText = `${fullDayLabel.format(new Date(current.at))} UTC. ${view === "daily" ? "Daily" : "Cumulative"}. ${period}. ${options.map(option => `${option.label} ${shareLabel(currentValues[option.key])}`).join(", ")}. Total ${shareLabel(currentTotal)}`;
 
-  const inspectPointer = (event: PointerEvent<SVGRectElement>) => {
-    const bounds = measure();
-    if (!bounds) return;
-    const position = coinholderPointerX(event.clientX, bounds) - plot.left;
-    const index = Math.max(0, Math.min(days.length - 1, Math.floor(position / step)));
-    const method = event.pointerType === "touch" ? "touch" : "pointer";
-    setInspection(previous => previous?.index === index && previous.method === method ? previous : { index, method });
-  };
   const stepPath = (key: OptionKey) => {
     const initial = days[0].cumulative[key] - days[0].counts[key];
     // A daily snapshot changes at the interval's end, without intraday interpolation.
@@ -87,17 +74,7 @@ function RevealPlot({ days, view, options }: { days: RevealDay[]; view: RevealVi
         role="slider" tabIndex={0} aria-label="Inspect revealed shares" aria-orientation="horizontal"
         aria-valuemin={1} aria-valuemax={days.length} aria-valuenow={currentIndex + 1} aria-valuetext={selectionText}
         aria-describedby={`${id}-hint${inspection ? ` ${id}-tooltip` : ""}`}
-        onPointerMove={inspectPointer} onPointerDown={inspectPointer}
-        onPointerLeave={() => setInspection(previous => !focused.current && previous?.method === "pointer" ? null : previous)}
-        onFocus={() => { focused.current = true; measure(); setInspection(previous => previous ?? { index: defaultIndex, method: "keyboard" }); }}
-        onBlur={() => { focused.current = false; setInspection(null); }}
-        onKeyDown={event => {
-          if (event.key === "Escape") { event.preventDefault(); setInspection(null); return; }
-          const next = event.key === "Home" ? 0 : event.key === "End" ? days.length - 1 : event.key === "ArrowLeft" ? currentIndex - 1 : event.key === "ArrowRight" ? currentIndex + 1 : null;
-          if (next === null) return;
-          event.preventDefault(); measure();
-          setInspection({ index: Math.max(0, Math.min(days.length - 1, next)), method: "keyboard" });
-        }} />
+        {...targetProps} />
     </svg>
     <CoinholderChartAxes geometry={geometry} ticks={ticks} max={max} labels={coinholderAxisIndices(days.length, geometry ? plot.width * geometry.scaleX : undefined).map(index => ({
       x: plot.left + (index + (view === "daily" ? .5 : 1)) * step,
@@ -105,7 +82,7 @@ function RevealPlot({ days, view, options }: { days: RevealDay[]; view: RevealVi
       detail: view === "cumulative" && endsWithinDay(days[index]) ? days[index].until.slice(11, 16) : undefined,
     }))} />
     {inspection ? <div className="coin-chart-tooltip coin-reveal-tooltip" role="tooltip" id={`${id}-tooltip`}
-      style={{ left: `clamp(min(50%, 128px), ${tooltipPercent}%, max(50%, calc(100% - 128px)))` }}>
+      style={{ left: coinholderTooltipLeft(markerX, geometry, 240) }}>
       <time dateTime={current.at}>{fullDayLabel.format(new Date(current.at))} · UTC</time>
       <span>{period}</span>
       <dl>{options.map(option => <div key={option.key}><dt><i className={`coin-reveal-swatch coin-reveal-${option.key}`} aria-hidden="true" />{option.label}</dt><dd>{shareLabel(currentValues[option.key])}</dd></div>)}</dl>

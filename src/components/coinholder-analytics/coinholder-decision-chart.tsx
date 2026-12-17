@@ -78,7 +78,7 @@ export function CoinholderDecisionChart({ proposals, selectedBallot, onSelectBal
             <span className="coin-margin-proposal"><span>{proposalLabel(row.proposal.ballot)}</span><strong>{row.proposal.title}</strong></span>
             <span className="coin-margin-track" aria-hidden="true"><span className="coin-margin-mobile-axis"><span>−50</span><span>0 pp</span><span>+50</span></span><i className="coin-margin-zero" />{row.margin !== null ? <i className={`coin-margin-bar coin-margin-bar--${row.margin > 0 ? "positive" : "negative"}`} style={{ left: `${row.margin < 0 ? 50 + row.margin : 50}%`, width: `${Math.abs(row.margin)}%` }} /> : null}</span>
             <span className="coin-margin-number"><small className="coin-margin-mobile-label" aria-hidden="true">Accept</small>{percent(row.approval)}</span><span className="coin-margin-number coin-margin-distance"><small className="coin-margin-mobile-label" aria-hidden="true">Margin</small>{marginLabel(row.margin)}</span>
-            <span className={`coin-margin-outcome coin-margin-outcome--${row.approved ? "approved" : "rejected"}`}><small className="coin-margin-mobile-label" aria-hidden="true">Outcome</small>{ruleLabel(row)}</span>
+            <span className={`coin-margin-outcome coin-margin-outcome--${row.approved ? "approved" : "rejected"}`}><small className="coin-margin-mobile-label" aria-hidden="true">{computed ? "Rule" : "Outcome"}</small>{ruleLabel(row)}</span>
             <span className="coin-sr-only" id={`${id}-${row.proposal.ballot}-detail`}>{detailText(row)}</span>
           </button>
         </li>)}

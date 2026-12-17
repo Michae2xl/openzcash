@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SourceRefresh } from "@/components/source-refresh";
 import { cyclePhase, q4VotingOpen } from "@/lib/coinholder/cycles";
-import { Q4_QUESTIONS, q4ResultHref } from "@/lib/coinholder/q4-live";
+import { Q4_QUESTIONS, q4ActivityHref, q4ResultHref } from "@/lib/coinholder/q4-live";
 import { PartSource, Shares } from "../../live-board";
 import { notFound } from "next/navigation";
 import { readQ4 } from "@/lib/coinholder/q4-server";
@@ -46,7 +46,10 @@ export default async function ProposalPage({ params }: { params: Promise<{ numbe
       </header>
       {question && source && <section className={base.card}>
         <SourceRefresh />
-        <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Revealed shares →</Link></h2>
+        <div className={base.shareHeading}>
+          <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Revealed shares →</Link></h2>
+          <Link href={q4ActivityHref(question)} prefetch={false}>Activity →</Link>
+        </div>
         <Shares question={question} source={source} />
         <p className={base.panelNote}>Each vote can produce multiple shares. Voting weights in ZEC remain private until the tally.</p>
         <PartSource source={source} />

@@ -11,7 +11,17 @@ const mocks = vi.hoisted(() => ({ read: vi.fn(), casts: vi.fn(), tally: vi.fn(),
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/coinholder/q4-casts", () => ({ readQ4Casts: mocks.casts }));
 vi.mock("@/lib/coinholder/q4-tally", () => ({ readQ4Tally: mocks.tally }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }), notFound: vi.fn() }));
+vi.mock("next/navigation", async () => {
+  const { useSyncExternalStore } = await import("react");
+  const subscribe = (callback: () => void) => {
+    window.addEventListener("popstate", callback);
+    return () => window.removeEventListener("popstate", callback);
+  };
+  return {
+    useRouter: () => ({ refresh: mocks.refresh }), notFound: vi.fn(),
+    useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
+  };
+});
 vi.mock("@/lib/coinholder/q4-live-server", () => ({ readQ4Live: mocks.read }));
 vi.mock("@/lib/coinholder/analytics/server", () => ({ readCoinholderDashboard: mocks.archived }));
 vi.mock("@/lib/coinholder/q4-server", () => ({ readQ4: mocks.proposals }));
@@ -24,6 +34,12 @@ const snapshots: Q4LivePart[] = Q4_PARTS.map(({ part, questions }) => ({
 }));
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/coinholders/activity?round=q4-2026");
+  const replace = window.history.replaceState.bind(window.history);
+  vi.spyOn(window.history, "replaceState").mockImplementation((...args) => {
+    replace(...args);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.useFakeTimers();
   vi.setSystemTime(new Date(Q4_ANNOUNCED_AT));
@@ -33,6 +49,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -75,6 +92,38 @@ describe("Q4 public shares", () => {
     expect(screen.getByRole("link", { name: "Vizor" }).getAttribute("href")).toBe("/coinholders/proposals/107");
     expect(screen.getByText("1 of 55 proposals")).toBeTruthy();
     expect(mocks.archived).not.toHaveBeenCalled();
+  });
+
+  it("matches #numbers exactly and opens the corresponding Activity for grants and FPF", async () => {
+    render(await ResultsPage(params()));
+    const search = screen.getByRole("searchbox");
+    const activity = (name: string) => screen.getByRole("link", { name: `Activity for ${name}` }).getAttribute("href");
+    expect(activity("FPF")).toBe("/coinholders/activity?round=q4-2026&proposal=fpf");
+    fireEvent.change(search, { target: { value: "#10" } });
+    expect(screen.getByText("No proposals match this search.")).toBeTruthy();
+    fireEvent.change(search, { target: { value: "10" } });
+    expect(activity("#107")).toBe("/coinholders/activity?round=q4-2026&proposal=107");
+    fireEvent.change(search, { target: { value: "#107" } });
+    expect(screen.getByRole("list", { name: "Proposals" }).children).toHaveLength(1);
+    expect(activity("#107")).toBe("/coinholders/activity?round=q4-2026&proposal=107");
+  });
+
+  it("clears an empty search without losing keyboard focus or the selected sort", async () => {
+    render(await ResultsPage(params()));
+    const search = screen.getByRole<HTMLInputElement>("searchbox");
+    const sort = screen.getByRole<HTMLSelectElement>("combobox", { name: /Sort/ });
+    fireEvent.change(sort, { target: { value: "name" } });
+    fireEvent.change(search, { target: { value: "not-a-proposal" } });
+    expect(screen.getByText("No proposals match this search.").id).toBe(search.getAttribute("aria-controls"));
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(document.activeElement).toBe(search);
+    expect(search.value).toBe("");
+    expect(sort.value).toBe("name");
+    expect(screen.getByRole("list", { name: "Proposals" }).children).toHaveLength(55);
+    fireEvent.change(search, { target: { value: "#107" } });
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(search.value).toBe("");
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 
   it("distinguishes known zeroes, stale shares and missing sources", async () => {
@@ -123,6 +172,32 @@ describe("Q4 public shares", () => {
     expect(mocks.archived).not.toHaveBeenCalled();
   });
 
+  it("keeps the proposal bars in a single tab stop and separates inspection from selection", async () => {
+    render(await ActivityPage(params()));
+    const group = screen.getByRole("group", { name: "Revealed shares per proposal" });
+    const bars = within(group).getAllByRole("button");
+    const selected = screen.getByRole<HTMLSelectElement>("combobox", { name: "Activity proposal" });
+    const tabStops = () => bars.filter(bar => bar.tabIndex === 0);
+    expect(tabStops()).toEqual([bars[0]]);
+    act(() => bars[0].focus());
+    fireEvent.keyDown(bars[0], { key: "ArrowRight" });
+    expect(document.activeElement).toBe(bars[1]);
+    fireEvent.keyDown(bars[1], { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(bars[0]);
+    fireEvent.keyDown(bars[0], { key: "End" });
+    expect(document.activeElement).toBe(bars[54]);
+    expect(tabStops()).toEqual([bars[54]]);
+    expect(selected.value).toBe("all");
+    fireEvent.click(bars[54]);
+    expect(selected.value).toBe("0");
+    fireEvent.keyDown(bars[54], { key: "Home" });
+    expect(document.activeElement).toBe(bars[0]);
+    expect(bars[54].getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(bars[0], { key: "Escape" });
+    expect(selected.value).toBe("all");
+    expect(tabStops()).toEqual([bars[0]]);
+  });
+
   it("keeps unavailable proposals selectable without treating them as zero activity", async () => {
     mocks.read.mockResolvedValueOnce([
       { ...snapshots[0], counts: { ...snapshots[0].counts, 1: [0, 0, 0, 0] } },
@@ -144,6 +219,7 @@ describe("Q4 public shares", () => {
     vi.setSystemTime(new Date(ACTIVE_CYCLE.voteClose));
     const view = render(await ActivityPage(params()));
     expect(screen.getByText("Awaiting tally")).toBeTruthy();
+    expect(screen.queryByText(/Complete both ballots in your wallet/)).toBeNull();
     expect(screen.getAllByText("Awaiting final ZEC weights")).toHaveLength(3);
     mocks.tally.mockResolvedValue(snapshots.map(part => ({
       ...part, weights: Object.fromEntries(Object.entries(part.counts!).map(([id, counts]) =>
@@ -187,5 +263,19 @@ describe("Q4 public shares", () => {
     }
     expect(mocks.archived).toHaveBeenCalledOnce();
     expect(mocks.read).not.toHaveBeenCalled();
+  });
+
+  it("opens a shared Activity URL, preserves other parameters and clears the selection", async () => {
+    window.history.replaceState(null, "", "/coinholders/activity?round=q4-2026&proposal=107&src=test");
+    render(await ActivityPage(params()));
+    const picker = screen.getByRole<HTMLSelectElement>("combobox", { name: "Activity proposal" });
+    expect(picker.value).toBe("107");
+    fireEvent.change(picker, { target: { value: "0" } });
+    expect(new URLSearchParams(location.search).get("proposal")).toBe("fpf");
+    expect(location.search).toContain("src=test");
+    fireEvent.change(picker, { target: { value: "all" } });
+    expect(location.search).not.toContain("proposal=");
+    act(() => window.history.replaceState(null, "", "?round=q4-2026&proposal=unknown"));
+    expect(picker.value).toBe("all");
   });
 });

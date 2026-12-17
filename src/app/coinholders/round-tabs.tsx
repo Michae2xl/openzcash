@@ -23,24 +23,31 @@ export function RoundTabsNav({
   useEffect(() => {
     const nav = ref.current;
     if (!nav) return;
-    const tab = nav.querySelector<HTMLElement>('[aria-current="page"]');
-    if (tab) {
-      const box = nav.getBoundingClientRect();
-      const at = tab.getBoundingClientRect();
-      if (at.left < box.left) nav.scrollLeft += at.left - box.left - EDGE_PX;
-      else if (at.right > box.right)
-        nav.scrollLeft += at.right - box.right + EDGE_PX;
-    }
     const edges = () => {
       const max = nav.scrollWidth - nav.clientWidth;
       nav.toggleAttribute("data-more-start", nav.scrollLeft > 1);
       nav.toggleAttribute("data-more-end", nav.scrollLeft < max - 1);
     };
-    edges();
+    // Only reposition on navigation, focus or resize. Manual swipes must stay put.
+    const reveal = () => {
+      const tab = nav.querySelector<HTMLElement>("a:focus") ??
+        nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (tab && nav.scrollWidth > nav.clientWidth) {
+        const box = nav.getBoundingClientRect();
+        const at = tab.getBoundingClientRect();
+        const room = Math.max(0, Math.min(EDGE_PX, (box.width - at.width) / 2));
+        if (at.left < box.left + room) nav.scrollLeft += at.left - box.left - room;
+        else if (at.right > box.right - room) nav.scrollLeft += at.right - box.right + room;
+      }
+      edges();
+    };
+    reveal();
     nav.addEventListener("scroll", edges, { passive: true });
-    const resize = new ResizeObserver(edges);
+    nav.addEventListener("focusin", reveal);
+    const resize = new ResizeObserver(reveal);
     resize.observe(nav);
     return () => {
+      nav.removeEventListener("focusin", reveal);
       nav.removeEventListener("scroll", edges);
       resize.disconnect();
     };

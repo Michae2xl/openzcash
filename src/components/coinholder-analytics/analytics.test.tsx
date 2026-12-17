@@ -189,6 +189,17 @@ describe("responsive chart geometry", () => {
     expect(html).toContain("5,000");
   });
 
+  it("keeps the final UTC label inside a narrow chart without moving its data point", () => {
+    const geometry = coinholderChartGeometry(
+      { width: 218, height: 201.6, left: 58, top: 20 },
+      { width: 258, height: 201.6, left: 18, top: 20 },
+    );
+    const html = renderToStaticMarkup(<CoinholderChartAxes geometry={geometry} ticks={[0, 10]} max={10}
+      labels={[{ x: coinholderPlot.left + coinholderPlot.width, label: "Sep 30", detail: "20:00" }]} />);
+    expect(html).toContain("left:252px");
+    expect(html).toContain("translateX(clamp(-252px, -50%, calc(6px - 100%)))");
+  });
+
   it("preserves desktop proportions and maps first/last periods to the same SVG coordinates", () => {
     const geometry = coinholderChartGeometry({ width: 872, height: 252, left: 300, top: 100 })!;
     expect(geometry.scaleX).toBe(1);

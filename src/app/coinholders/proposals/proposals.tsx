@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { AdministrationRequest } from "@/lib/coinholder/administration";
 import { useSearchParams } from "next/navigation";
 import { Q4_QUESTIONS, q4ResultHref } from "@/lib/coinholder/q4-live";
 import { Q4, q4Usd, type Q4ProposalSummary } from "@/lib/coinholder/q4";
@@ -14,10 +15,55 @@ function RequestedAmount({ cents }: { cents: number | null }) {
   return <strong className={cents === null ? styles.requestFallback : undefined} style={style}>{text}</strong>;
 }
 
-export function Proposals({ proposals, open = false }: { proposals: Q4ProposalSummary[]; open?: boolean }) {
+const administrationTopic = "Program administration";
+
+function Administration({ requests, open }: { requests: AdministrationRequest[]; open: boolean }) {
+  if (!requests.length) return null;
+  const renewal = Q4_QUESTIONS.find((q) => q.issue === null);
+  return <section className={styles.administration} aria-labelledby="program-administration">
+    <h2 id="program-administration" className={styles.sectionTitle} tabIndex={-1}>{administrationTopic} <span>Not a retroactive grant</span></h2>
+    <ol className={styles.list}>
+      {requests.map((request) => <li key={request.id}>
+        <article className={styles.proposal}>
+          <div className={styles.proposalContent}>
+            <div className={styles.meta}><span className={styles.proposalNumber}>Forum</span>
+              {open && renewal && <Link className={styles.phase} href={q4ResultHref(renewal)}>Revealed shares →</Link>}
+            </div>
+            <h3><a href={request.url} target="_blank" rel="noreferrer">{request.title}</a></h3>
+            <p className={styles.applicant}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1.5a7 7 0 0 1 14 0V20" /></svg>
+              <span>{request.applicant}</span>
+            </p>
+            <p className={styles.adminSummary}>{request.summary.replace(/^Unlike the proposals above, this /, "This ")}</p>
+            <p className={styles.disclosure}>{request.disclosure}</p>
+          </div>
+          <div className={styles.request}>
+            <span>Requested</span>
+            <strong>{q4Usd(request.requestedUsdCents)}</strong>
+            <small>USD</small>
+          </div>
+          <a className={styles.viewProposal} href={request.url} target="_blank" rel="noreferrer">
+            Read on the forum <span aria-hidden>↗</span>
+            <span className="sr-only">: {request.title}</span>
+          </a>
+        </article>
+      </li>)}
+    </ol>
+  </section>;
+}
+
+export function Proposals({ proposals, administration = [], open = false }: {
+  proposals: Q4ProposalSummary[] | null;
+  administration?: AdministrationRequest[];
+  open?: boolean;
+}) {
   const params = useSearchParams();
+  // A GitHub outage does not invalidate the separate request filed on the forum.
+  if (proposals === null) return <Administration requests={administration} open={open} />;
   const entries = proposals.map((p) => ({ ...p, topics: displayProposalTopics(p), question: open && Q4_QUESTIONS.find((q) => q.issue === p.number) }));
-  const categories = [...new Set(entries.flatMap((p) => p.topics.map((t) => t.label)))].sort();
+  const topics = new Set(entries.flatMap((p) => p.topics.map((t) => t.label)));
+  if (administration.length) topics.add(administrationTopic);
+  const categories = [...topics].sort();
   const query = params.get("q") ?? "";
   const category = categories.includes(params.get("topic") ?? "") ? params.get("topic")! : "";
   const sort = ["highest", "lowest", "title"].includes(params.get("sort") ?? "") ? params.get("sort")! : "newest";
@@ -31,8 +77,10 @@ export function Proposals({ proposals, open = false }: { proposals: Q4ProposalSu
     window.history.replaceState(null, "", `${Q4.href}${search ? `?${search}` : ""}${window.location.hash}`);
   }
   const needle = query.trim().toLowerCase();
+  const issue = /^#(\d+)$/.exec(needle)?.[1];
   const shown = entries.filter((p) => (!category || p.topics.some((t) => t.label === category)) &&
-    `${p.number} ${p.title} ${p.organization ?? ""} ${p.applicant} ${p.summary ?? ""} ${p.topics.map((t) => t.label).join(" ")} ${p.category ?? ""}`.toLowerCase().includes(needle))
+    (issue ? String(p.number) === issue :
+      `${p.number} ${p.title} ${p.organization ?? ""} ${p.applicant} ${p.summary ?? ""} ${p.topics.map((t) => t.label).join(" ")} ${p.category ?? ""}`.toLowerCase().includes(needle)))
     .sort((a, b) => {
       if (sort === "title") return a.title.localeCompare(b.title);
       if (sort === "highest" || sort === "lowest") {
@@ -42,17 +90,28 @@ export function Proposals({ proposals, open = false }: { proposals: Q4ProposalSu
       }
       return b.createdAt.localeCompare(a.createdAt) || b.number - a.number;
     });
+  const requests = administration.filter((request) => !issue && (!category || category === administrationTopic) &&
+    `${administrationTopic} ${request.title} ${request.applicant} ${request.summary}`.toLowerCase().includes(needle));
+  const count = shown.length + requests.length;
+  const total = proposals.length + administration.length;
+  const filtered = Boolean(query || category);
   function clear() { update({ q: "", topic: "" }); }
 
-  if (!proposals.length) return <div className={styles.empty}><h2>No proposals yet</h2><p>Official submissions will appear here.</p></div>;
+  if (!total) return <div className={styles.empty}><h2>No proposals yet</h2><p>Official submissions will appear here.</p></div>;
   return <>
     <div className={styles.filters}>
       <label className={styles.search}><span className="sr-only">Search proposals</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg><input type="search" placeholder="Search proposals" value={query} onChange={(e) => update({ q: e.target.value })} /></label>
       <label><span className="sr-only">Topic</span><select value={category} onChange={(e) => update({ topic: e.target.value })}><option value="">All topics</option>{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
       <label><span className="sr-only">Sort</span><select value={sort} onChange={(e) => update({ sort: e.target.value })}><option value="newest">Newest first</option><option value="highest">Highest request</option><option value="lowest">Lowest request</option><option value="title">Project A–Z</option></select></label>
     </div>
-    <div className={styles.resultCount} role="status">{query || category ? <><span>{shown.length} of {proposals.length} proposals</span><button type="button" onClick={clear}>Clear filters</button></> : null}</div>
-    <ol className={styles.list} aria-label="Official proposals">
+    <div className={styles.resultCount}>
+      <span role="status">{filtered ? `${count} of ${total} proposals` : `${shown.length} grant application${shown.length === 1 ? "" : "s"}`}</span>
+      {requests.length > 0 && shown.length > 0 &&
+        <a href="#program-administration">{requests.length} administration request{requests.length === 1 ? "" : "s"} <span aria-hidden>↓</span></a>}
+      {filtered && <button type="button" onClick={clear}>Clear filters</button>}
+    </div>
+    {!proposals.length && !filtered && <p className={styles.notice}>No proposals yet on GitHub.</p>}
+    {shown.length > 0 && <ol className={styles.list} aria-label="Official proposals">
       {shown.map((p) => <li key={p.number}>
         <article className={styles.proposal}>
           <div className={styles.proposalContent}>
@@ -80,7 +139,8 @@ export function Proposals({ proposals, open = false }: { proposals: Q4ProposalSu
           </Link>
         </article>
       </li>)}
-    </ol>
-    {!shown.length ? <div className={styles.empty}><h2>No matching proposals</h2><p>Try another name or topic.</p></div> : null}
+    </ol>}
+    <Administration requests={requests} open={open} />
+    {!count ? <div className={styles.empty}><h2>No matching proposals</h2><p>Try another name or topic.</p></div> : null}
   </>;
 }
