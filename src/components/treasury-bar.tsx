@@ -57,9 +57,9 @@ export async function TreasuryBar() {
         ))}
       </div>
       <span className="rd-treasury-meta tnum">
-        {t.height ? `block ${t.height}` : ""}
-        {t.height && t.price ? " · " : ""}
-        {t.price ? `ZEC ${t.price}` : ""}
+        {t.height ? <span>block {t.height}</span> : null}
+        {t.height && t.price ? <span className="rd-treasury-dot"> · </span> : null}
+        {t.price ? <span className="rd-treasury-price">ZEC {t.price}</span> : null}
       </span>
     </div>
   );

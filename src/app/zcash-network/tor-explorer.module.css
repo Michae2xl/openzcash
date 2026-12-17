@@ -1,0 +1,22 @@
+.tor { position: relative; display: grid; grid-template-columns: minmax(180px, auto) minmax(0, 1fr); align-items: center; gap: 10px 32px; padding: 14px 18px; margin-bottom: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: var(--type-control); color: var(--muted); scroll-margin-top: 90px; }
+.heading h2 { color: var(--ink); font-size: var(--type-control); font-weight: 600; }
+.heading p { margin-top: 2px; font-size: var(--type-detail); }
+.heading a { color: var(--gold); font-weight: 500; white-space: nowrap; }
+.heading a:hover, .address:hover { text-decoration: underline; text-underline-offset: 3px; }
+.beta { margin-left: 4px; color: var(--muted); font-size: var(--type-detail); font-weight: 400; }
+.addresses { display: grid; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.addresses li { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 5px 0; }
+.addresses li + li { border-top: 1px solid var(--line); }
+.label { font-size: var(--type-detail); }
+.address { color: var(--ink); font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: var(--type-caption); line-height: 1.5; overflow-wrap: anywhere; }
+.copy { min-width: 76px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: var(--type-detail); cursor: pointer; }
+.copy:hover { border-color: var(--accent); }
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 1100px) {
+  .tor { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .addresses li { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; }
+  .address { grid-column: 1 / -1; grid-row: 2; }
+  .copy { min-height: 40px; }
+}

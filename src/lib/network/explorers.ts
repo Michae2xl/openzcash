@@ -44,6 +44,21 @@ export const NETWORK_EXPLORERS = [
   },
 ] as const;
 
+/**
+ * Zcash Block Explorer, a beta reached only through Tor. Kept apart from
+ * NETWORK_EXPLORERS: an ordinary browser cannot open these addresses, so they
+ * are never offered as a transaction link. The onion name is the service's
+ * public key; the test checks its checksum.
+ */
+const TOR_ORIGIN = "http://zcashblockexplorer.xv6dblajym2gbbkhgcki2fdnamzwtesamkwqj55sd7ryhpm3o6zapmqd.onion";
+export const TOR_EXPLORER = {
+  name: "Zcash Block Explorer",
+  addresses: [
+    { label: "Explorer", url: `${TOR_ORIGIN}/` },
+    { label: "Recent blocks, no JavaScript", url: `${TOR_ORIGIN}/recent.html` },
+  ],
+} as const;
+
 const TRANSACTION_ID = /^[0-9a-f]{64}$/;
 
 /** The listed explorers that can show `txid`, each with the address of that transaction there. */
