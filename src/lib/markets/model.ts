@@ -289,7 +289,10 @@ export type Supply = {
   height: number;
   hash: string;
   pools: { id: string; zec: number }[];
+  /** The 12% coinholder lockbox. */
   lockedZec: number;
+  /** The Future Dev and Legal Defense Fund Lockbox, filled from NU8 (ZIP 1018). */
+  fdldfZec: number;
   shieldedZec: number;
   reconciled: true;
 };
@@ -328,8 +331,9 @@ export function parseSupply(raw: unknown): Supply {
     pools,
     reconciled: true,
     lockedZec: pools.find((p) => p.id === "lockbox")?.zec ?? 0,
+    fdldfZec: pools.find((p) => p.id === "fdldf")?.zec ?? 0,
     shieldedZec: pools
-      .filter((p) => !["transparent", "lockbox"].includes(p.id))
+      .filter((p) => !["transparent", "lockbox", "fdldf"].includes(p.id))
       .reduce((n, p) => n + p.zec, 0),
   };
 }

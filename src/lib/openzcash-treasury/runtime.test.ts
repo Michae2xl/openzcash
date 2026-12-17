@@ -82,7 +82,7 @@ describe("treasuryRuntimeConfig", () => {
     expect(decision.config).toEqual({
       dir: "/data/openzcash-treasury",
       snapshotPath: "/data/openzcash-treasury/snapshot.json",
-      engineBin: "/data/openzcash-treasury/bin/zkool_graphql-6.36.0",
+      engineBin: "/data/openzcash-treasury/bin/zkool_graphql-6.40.0",
       engineManaged: true,
       enginePort: 18232,
       // The flags documented for a local engine that holds only the public viewing key.
@@ -266,7 +266,7 @@ describe("clearLeftoverLocks", () => {
       "snapshot.json.812.tmp",
       "snapshot.json",
       "engine/treasury.db",
-      "bin/zkool_graphql-6.36.0",
+      "bin/zkool_graphql-6.40.0",
     ]) {
       await writeFile(path.join(dir, name), "x");
     }
@@ -318,10 +318,10 @@ describe("ensureTreasuryEngine", () => {
 
   it("pins the published engine release by digest and size", () => {
     expect(TREASURY_ENGINE.url).toBe(
-      "https://github.com/hhanh00/zkool2/releases/download/zkool-v6.36.0/zkool_graphql",
+      "https://github.com/hhanh00/zkool2/releases/download/zkool-v6.40.0/zkool_graphql",
     );
     expect(TREASURY_ENGINE.sha256).toMatch(/^[a-f0-9]{64}$/);
-    expect(TREASURY_ENGINE.bytes).toBe(142_781_608);
+    expect(TREASURY_ENGINE.bytes).toBe(145_093_576);
   });
 
   it("downloads the engine once, verifies it and makes it executable", async () => {

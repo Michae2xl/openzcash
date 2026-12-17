@@ -19,12 +19,35 @@ const supplyEvidence = (readings: ReturnType<typeof primary>[]) => ({
 });
 
 describe("Supply accounting and reconciliation", () => {
-  it("keeps exact six-pool totals, dates and the Lockbox distinction", () => {
+  it("keeps exact pool totals, dates and the Lockbox distinction", () => {
     const reading = primary();
     expect(reading).toMatchObject({ totalZat: "100000000000", circulatingZat: "95000000000", shieldedZat: "45000000000", lockboxZat: "5000000000", freshness: "current" });
     expect(reading.blockObservedAt).not.toBe(reading.reportedAt);
     expect(secondary().freshness).toBe("unknown");
     expect(compareSupply([reading, secondary()]).status).toBe("matched");
+  });
+  it("leaves the NSM balance ShieldedScan adds to minedZat out of issued supply", () => {
+    const data = { ...supplyFixture(), nsmZat: 700 };
+    data.minedZat += 700;
+    const reading = normalizeSupply("ShieldedScan", responseFixture(data), chainFixture(), NOW);
+    expect(reading).toMatchObject({ totalZat: "100000000000", shieldedZat: "45000000000" });
+    expect(compareSupply([reading, secondary()]).status).toBe("matched");
+  });
+  it("accepts the NU8 lockbox, unmonitored only while empty, and never as shielded or circulating", () => {
+    const withLockbox = (value: string, monitored: boolean) => {
+      const data = zecblockFixture();
+      data.data.valuePools.push({ id: "fdldf", chainValueZat: value, monitored });
+      data.data.chainSupply.chainValueZat = (100000000000n + BigInt(value)).toString();
+      return normalizeSupply("ZecBlock", responseFixture(data), undefined, NOW);
+    };
+    expect(compareSupply([primary(), withLockbox("0", false)]).status).toBe("matched");
+    expect(withLockbox("4166666", true)).toMatchObject({ totalZat: "100004166666", circulatingZat: "95000000000", shieldedZat: "45000000000", lockboxZat: "5000000000", fdldfZat: "4166666" });
+    expect(() => withLockbox("4166666", false)).toThrow();
+  });
+  it("rejects a source that omits the NU8 lockbox once it holds a balance", () => {
+    const data = supplyFixture();
+    data.minedZat += 4166666;
+    expect(() => normalizeSupply("ShieldedScan", responseFixture(data), chainFixture(), NOW)).toThrow();
   });
   it.each(["duplicate", "sum", "fraction", "negative", "shielded", "missing", "partition", "future"])("rejects invalid primary accounting: %s", kind => {
     const data = supplyFixture();

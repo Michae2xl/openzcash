@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Nu8TipProvider } from "@/components/governance/nu8-tip";
 import { Highlights } from "@/components/governance/highlights";
 import { electionHighlights, getElections } from "@/lib/zcg/governance-repo";
 import { homeMetadata, SITE_URL } from "@/lib/seo/page-metadata";
@@ -120,9 +119,7 @@ export default async function NewsPage({
       ) : (
       <>
       {!query && !source && (
-        <Nu8TipProvider>
-          <Highlights surface="news" {...electionHighlights(elections, now)} />
-        </Nu8TipProvider>
+        <Highlights surface="news" {...electionHighlights(elections, now)} />
       )}
       <div className="ws-news-bar">
       <nav className="ws-news-sources" aria-label="News sources">

@@ -2,11 +2,9 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nu8Progress, nu8Timing } from "@/lib/governance/nu8";
 import { NU8 } from "@/lib/governance/open-decisions";
 import { postQuantumPoll } from "@/lib/governance/post-quantum";
 import { Highlights, ZcgElectionBanner } from "./highlights";
-import { Nu8TipProvider } from "./nu8-tip";
 import { Nu8Details, PostQuantumResults } from "./nu8-details";
 
 const election = { id: "december-2026", seats: 3, votingCloses: "2026-12-17" };
@@ -24,6 +22,7 @@ describe("network and voting highlights", () => {
   it("keeps the two overlapping deadlines and the SIV voting channel distinct", () => {
     const content = at("2026-12-14T00:00:00Z");
     expect(content).toContain("Mainnet block 3,685,000");
+    expect(content).toContain("Active since Dec 17");
     expect(content).toContain("/governance?view=now#nu8");
     expect(content).toContain("SIV email");
     expect(content).toContain("/zcg/committee#elections");
@@ -53,31 +52,14 @@ describe("network and voting highlights", () => {
     expect(container.childElementCount).toBe(0);
   });
 
-  it("expires the election in an open tab and discards stale chain readings", async () => {
+  it("expires the election in an open tab", async () => {
     vi.useFakeTimers();
     const now = Date.parse("2026-12-17T19:59:59Z");
     vi.setSystemTime(now);
-    const response = (stale: boolean) => ({ ok: true, json: async () => ({ height: NU8.height - 1, observedAt: now, stale }) });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response(false)).mockResolvedValue(response(true)));
-    await act(async () => { render(<Nu8TipProvider><Highlights election={election} asOf={now} /></Nu8TipProvider>); });
-    expect(screen.getByText(/1 block left/)).toBeTruthy();
+    await act(async () => { render(<Highlights election={election} asOf={now} />); });
     expect(screen.getByText("ZCG election")).toBeTruthy();
     await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(screen.queryByText("ZCG election")).toBeNull();
-    await act(() => vi.advanceTimersByTimeAsync(29_000));
-    expect(screen.getByText(/timing depends on block production/)).toBeTruthy();
-  });
-
-  it("derives time from a measured tip and never infers activation from an elapsed estimate", () => {
-    const observedAt = Date.parse("2026-12-14T12:00:00Z");
-    expect(nu8Progress({ height: NU8.height - 2, observedAt })).toEqual({
-      remaining: 2, estimatedAt: "2026-12-14T12:00:50.000Z",
-    });
-    expect(nu8Progress({ height: NU8.height, observedAt })).toEqual({ remaining: 0, estimatedAt: null });
-    expect(nu8Timing({ height: NU8.height + 10, observedAt })).toContain("height reached");
-    expect(nu8Progress({ height: -1, observedAt })).toBeNull();
-    expect(nu8Progress({ height: NU8.height, observedAt: Infinity })).toBeNull();
-    expect(nu8Progress(null)).toBeNull();
   });
 
   it("shows separate denominators in ZEC, including abstentions and the Ironwood condition", () => {
@@ -94,31 +76,6 @@ describe("network and voting highlights", () => {
     expect(markup).toContain("1,631,981.375 ZEC");
     expect(markup).toContain(postQuantumPoll.summary);
     expect(markup).toContain(NU8.deployment.href);
-  });
-
-  it("uses one tip for the cards and readiness, including the activation block and a stale response", async () => {
-    vi.useFakeTimers();
-    const now = Date.parse("2026-12-20T12:00:00Z");
-    vi.setSystemTime(now);
-    const reading = (height: number, stale = false) => ({
-      ok: true, json: async () => ({ height, observedAt: now, stale }),
-    });
-    const fetchTip = vi.fn()
-      .mockResolvedValueOnce(reading(NU8.height - 1))
-      .mockResolvedValueOnce(reading(NU8.height))
-      .mockResolvedValueOnce(reading(NU8.height + 1, true));
-    vi.stubGlobal("fetch", fetchTip);
-    await act(async () => {
-      render(<Nu8TipProvider><Highlights asOf={now} /><Nu8Details /></Nu8TipProvider>);
-    });
-    expect(fetchTip).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/before NU8 activates on Mainnet/)).toBeTruthy();
-    await act(() => vi.advanceTimersByTimeAsync(30_000));
-    expect(screen.getByText(/Mainnet has reached the NU8 activation block/)).toBeTruthy();
-    expect(screen.getByText("Mainnet activation height reached")).toBeTruthy();
-    await act(() => vi.advanceTimersByTimeAsync(30_000));
-    expect(screen.getByText("Check Mainnet compatibility for your version.")).toBeTruthy();
-    expect(fetchTip).toHaveBeenCalledTimes(3);
   });
 
   it("points wallet readiness to live boards instead of fixed per-wallet status", () => {

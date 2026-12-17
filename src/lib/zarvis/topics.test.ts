@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.calls.mockResolvedValue([{ ...call, number: 132, date: "2026-09-24" }, call]);
   mocks.tip.mockResolvedValue(3_500_000);
-  mocks.supply.mockResolvedValue({ data: { zec: 16_950_000, height: 3_499_990, pools: [{ id: "transparent", zec: 12_000_000 }, { id: "orchard", zec: 4_800_000 }, { id: "lockbox", zec: 150_000 }], lockedZec: 150_000, shieldedZec: 4_800_000 }, fetchedAt: "2026-09-28T09:58:00.000Z", stale: false, checkedAt: "2026-09-28T09:58:00.000Z", error: null });
+  mocks.supply.mockResolvedValue({ data: { zec: 16_950_000, height: 3_499_990, pools: [{ id: "transparent", zec: 12_000_000 }, { id: "orchard", zec: 4_800_000 }, { id: "lockbox", zec: 150_000 }], lockedZec: 150_000, fdldfZec: 0, shieldedZec: 4_800_000 }, fetchedAt: "2026-09-28T09:58:00.000Z", stale: false, checkedAt: "2026-09-28T09:58:00.000Z", error: null });
   mocks.circulating.mockResolvedValue({ zec: 16_945_106, sourceUrl: "https://api.coingecko.com/api/v3/coins/markets", quotedAt: "2026-09-28T09:50:00.000Z", fetchedAt: "2026-09-28T09:55:00.000Z", stale: false });
   mocks.proposals.mockResolvedValue([{ id: "p1", program: "zcg", title: "Zebra indexer", status: "approved", decisionDate: "2026-08-12", submittedDate: "2026-07-01", applicantsRaw: "Zingo Labs", requestedUsdCents: 12_500_000n, platformLink: "https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/340", importedAt: new Date("2026-09-27T03:00:00Z") }]);
   mocks.meetings.mockResolvedValue([{ meetingDate: "2026-08-12", title: "ZCG meeting", url: "https://forum.zcashcommunity.com/t/minutes/1" }]);

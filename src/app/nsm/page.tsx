@@ -113,7 +113,7 @@ export default async function NsmPage() {
       day: day(since.subsidyZec),
     },
     {
-      what: "ZCG · 8%",
+      what: "ZCG until NU8, then second lockbox · 8%",
       before: zec(before.zcgZec),
       since: zec(since.zcgZec),
       day: day(since.zcgZec),
@@ -249,7 +249,7 @@ export default async function NsmPage() {
         </Card>
       </div>
       <p className="mb-8 text-xs leading-relaxed text-stone-600">
-        The NU8 draft (<ZipLink n={280} />) includes <ZipLink n={233} /> for voluntary
+        NU8 (<ZipLink n={280} />) includes <ZipLink n={233} /> for voluntary
         removals. From NU8, the balance alone cannot establish the daily fee total. <ZipLink n={234} />,
         issuance smoothing, was replaced by ZIP 237, which keeps the halvings.
       </p>

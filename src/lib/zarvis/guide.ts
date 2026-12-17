@@ -34,9 +34,9 @@ export const DEPTH_AUTO_NOTE = "Auto, the default, adapts to the question: analy
 /** The annotated sample answer. Its figures are era-stable protocol arithmetic; the notice demonstrates what a withheld figure looks like. */
 export const ANATOMY = {
   question: "How is the Dev Fund split, and what changes at the next halving?",
-  answer: "Under NU7 the subsidy is split 80% to miners, 8% to ZCG and 12% to the coinholder lockbox. If ZIP 1018 activates on Mainnet, the 8% would go to a separate lockbox. The current funding streams run to the third halving, when the scheduled subsidy also halves.",
+  answer: "Since NU8 the subsidy is split 80% to miners, 12% to the coinholder lockbox and 8% to the Future Dev and Legal Defense Fund Lockbox (ZIP 1018). The current funding streams run to the third halving, when the scheduled subsidy also halves.",
   withheldFigures: 1,
-  retrievedAt: "2026-12-12T14:23:00Z",
+  retrievedAt: "2026-12-17T04:00:00Z",
   sources: [
     { title: "Funding history · OpenZcash", url: "https://openzcash.org/funding-history" },
     { title: "ZIP 1018 · funding proposal", url: "https://zips.z.cash/zip-1018" },

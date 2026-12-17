@@ -82,7 +82,7 @@ export const KNOWLEDGE: KnowledgeNote[] = [
   {
     id: "funding", title: "ZIP 214: development funding rules", url: "https://zips.z.cash/zip-0214",
     keywords: "dev fund development lockbox funding zcg mining reward fundo subsidio alocacao",
-    text: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. ZIP 214 revision 3 schedules these streams until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Transaction fees are separate. Under ZIP 1018, from NU8 on Mainnet the 8% goes to a second lockbox. ZIP 223 is a separate proposal.", reviewedOn: NU8.reviewedAt,
+    text: "Under NU7, ZCG received 8% of the block subsidy and the coinholder lockbox 12%. Since NU8 (Mainnet block 3,685,000, December 17, 2026), ZIP 1018 sends the 8% to a second lockbox, the Future Dev and Legal Defense Fund Lockbox; the 12% is unchanged. Both streams run until the third halving at block 6,132,390 (exclusive). Continued funding after that is a scenario, not guaranteed policy. A 20% allocation leaves 80% of subsidy for miners; removing it would increase miners' subsidy from 80 to 100, a 25% relative increase, not a 20% increase. Transaction fees are separate. ZIP 223 is a separate proposal.", reviewedOn: NU8.reviewedAt,
   },
   {
     id: "ledger", title: "OpenZcash sources and methodology", url: "https://openzcash.org/zcg/methodology",

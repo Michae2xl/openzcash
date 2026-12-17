@@ -4,7 +4,9 @@ import { readAnalytics, type AnalyticsResponse } from "./analytics-client";
 import type { Evidence } from "./local";
 import type { ZarvisSource } from "./types";
 
-const POOLS = ["transparent", "sprout", "sapling", "orchard", "lockbox", "ironwood"] as const;
+const POOLS = ["transparent", "sprout", "sapling", "orchard", "lockbox", "ironwood", "fdldf"] as const;
+/** The two protocol lockboxes: issued, neither circulating nor shielded. `fdldf` (ZIP 1018) fills from NU8. */
+const LOCKBOXES: readonly string[] = ["lockbox", "fdldf"];
 const MAX_ZAT = 2_100_000_000_000_000n;
 const integer = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const height = integer.positive();
@@ -21,14 +23,18 @@ const instant = (seconds: number, now: number) => {
 const shieldedSchema = z.object({
   heightReadAt: height, minedZat: amount, shieldedZat: amount, partitionComplete: z.literal(true), asOf: integer,
   shieldedZatExcludes: z.array(z.string()),
-  pools: z.array(z.object({ pool: z.enum(POOLS), balanceZat: amount })).length(6),
+  // ShieldedScan counts the NSM balance in minedZat; consensus leaves it out of issued supply (ZIP 237).
+  nsmZat: amount.default("0"),
+  pools: z.array(z.object({ pool: z.enum(POOLS), balanceZat: amount })).min(6).max(7),
 });
 const chainSchema = z.object({ height, bestBlockHash: hash, lastBlockTimestamp: integer, asOf: integer });
 const zecblockSchema = z.object({
   data: z.object({
     chain: z.literal("main"), blocks: height, headers: height, bestblockhash: hash,
     chainSupply: z.object({ chainValueZat: amount, monitored: z.literal(true) }),
-    valuePools: z.array(z.object({ id: z.enum(POOLS), chainValueZat: amount, monitored: z.literal(true) })).length(6),
+    valuePools: z.array(z.object({ id: z.enum(POOLS), chainValueZat: amount, monitored: z.boolean() })
+      // Nodes do not monitor the NU8 lockbox until it holds a balance.
+      .refine(p => p.monitored || (p.id === "fdldf" && p.chainValueZat === "0"))).min(6).max(7),
   }),
   meta: z.object({ network: z.literal("mainnet"), generatedAt: z.iso.datetime(), indexedHeight: height,
     source: z.object({ observedAt: z.iso.datetime().nullable() }),
@@ -36,32 +42,37 @@ const zecblockSchema = z.object({
 });
 export type SupplyReading = {
   provider: "ShieldedScan" | "ZecBlock"; height: number; blockHash: string | null;
-  totalZat: string; circulatingZat: string; shieldedZat: string; lockboxZat: string;
+  totalZat: string; circulatingZat: string; shieldedZat: string; lockboxZat: string; fdldfZat: string;
   pools: { pool: typeof POOLS[number]; balanceZat: string }[];
   reportedAt: string; retrievedAt: string; blockObservedAt: string | null;
   freshness: "current" | "stale" | "unknown"; sourceUrl: string;
 };
+/** A source that does not list the NU8 lockbox yet reads as zero there; the exact partition check rejects it once that is untrue. */
+const withFdldf = (pools: SupplyReading["pools"]): SupplyReading["pools"] =>
+  pools.some(p => p.pool === "fdldf") ? pools : [...pools, { pool: "fdldf", balanceZat: "0" }];
 function supplyTotals(pools: SupplyReading["pools"], totalZat: string) {
   if (new Set(pools.map(p => p.pool)).size !== POOLS.length || sum(pools.map(p => p.balanceZat)) !== totalZat) throw new Error("ANALYTICS_PARTITION");
   const lockboxZat = pools.find(p => p.pool === "lockbox")!.balanceZat;
-  return { totalZat, lockboxZat, circulatingZat: (BigInt(totalZat) - BigInt(lockboxZat)).toString(),
-    shieldedZat: sum(pools.filter(p => p.pool !== "transparent" && p.pool !== "lockbox").map(p => p.balanceZat)) };
+  const fdldfZat = pools.find(p => p.pool === "fdldf")!.balanceZat;
+  return { totalZat, lockboxZat, fdldfZat, circulatingZat: (BigInt(totalZat) - BigInt(lockboxZat) - BigInt(fdldfZat)).toString(),
+    shieldedZat: sum(pools.filter(p => p.pool !== "transparent" && !LOCKBOXES.includes(p.pool)).map(p => p.balanceZat)) };
 }
 export function normalizeSupply(provider: SupplyReading["provider"], response: AnalyticsResponse, chain?: unknown, now = Date.now()): SupplyReading {
   let result: Omit<SupplyReading, "freshness">;
   if (provider === "ShieldedScan") {
     const data = shieldedSchema.parse(response.value);
-    const totals = supplyTotals(data.pools, data.minedZat);
+    const pools = withFdldf(data.pools);
+    const totals = supplyTotals(pools, (BigInt(data.minedZat) - BigInt(data.nsmZat)).toString());
     if (totals.shieldedZat !== data.shieldedZat || !data.shieldedZatExcludes.includes("lockbox")) throw new Error("ANALYTICS_SHIELDED_TOTAL");
     const tip = chainSchema.safeParse(chain);
     const aligned = tip.success && tip.data.height === data.heightReadAt;
     result = { provider, height: data.heightReadAt, blockHash: aligned ? tip.data.bestBlockHash : null,
-      ...totals, pools: data.pools, reportedAt: instant(data.asOf, now), retrievedAt: response.retrievedAt,
+      ...totals, pools, reportedAt: instant(data.asOf, now), retrievedAt: response.retrievedAt,
       blockObservedAt: aligned ? instant(tip.data.lastBlockTimestamp, now) : null, sourceUrl: response.url };
   } else {
     const { data, meta } = zecblockSchema.parse(response.value);
     if (data.blocks !== meta.indexedHeight || data.headers - data.blocks > 2 || data.headers < data.blocks) throw new Error("ANALYTICS_INDEX_HEIGHT");
-    const pools = data.valuePools.map(p => ({ pool: p.id, balanceZat: p.chainValueZat }));
+    const pools = withFdldf(data.valuePools.map(p => ({ pool: p.id, balanceZat: p.chainValueZat })));
     result = { provider, height: data.blocks, blockHash: data.bestblockhash, ...supplyTotals(pools, data.chainSupply.chainValueZat),
       pools, reportedAt: meta.generatedAt, retrievedAt: response.retrievedAt,
       blockObservedAt: meta.source.observedAt, sourceUrl: response.url };
@@ -92,7 +103,7 @@ export const analyticsQuerySchema = z.object({
 }).strict().refine(v => v.metric === "supply" ? v.month === null : v.month !== null);
 export const analyticsTool = {
   type: "function" as const, name: "query_zcash_analytics", strict: true,
-  description: "Read public Zcash chain analytics. supply: current six-pool balances, total issued and circulating supply (issued minus Lockbox), with ShieldedScan/ZecBlock reconciliation at the same height AND hash. month must be null. monthly_activity: one explicit YYYY-MM calendar month in UTC; transaction counts excluding coinbase, fully-shielded/pool-touching shares with denominators, pool closing balances and NET pool flow. monthly_comparison: compare that month with the previous calendar month using application-calculated changes, percentage-point changes and net flows. Only two closed months are comparable. Current months are partial. No arbitrary date ranges, gross shielding flows, private wallet histories or USD volumes. Preserve source timestamps, unknown freshness, mismatch and coverage limits. Never combine overlapping sources or invent missing totals.",
+  description: "Read public Zcash chain analytics. supply: current balances of every value pool, total issued and circulating supply (issued minus the lockbox and fdldf, the Future Dev and Legal Defense Fund Lockbox that fills from NU8), with ShieldedScan/ZecBlock reconciliation at the same height AND hash. month must be null. monthly_activity: one explicit YYYY-MM calendar month in UTC; transaction counts excluding coinbase, fully-shielded/pool-touching shares with denominators, pool closing balances and NET pool flow. monthly_comparison: compare that month with the previous calendar month using application-calculated changes, percentage-point changes and net flows. Only two closed months are comparable. Current months are partial. No arbitrary date ranges, gross shielding flows, private wallet histories or USD volumes. Preserve source timestamps, unknown freshness, mismatch and coverage limits. Never combine overlapping sources or invent missing totals.",
   parameters: { type: "object", properties: {
     metric: { type: "string", enum: ["supply", "monthly_activity", "monthly_comparison"] },
     month: { type: ["string", "null"], description: "YYYY-MM for a month or its comparison against the preceding month; null for supply" },
@@ -208,7 +219,7 @@ export async function lookupChainAnalytics(args: unknown, signal: AbortSignal): 
     if (results[1].status === "fulfilled" && readings.some(r => r.provider === "ShieldedScan" && r.blockHash)) sources.push(source("ShieldedScan · chain tip", results[1].value));
     const comparison = compareSupply(readings);
     return { content: JSON.stringify({ data: { metric: "supply", ...comparison, readings, unavailable,
-      definitions: "All amounts are exact zatoshis. Total is issued supply; circulating is issued minus the unspendable Lockbox, not an exchange estimate. Shielded excludes transparent and Lockbox. Two explorer reads are not proof of independent upstream infrastructure. Never average mismatches; no canonical total is selected for a mismatch. Different heights are not a confirmed match. Unknown or stale freshness is not live confirmation.",
+      definitions: "All amounts are exact zatoshis. Total is issued supply; circulating is issued minus both unspendable lockboxes (lockbox for coinholders, fdldf from NU8), not an exchange estimate. Shielded excludes transparent and both lockboxes. The NSM balance is outside issued supply. Two explorer reads are not proof of independent upstream infrastructure. Never average mismatches; no canonical total is selected for a mismatch. Different heights are not a confirmed match. Unknown or stale freshness is not live confirmation.",
     } }), sources };
   } catch {
     signal.throwIfAborted();

@@ -15,6 +15,8 @@ export type UpgradeDef = {
   name: string;
   label: string;
   height: number;
+  /** Recorded Mainnet day, for an activation newer than the daily block series. */
+  date?: string;
   decidedBy: string;
   zips: number[];
   topics: RegExp[];
@@ -28,6 +30,9 @@ export const blockLink = (h: number): SourceLink => ({
   label: "Activation block",
   href: `https://cipherscan.app/block/${h}`,
 });
+
+/** Block 3,685,000 was mined at 03:33:10 UTC (Zcash Info dashboard, read 2026-12-17). */
+export const NU8_MAINNET_DATE = "2026-12-17";
 
 export const UPGRADES: UpgradeDef[] = [
   {
@@ -126,11 +131,11 @@ export const UPGRADES: UpgradeDef[] = [
     zips: [259, 218, 235, 237, 207, 214, 2003, 2008],
     topics: [/\bnu\s?7\b/i],
   },
-  // Appears in the activated timeline only once a Mainnet day records this height.
   {
     name: "nu8",
     label: "NU8 · Bonsai and the new lockbox",
     height: HEIGHTS.nu8,
+    date: NU8_MAINNET_DATE,
     decidedBy: "ZIP 280, including the lockbox from the NU7.1 poll",
     zips: [280, 219, 233, 239, 248, 273, 274, 1018, 2002],
     topics: [/\bnu\s?8\b/i, /\bbonsai\b/i],

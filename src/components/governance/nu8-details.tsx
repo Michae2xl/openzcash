@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { IconGlobe, IconTerminal, IconWallet } from "@/components/icons";
-import { ReadinessTiming } from "./nu8-tip";
 import { NU8 } from "@/lib/governance/open-decisions";
 import { postQuantumPoll } from "@/lib/governance/post-quantum";
 import { zipLink } from "@/lib/governance/upgrades";
@@ -9,8 +8,8 @@ import s from "./highlights.module.css";
 export function Nu8Details() {
   return (
     <section id="nu8" className={s.details} aria-labelledby="nu8-heading">
-      <h2 id="nu8-heading">What changes at NU8</h2>
-      <p>{NU8.status} Node operators need NU8-compatible software to stay connected after activation.</p>
+      <h2 id="nu8-heading">What changed at NU8</h2>
+      <p>{NU8.status} Node operators need NU8-compatible software to stay connected.</p>
       <dl>
         <div>
           <dt>Bonsai</dt>
@@ -44,7 +43,7 @@ function Nu8Readiness() {
   return (
     <section id="nu8-readiness" className={s.readiness} aria-labelledby="nu8-readiness-heading">
       <h3 id="nu8-readiness-heading">Wallet &amp; node readiness</h3>
-      <p><ReadinessTiming /></p>
+      <p>NU8 is active on Mainnet. Check your installed version before sending ZEC.</p>
       <ul className={s.checks}>
         <li>
           <h4><IconWallet aria-hidden /> Wallets &amp; signers</h4>
@@ -54,14 +53,14 @@ function Nu8Readiness() {
         </li>
         <li>
           <h4><IconGlobe aria-hidden /> Network upgrade</h4>
-          <p>Starting at block {NU8.mainnetBlock}, transactions must use the NU8 branch ID{" "}
+          <p>Since block {NU8.mainnetBlock}, transactions must use the NU8 branch ID{" "}
             <code>{NU8.branchId}</code>. CanIShield tracks the upgrade and reports send tests separately from code checks.</p>
           <div className={s.links}>{external(guide)}</div>
         </li>
         <li>
           <h4><IconTerminal aria-hidden /> Node operators</h4>
           <p>Check the release notes for explicit NU8 Mainnet support at block {NU8.mainnetBlock}.
-            A Testnet release can stop working on Mainnet before that height.</p>
+            A Testnet release may not follow Mainnet past that height.</p>
           <div className={s.links}>{external(zebra)} {external(zakura)}</div>
         </li>
       </ul>

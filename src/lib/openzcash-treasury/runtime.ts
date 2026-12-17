@@ -31,15 +31,18 @@ export interface TreasuryEngineRelease {
 
 /**
  * The engine the runtime downloads: the `zkool_graphql` binary that the ZKool
- * project's own release workflow attached to release zkool-v6.36.0 (Linux
+ * project's own release workflow attached to release zkool-v6.40.0 (Linux
  * x86_64). Digest and size are the ones GitHub publishes for that asset.
  * Changing the engine version means changing all four values together.
+ *
+ * 6.40.0 is the first release that knows the NU8 Mainnet height (3,685,000)
+ * and reads v7 transactions (ZIP 248). Do not pin an older one.
  */
 export const TREASURY_ENGINE: TreasuryEngineRelease = {
-  version: "6.36.0",
-  url: "https://github.com/hhanh00/zkool2/releases/download/zkool-v6.36.0/zkool_graphql",
-  sha256: "222371dc7d8005d63cb0399da7981e8c88f101d07295964835004d506e2f20da",
-  bytes: 142_781_608,
+  version: "6.40.0",
+  url: "https://github.com/hhanh00/zkool2/releases/download/zkool-v6.40.0/zkool_graphql",
+  sha256: "368adb12d480eb7d54d8720740719ef666c303ad400855f00cca1cb00cdc2e40",
+  bytes: 145_093_576,
 };
 
 /** The unprivileged account (`nobody`) the engine runs as when the runtime starts as root. */
