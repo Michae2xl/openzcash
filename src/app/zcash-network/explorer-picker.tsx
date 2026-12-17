@@ -2,14 +2,18 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { NETWORK_EXPLORERS } from "@/lib/network/explorers";
+import { copyText } from "@/components/copilot/copy-text";
+import { NETWORK_EXPLORERS, TOR_EXPLORERS } from "@/lib/network/explorers";
 import { NetworkIcon } from "./network-icons";
 import s from "./explorer-picker.module.css";
+
+const OPTIONS = [...NETWORK_EXPLORERS, ...TOR_EXPLORERS];
 
 export function ExplorerPicker() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [copied, setCopied] = useState<{ url: string; ok: boolean } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const options = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -27,6 +31,15 @@ export function ExplorerPicker() {
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
+  /** An onion address fails in an ordinary browser, so choosing one copies it and keeps the menu open. */
+  async function copyAddress(url: string) {
+    const ok = await copyText(url);
+    setCopied({ url, ok });
+    // The copy fallback moves focus away for a moment, which closes the menu.
+    setOpen(true);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === "Escape" || event.key === "Tab") {
       if (event.key === "Escape") event.preventDefault();
@@ -43,16 +56,16 @@ export function ExplorerPicker() {
       event.preventDefault();
       setOpen(true);
       if (event.key === "Home") setActive(0);
-      else if (event.key === "End") setActive(NETWORK_EXPLORERS.length - 1);
-      else if (!open) setActive(selected ?? (event.key === "ArrowUp" ? NETWORK_EXPLORERS.length - 1 : 0));
-      else setActive((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + NETWORK_EXPLORERS.length) % NETWORK_EXPLORERS.length);
+      else if (event.key === "End") setActive(OPTIONS.length - 1);
+      else if (!open) setActive(selected ?? (event.key === "ArrowUp" ? OPTIONS.length - 1 : 0));
+      else setActive((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + OPTIONS.length) % OPTIONS.length);
       return;
     }
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const time = Date.now();
       const text = `${time - typeahead.current.time < 700 ? typeahead.current.text : ""}${event.key}`.toLowerCase();
       typeahead.current = { text, time };
-      const index = NETWORK_EXPLORERS.findIndex((explorer) => explorer.name.toLowerCase().startsWith(text));
+      const index = OPTIONS.findIndex((explorer) => explorer.name.toLowerCase().startsWith(text));
       if (index !== -1) { event.preventDefault(); setActive(index); setOpen(true); }
     }
   }
@@ -64,7 +77,7 @@ export function ExplorerPicker() {
       aria-activedescendant={open ? `${listId}-${active}` : undefined}
       onKeyDown={navigate}
       onBlur={(event) => { if (!event.currentTarget.parentElement?.contains(event.relatedTarget)) setOpen(false); }}
-      onClick={() => { if (!open) setActive(selected ?? 0); setOpen(!open); }}>
+      onClick={() => { if (!open) { setActive(selected ?? 0); setCopied(null); } setOpen(!open); }}>
       {current ? <Image src={current.logo} alt="" width={20} height={20} className={s.selectedLogo} /> : <NetworkIcon name="explorer" className={s.globe} />}
       <span>{current?.name ?? "Explorers"}</span>
       <NetworkIcon name="chevron" className={s.chevron} data-open={open} />
@@ -83,6 +96,30 @@ export function ExplorerPicker() {
           <span className={s.identity}><strong>{explorer.name}</strong><small>{explorer.domain}</small></span>
           <NetworkIcon name="external" className={s.arrow} />
         </a>)}
+        <div role="group" aria-label="Over Tor" className={s.group}>
+          <div className={s.groupLabel} aria-hidden="true">Over Tor · use Tor Browser</div>
+          {TOR_EXPLORERS.map((explorer, position) => {
+            const index = NETWORK_EXPLORERS.length + position;
+            return <a key={explorer.id} id={`${listId}-${index}`}
+              ref={(element) => { options.current[index] = element; }} role="option" aria-selected={false}
+              aria-label={`${explorer.name}, over Tor, copies the address`}
+              tabIndex={-1} href={explorer.url} rel="noopener noreferrer" className={s.option}
+              data-active={active === index} onPointerMove={() => setActive(index)}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                event.preventDefault();
+                void copyAddress(explorer.url);
+              }}>
+              <span className={s.logo}><Image src={explorer.logo} alt="" width={32} height={32} /></span>
+              <span className={s.identity}><strong>{explorer.name}</strong><small>{explorer.note}</small></span>
+            </a>;
+          })}
+        </div>
+      </div>
+      <div role="status" className={s.copied} data-empty={!copied}>
+        {copied && <><span>{copied.ok ? "Address copied. Paste it in Tor Browser." : "Copy failed. Select the address below."}</span>
+          <code>{copied.url}</code></>}
       </div>
     </div>
   </div>;

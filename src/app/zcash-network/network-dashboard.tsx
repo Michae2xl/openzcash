@@ -10,7 +10,6 @@ import type { NetworkCore, NetworkSeries, NetworkSeriesPoint, NetworkMetric, Net
 import { newBlockHashes } from "@/lib/network/updates";
 import { AnimatedValue } from "./network-motion";
 import { ExplorerPicker } from "./explorer-picker";
-import { TorExplorer } from "./tor-explorer";
 import { MiningPoolIdentity } from "./mining-pool-identity";
 import s from "./network.module.css";
 
@@ -261,7 +260,6 @@ export function NetworkDashboard() {
         <span>Active since <time dateTime={NU8.mainnetDate}>Dec 17, 2026</time></span>
         <Link href="/governance?view=now#nu8">Upgrade details →</Link>
       </section>
-      <TorExplorer />
       {(error || old || data?.status === "unavailable") && <p className={s.notice}>{core ? "Connection interrupted. Showing the last available data." : "Source unavailable. Retrying automatically."}</p>}
       {core && !core.synced && <p className={s.notice}>Catching up: block {number.format(core.indexedHeight)} of {number.format(core.chainTip)}.</p>}
 

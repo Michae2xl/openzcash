@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { NETWORK_EXPLORERS, TOR_EXPLORER, transactionExplorers } from "./explorers";
+import { NETWORK_EXPLORERS, TOR_EXPLORERS, transactionExplorers } from "./explorers";
 
 const TXID = "3ad07a5e214b44da6c6fb6a5f4018ce1f18ed84e09ade768596f29c238993281";
 
@@ -59,7 +59,7 @@ describe("the Tor explorer's addresses", () => {
   };
 
   it("carry one valid v3 onion name, so a mistyped character fails here", () => {
-    const names = TOR_EXPLORER.addresses.map(({ url }) => new URL(url).hostname.split(".").at(-2)!);
+    const names = TOR_EXPLORERS.map(({ url }) => new URL(url).hostname.split(".").at(-2)!);
     expect(new Set(names).size).toBe(1);
     const raw = decode(names[0]);
     expect(raw).toHaveLength(35);
