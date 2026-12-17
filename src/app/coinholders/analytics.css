@@ -532,3 +532,34 @@
 
 .coinholder-analytics .coin-pending { padding-block: 20px 8px; font-size: var(--type-detail); color: var(--muted); text-align: center; }
 .coinholder-analytics .coin-cast-controls button:disabled { cursor: default; opacity: .65; }
+
+.coinholder-analytics .coin-proposal-guide {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: -14px;
+  gap: 4px 16px;
+  font-size: var(--type-detail);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.coinholder-analytics .coin-proposal-guide > div { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+.coinholder-analytics .coin-proposal-guide :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.coinholder-analytics .coin-proposal-guide :is(button:enabled, a):hover { text-decoration: underline; }
+.coinholder-analytics .coin-proposal-guide :is(button, a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.coinholder-analytics .coin-proposal-guide button:disabled { color: var(--dim); cursor: default; }
+@container coinholder-analytics (max-width: 460px) {
+  .coinholder-analytics .coin-proposal-guide > div { justify-content: space-between; width: 100%; gap: 6px; }
+}

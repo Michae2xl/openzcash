@@ -68,6 +68,7 @@ describe("Q4 proposal exploration", () => {
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "FPF" } });
     expect(screen.getByRole("status").textContent).toBe("1 of 4 proposals");
     expect(screen.getByRole("article").textContent).toContain("2027 Renewal");
+    expect(screen.getByRole("heading", { name: /2027 Renewal/ }).querySelector("a")?.getAttribute("href")).toBe("/coinholders/proposals/fpf");
     expect(screen.queryByText("No matching proposals")).toBeNull();
     expect(screen.getByRole("link", { name: /Revealed shares/ }).getAttribute("href")).toContain("#part-2-q32");
     fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Research" } });

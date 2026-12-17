@@ -36,6 +36,7 @@ export function Q4Dashboard({ data, navigation }: { data: Q4Activity; navigation
   const { open, parts, rows, history, activity } = data;
   const proposal = useSearchParams().get("proposal")?.toLowerCase();
   const selected = Q4_QUESTIONS.find(q => String(q.issue ?? "fpf") === proposal);
+  const index = selected ? Q4_QUESTIONS.indexOf(selected) : -1;
   const selectedBallot = selected ? selected.issue ?? 0 : null;
   function onSelectBallot(ballot: number | null) {
     const url = new URL(window.location.href);
@@ -85,7 +86,17 @@ export function Q4Dashboard({ data, navigation }: { data: Q4Activity; navigation
         {open ? <Link className="coin-verify-link" href={selected ? q4ResultHref(selected) : cycleHref("results")}>{selected ? "Counts" : "All counts"} <span aria-hidden="true">→</span></Link>
           : <Link className="coin-verify-link" href={ACTIVE_CYCLE.href}>View proposals ↗</Link>}
       </div>
-      <p className="coin-live-note">One vote can produce several shares. Share counts don’t tell us how many people voted.{" "}
+      <div className="coin-proposal-guide">
+        {selected ? <>
+          <Link href={`${ACTIVE_CYCLE.href}/${selected.issue ?? "fpf"}`} prefetch={false}>View proposal →</Link>
+          <div role="group" aria-label="Browse proposals in ballot order">
+            <button type="button" disabled={index <= 0} onClick={() => onSelectBallot(Q4_QUESTIONS[index - 1].issue ?? 0)}>← Previous</button>
+            <span>{index + 1} of {Q4_QUESTIONS.length}</span>
+            <button type="button" disabled={index >= Q4_QUESTIONS.length - 1} onClick={() => onSelectBallot(Q4_QUESTIONS[index + 1].issue ?? 0)}>Next →</button>
+          </div>
+        </> : <span>Select a proposal above to explore its activity across the charts.</span>}
+      </div>
+      <p className="coin-live-note">A vote can produce several shares.{" "}
         {open ? "ZEC weights stay private until the final tally." : "The chain tally is separate from FPF’s published decisions."}</p>
       <CoinholderCastVolume activity={activity} selectedBallot={selectedBallot} live />
       <CoinholderRevealsChart history={history} selectedBallot={selectedBallot} twoOptions={renewal}>

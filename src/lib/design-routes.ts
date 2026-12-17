@@ -273,7 +273,7 @@ export function placeOf(pathname: string): Place | undefined {
     ? { parent: "/ecosystem/history", label: "Project history" }
     : /^\/legal\/read\/[a-z0-9-]+$/.test(pathname)
     ? { parent: "/legal", label: "Policy reading" }
-    : /^\/coinholders\/proposals\/[1-9]\d*$/.test(pathname)
+    : /^\/coinholders\/proposals\/(?:[1-9]\d*|fpf)$/.test(pathname)
     ? { parent: "/coinholders/proposals", label: "Proposal detail" }
     : /^\/coinholders\/verify\/[a-z0-9-]+\/[^/]+$/.test(pathname)
     ? { parent: "/coinholders/verify", label: "Proposal detail" }

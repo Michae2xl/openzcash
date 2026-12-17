@@ -15,6 +15,8 @@ export type Q4LivePart = {
   url: string;
   /** Revealed shares by question id and option index. Never ZEC or voters. */
   counts: Record<number, number[]> | null;
+  /** Optional plain-text excerpts from this ballot, keyed by its local question id. */
+  details?: Record<number, { summary: string; category: string }>;
 };
 
 export const Q4_QUESTIONS = Q4_PARTS.flatMap(({ part, questions }) =>

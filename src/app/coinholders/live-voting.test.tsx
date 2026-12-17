@@ -65,8 +65,8 @@ describe("Q4 public shares", () => {
     expect(new Set(rows().map((row) => row.parentElement)).size).toBe(1);
     expect(view.container.textContent).not.toMatch(/Part [12]\b/i);
     expect(screen.getByText("$5,867,355")).toBeTruthy();
-    expect(document.querySelector("#part-1-q1 dd")?.textContent).toBe("1");
-    expect(document.querySelector("#part-2-q1 dd")?.textContent).toBe("2");
+    expect(document.querySelector("#part-1-q1 dd span")?.textContent).toBe("1");
+    expect(document.querySelector("#part-2-q1 dd span")?.textContent).toBe("2");
     expect(document.querySelector("#part-1-q1")?.textContent).toContain("4 shares");
     expect(document.querySelector("#part-2-q1")?.textContent).toContain("5 shares");
     expect(document.querySelectorAll("#part-2-q32 dt")).toHaveLength(2);
@@ -79,6 +79,79 @@ describe("Q4 public shares", () => {
     fireEvent.change(sort, { target: { value: "ballot" } });
     expect(rows()[0].id).toBe("part-1-q1");
     expect(rows()[23].id).toBe("part-2-q1");
+  });
+
+  it("shows percentages of one proposal's shares, including both reject options and abstentions", async () => {
+    mocks.read.mockResolvedValue([{ ...snapshots[0], counts: { ...snapshots[0].counts,
+      1: [3, 1, 1, 2], 2: [0, 0, 0, 0], 3: [10000, 1, 0, 0],
+    } }, snapshots[1]]);
+    render(await ResultsPage(params()));
+    const percentages = (id: string) => [...document.querySelectorAll(id + " dd small")].map(el => el.textContent?.trim());
+    expect(percentages("#part-1-q1")).toEqual(["42.9%", "14.3%", "14.3%", "28.6%"]);
+    expect(percentages("#part-1-q2")).toEqual([]);
+    expect(percentages("#part-1-q3")).toEqual([">99.9%", "<0.1%", "0%", "0%"]);
+    expect(percentages("#part-2-q32")).toEqual(["70%", "30%"]);
+    expect(document.querySelector("#part-2-q32 a")?.getAttribute("href")).toBe("/coinholders/proposals/fpf");
+  });
+
+  it("compares shares with consistent columns and keeps the FPF exception distinct from zero", async () => {
+    render(await ResultsPage(params()));
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    const table = screen.getByRole("table", { name: /Revealed shares and percentages/ });
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(55);
+    const row = (id: string) => [...table.querySelectorAll(id + " td")].map(cell => cell.textContent);
+    expect(row("#part-1-q1").slice(1, 5)).toEqual(["1 25%", "0 0%", "1 25%", "2 50%"]);
+    expect(row("#part-2-q32").slice(1, 5)).toEqual(["7 70%", "3 30%", "N/A", "N/A"]);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "#107" } });
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(within(table).getByRole("link", { name: "Vizor" }).getAttribute("href")).toBe("/coinholders/proposals/107");
+    fireEvent.click(screen.getByRole("button", { name: "List" }));
+    expect(screen.getByText("1 of 55 proposals")).toBeTruthy();
+  });
+
+  it("sorts by revealed volume, filters ballot categories and keeps a summary open through refresh", async () => {
+    mocks.read.mockResolvedValue([snapshots[0], { ...snapshots[1], details: {
+      1: { category: "Wallets", summary: "Self-custody wallet" },
+      32: { category: "Administration", summary: "Administration request" },
+    } }]);
+    const view = render(await ResultsPage(params()));
+    fireEvent.change(screen.getByRole("combobox", { name: /sort/i }), { target: { value: "shares" } });
+    expect(document.querySelector("li[id^='part-']")?.id).toBe("part-2-q32");
+    fireEvent.change(screen.getByRole("combobox", { name: /category/i }), { target: { value: "Wallets" } });
+    expect(screen.getByText("1 of 55 proposals")).toBeTruthy();
+    const toggle = screen.getByRole("button", { name: "Ballot summary for #107" });
+    fireEvent.click(toggle);
+    view.rerender(await ResultsPage(params()));
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Self-custody wallet").closest("[hidden]")).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "FPF" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByText("55 proposals")).toBeTruthy();
+  });
+
+  it("makes it possible to open any individual proposal from the Results picker", async () => {
+    render(await ResultsPage(params()));
+    const picker = screen.getByRole<HTMLSelectElement>("combobox", { name: "View one proposal at a time" });
+    expect(picker.options.length).toBe(56);
+    for (const value of ["107", "fpf"]) {
+      fireEvent.change(picker, { target: { value } });
+      expect(screen.getByRole("link", { name: "Open →" }).getAttribute("href")).toBe("/coinholders/proposals/" + value);
+    }
+  });
+
+  it("steps across the ballot boundary in Activity and links to the FPF reader", async () => {
+    render(await ActivityPage(params()));
+    const picker = screen.getByRole<HTMLSelectElement>("combobox", { name: "Activity proposal" });
+    expect(screen.getByText(/Select a proposal above/)).toBeTruthy();
+    fireEvent.change(picker, { target: { value: "85" } });
+    fireEvent.click(screen.getByRole("button", { name: "Next →" }));
+    expect(picker.value).toBe("107");
+    expect(window.location.search).toContain("proposal=107");
+    fireEvent.click(screen.getByRole("button", { name: "← Previous" }));
+    expect(picker.value).toBe("85");
+    fireEvent.change(picker, { target: { value: "0" } });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next →" }).disabled).toBe(true);
+    expect(screen.getByRole("link", { name: "View proposal →" }).getAttribute("href")).toBe("/coinholders/proposals/fpf");
   });
 
   it("refreshes without resetting a search across all proposals", async () => {
@@ -130,9 +203,10 @@ describe("Q4 public shares", () => {
     mocks.read.mockResolvedValueOnce([{ ...snapshots[0], status: "stale" },
       { ...snapshots[1], status: "unavailable", fetchedAt: null, counts: null }]);
     render(await ResultsPage(params()));
-    const rows = (id: string) => [...document.querySelectorAll(id + " dd")].map((el) => el.textContent);
+    const rows = (id: string) => [...document.querySelectorAll(id + " dd span")].map((el) => el.textContent);
     expect(rows("#part-1-q1")).toEqual(["1", "0", "1", "2"]);
     expect(rows("#part-2-q1")).toEqual(["—", "—", "—", "—"]);
+    expect(document.querySelector("#part-2-q1 dd small")).toBeNull();
     expect(screen.getByText(/Stale · last checked/)).toBeTruthy();
   });
 

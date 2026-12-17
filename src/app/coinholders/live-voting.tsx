@@ -4,7 +4,7 @@ import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, cycleHref } from "@/lib/coinholder/cycle
 import { Q4_QUESTIONS, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import { CycleTimeline } from "./cycle-view";
 import { Stat } from "./stat";
-import { LiveBoard, PartSource, RefreshShares } from "./live-board";
+import { LiveBoard, PartSource, ProposalPicker, RefreshShares } from "./live-board";
 import base from "./coinholders.module.css";
 import styles from "./live-voting.module.css";
 
@@ -33,6 +33,7 @@ export function LiveVoting({ parts }: { parts: Q4LivePart[] }) {
         <Stat label="Quorum required" value="420,000" unit="ZEC" sub="Per proposal" />
       </div>
     </section>
+    <ProposalPicker />
     <section aria-labelledby="live-shares">
       <div className={styles.toolbar}>
         <h2 id="live-shares" className={base.cardTitle}>Revealed shares</h2>
@@ -41,6 +42,16 @@ export function LiveVoting({ parts }: { parts: Q4LivePart[] }) {
       {parts.some((p) => p.status !== "current") && <p className={styles.warning} role="status">
         {parts.every((p) => !p.counts) ? "Shares unavailable" : "Some counts are stale or unavailable"}
       </p>}
+      <p className={styles.percentNote}>Each percentage uses the proposal’s total revealed shares, including abstentions. Voting power in ZEC stays private.</p>
+      <details className={styles.explainer}>
+        <summary>What is a share?</summary>
+        <p>Your wallet can split one vote into several shares and publish them at different times.
+          Each reveal shows the option chosen while keeping its ZEC weight private.
+          If three of four revealed shares are for Accept, the panel shows 75% for Accept.
+          The number of voters and their balances cannot be read from that percentage.{" "}
+          <a href="https://forum.zcashcommunity.com/t/the-coinholder-voting-chain/56925" target="_blank" rel="noreferrer">How the voting chain works ↗</a>
+        </p>
+      </details>
       <LiveBoard parts={parts} />
     </section>
     <details className={base.more}>

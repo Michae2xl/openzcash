@@ -39,6 +39,28 @@ export type Q4SummaryProposals = z.infer<typeof summary>["proposals"];
 type ReadWeights = (proposals: Q4SummaryProposals) => Record<number, number[]>;
 type Snapshot = Q4LivePart & { weights: ReturnType<ReadWeights> | null };
 
+// Descriptions are optional display copy. A missing or malformed excerpt must
+// never discard valid counters or turn the source into rendered markup.
+function excerpt(value: string, limit: number) {
+  if (/<[a-z!/?]/i.test(value)) return "";
+  const text = value.replace(/[\s\p{Cc}]+/gu, " ").trim();
+  if (text.length <= limit) return text;
+  const chars = Array.from(text);
+  return chars.length <= limit ? text : chars.slice(0, limit - 1).join("").trimEnd() + "…";
+}
+
+function questionDetails(description: string, hasIssue: boolean) {
+  // The exact source suffix has already been checked. Valar can place both
+  // footer fields on one line or give each field its own line.
+  const body = hasIssue ? description.slice(0, description.lastIndexOf("- GitHub:")) : description;
+  const marker = "- Category:";
+  const at = body.lastIndexOf(marker);
+  return {
+    summary: excerpt(at < 0 ? body : body.slice(0, at), 600),
+    category: at < 0 ? "" : excerpt(body.slice(at + marker.length), 100),
+  };
+}
+
 function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights) {
   const body = summary.parse(raw);
   const expectedPhase = readWeights ? body.status === 2 || body.status === 3 : body.status === 1;
@@ -48,6 +70,7 @@ function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights) {
     throw new Error("Unexpected Q4 ballot");
   }
   const counts: Record<number, number[]> = {};
+  const details: NonNullable<Q4LivePart["details"]> = {};
   for (const [i, question] of part.questions.entries()) {
     const proposal = body.proposals[i];
     const { title, applicant, usd, issue } = question;
@@ -65,9 +88,11 @@ function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights) {
       throw new Error("Unexpected Q4 options");
     }
     counts[question.id] = proposal.options.map((option) => option.ballot_count);
+    const detail = questionDetails(description, issue !== null);
+    if (detail.summary || detail.category) details[question.id] = detail;
   }
   const weights = body.status === 3 && readWeights ? readWeights(body.proposals) : null;
-  return { counts, weights };
+  return { counts, weights, details: Object.keys(details).length ? details : undefined };
 }
 
 async function refresh(part: Part, readWeights?: ReadWeights): Promise<Snapshot | null> {
@@ -82,8 +107,8 @@ async function refresh(part: Part, readWeights?: ReadWeights): Promise<Snapshot 
       });
       if (!ok) continue;
       const raw = await readBoundedJson({ headers, body, signal }, MAX_BYTES, HOST_TIMEOUT_MS);
-      const { counts, weights } = readCounts(raw, part, readWeights);
-      return { part: part.part, status: "current", url, counts, weights, fetchedAt: new Date().toISOString() };
+      const data = readCounts(raw, part, readWeights);
+      return { part: part.part, status: "current", url, ...data, fetchedAt: new Date().toISOString() };
     } catch {
       // A malformed or mismatched answer also warrants trying the mirror.
     } finally {
@@ -123,5 +148,5 @@ const readers = Q4_PARTS.map((part) => createQ4Reader(part));
 export async function readQ4Live(): Promise<Q4LivePart[]> {
   const parts = await Promise.all(readers.map((read) => read()));
   // Preserve the live API and never send tally fields while voting is open.
-  return parts.map(({ part, status, url, counts, fetchedAt }) => ({ part, status, url, counts, fetchedAt }));
+  return parts.map(({ part, status, url, counts, details, fetchedAt }) => ({ part, status, url, counts, details, fetchedAt }));
 }

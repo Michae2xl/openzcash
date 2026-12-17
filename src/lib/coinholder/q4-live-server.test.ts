@@ -70,6 +70,44 @@ describe("readQ4Live", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
+  it("separates summaries and categories for both ballots and FPF without sharing tally fields", async () => {
+    const { readQ4Live } = await import("./q4-live-server");
+    const first = summary(1), second = summary(2);
+    first.proposals[0].description = "  Fixed a Zebra issue.\n\n- Category: Security & Disclosures\r\n" + first.proposals[0].description;
+    second.proposals[0].description = "Desktop and mobile wallet. - Category: Wallets & Signing " + second.proposals[0].description;
+    second.proposals[31].description = "Program administration for 2027. - Category: Program Administration (2027)  ";
+    fetchMock.mockResolvedValueOnce(Response.json(first)).mockResolvedValueOnce(Response.json(second));
+    const [one, two] = await readQ4Live();
+    expect(one.details?.[1]).toEqual({ summary: "Fixed a Zebra issue.", category: "Security & Disclosures" });
+    expect(two.details?.[1]).toEqual({ summary: "Desktop and mobile wallet.", category: "Wallets & Signing" });
+    expect(two.details?.[32]).toEqual({ summary: "Program administration for 2027.", category: "Program Administration (2027)" });
+    expect(two.counts?.[32]).toEqual([64, 0]);
+    expect(JSON.stringify([one, two])).not.toMatch(/weights|total_value|9999|- GitHub:|- Category:/);
+    vi.advanceTimersByTime(60_000);
+    fetchMock.mockRejectedValue(new Error("offline"));
+    const [stale] = await readQ4Live();
+    expect(stale.status).toBe("stale");
+    expect(stale.details).toEqual(one.details);
+  });
+
+  it("bounds plain text and preserves counts for missing, incomplete and malformed descriptions", async () => {
+    const { readQ4Live } = await import("./q4-live-server");
+    const first = summary(1);
+    first.proposals[0].description = "A short\n  summary. " + first.proposals[0].description;
+    first.proposals[1].description = "A".repeat(800) + " - Category: " + "B".repeat(200) + " " + first.proposals[1].description;
+    first.proposals[2].description = "<img src=x> - Category: Security " + first.proposals[2].description;
+    fetchMock.mockResolvedValueOnce(Response.json(first));
+    const [one, two] = await readQ4Live();
+    expect(one.details?.[1]).toEqual({ summary: "A short summary.", category: "" });
+    expect(one.details?.[2]?.summary).toBe("A".repeat(599) + "…");
+    expect(one.details?.[2]?.category).toBe("B".repeat(99) + "…");
+    expect(one.details?.[3]).toEqual({ summary: "", category: "Security" });
+    expect(one.details?.[4]).toBeUndefined();
+    expect(one.counts?.[4]).toEqual([4, 0, 0, 3]);
+    expect(two.details?.[32]).toEqual({ summary: "", category: "Program Administration (2027)" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   const invalid: [string, (body: ReturnType<typeof summary>) => void][] = [
     ["noncanonical round ID", (x) => { x.vote_round_id += "!"; }],
     ["wrong round", (x) => { x.vote_round_id = summary(1).vote_round_id; }],
