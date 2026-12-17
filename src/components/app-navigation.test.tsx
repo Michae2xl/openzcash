@@ -47,7 +47,8 @@ describe("grouped ecosystem navigation", () => {
     expect(html).not.toMatch(/<small class="tnum">(?:127|579|27|133)<\/small>/);
     expect(linkTag(html, "/communities")).toContain('aria-current="page"');
     expect(html).toContain("12% of every block reward");
-    expect(html).toContain("8% of every block reward");
+    // The 8% stream left ZCG at NU8 (ZIP 1018).
+    expect(html).not.toContain("8% of every block reward");
   });
   it("opens the correct ancestors on direct organization and nested-page visits", () => {
     const org = render("/zf");

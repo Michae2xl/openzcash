@@ -6,7 +6,6 @@ import { IconCoins, IconShield, IconVote } from "@/components/icons";
 import { ACTIVE_CYCLE, cycleDateRange, cycleHref, cyclePhase } from "@/lib/coinholder/cycles";
 import { DECEMBER_ELECTION, electionDeadline } from "@/lib/governance/election";
 import { NU8 } from "@/lib/governance/open-decisions";
-import { ActivationTiming } from "./nu8-tip";
 import type { Election } from "@/lib/zcg/governance-repo";
 import s from "./highlights.module.css";
 
@@ -102,7 +101,7 @@ export function Highlights({ election, asOf, surface = "governance" }: ElectionP
         <article className={s.feature}>
           <div className={s.tag}><IconShield aria-hidden />Network upgrade</div>
           <h2>NU8 · Bonsai</h2>
-          <p><strong>Mainnet block {NU8.mainnetBlock}</strong><br /><ActivationTiming /></p>
+          <p><strong>Mainnet block {NU8.mainnetBlock}</strong><br />Active since {date.format(new Date(NU8.mainnetDate))}</p>
           <Link href={news ? "/governance?view=now#nu8" : "/zcash-network"}>
             {news ? "What changes" : "Track the network"} <span aria-hidden>→</span>
           </Link>

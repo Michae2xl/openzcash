@@ -16,7 +16,9 @@ describe("Direct answer coverage and conservative routing", () => {
     expect(text).toMatch(/ZIP 223.*20/);
     expect(text).toMatch(/50[.,]000 ZEC/);
     for (const id of ["nu71", "lockbox", "funding"] as const) {
-      expect(faqAnswer(id, lang).text).toMatch(/ZIP 1018.*Mainnet.*8%/);
+      const answer = faqAnswer(id, lang).text;
+      expect(answer).toMatch(/Mainnet.*8%/);
+      expect(answer).toContain("ZIP 1018");
     }
   });
   it.each([

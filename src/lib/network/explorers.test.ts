@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { NETWORK_EXPLORERS, transactionExplorers } from "./explorers";
+import { NETWORK_EXPLORERS, TOR_EXPLORERS, transactionExplorers } from "./explorers";
 
 const TXID = "3ad07a5e214b44da6c6fb6a5f4018ce1f18ed84e09ade768596f29c238993281";
 
@@ -47,5 +48,29 @@ describe("transaction pages of the listed explorers", () => {
     ]) {
       expect(transactionExplorers(value)).toEqual([]);
     }
+  });
+});
+
+describe("the Tor explorer's addresses", () => {
+  const ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
+  const decode = (name: string) => {
+    const bits = [...name].map((c) => ALPHABET.indexOf(c).toString(2).padStart(5, "0")).join("");
+    return Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+  };
+
+  it("carry one valid v3 onion name, so a mistyped character fails here", () => {
+    const names = TOR_EXPLORERS.map(({ url }) => new URL(url).hostname.split(".").at(-2)!);
+    expect(new Set(names).size).toBe(1);
+    const raw = decode(names[0]);
+    expect(raw).toHaveLength(35);
+    const checksum = createHash("sha3-256")
+      .update(Buffer.concat([Buffer.from(".onion checksum"), raw.subarray(0, 32), Buffer.from([3])]))
+      .digest().subarray(0, 2);
+    expect(raw.subarray(32, 34)).toEqual(checksum);
+    expect(raw[34]).toBe(3);
+  });
+
+  it("stay out of the list ordinary browsers open", () => {
+    expect(JSON.stringify(NETWORK_EXPLORERS)).not.toContain(".onion");
   });
 });

@@ -1,5 +1,6 @@
 import "server-only";
 import { latestSnapshot } from "@/lib/zcg/snapshots-repo";
+import { devLegalLockboxZat } from "@/lib/zcash/lockbox";
 import { currentLockboxZec } from "@/lib/zcash/lockbox-live";
 import { getNsmSnapshot } from "@/lib/network/nsm";
 import { currentZecUsdCents, zatToUsdCents } from "@/lib/pricing/live-price";
@@ -10,7 +11,8 @@ import { cached } from "@/lib/cache/memo";
 /**
  * The pools the shell's treasury bar shows, valued at the live price: the two
  * the ZCG spreadsheet tracks (the operating Coinbase balance and the ZIP-1016
- * Lockbox / Coinholder pool) and the NSM value balance consensus holds out of
+ * Lockbox / Coinholder pool), the Dev & Legal lockbox that takes the 8% stream
+ * since NU8 (ZIP 1018) and the NSM value balance consensus holds out of
  * circulation since NU7 (ZIP 237). One cached
  * projection, so every page shows the same figures.
  */
@@ -48,6 +50,8 @@ export type FreshnessNote = {
 export type TreasurySummary = {
   operating: TreasuryPool | null;
   lockbox: TreasuryPool | null;
+  /** The Future Dev and Legal Defense Fund Lockbox; null until a post-NU8 height is known. */
+  devLegal: TreasuryPool | null;
   /** The NSM value balance; null (never zero) when the node feed has none. */
   nsm: TreasuryPool | null;
   /** Chain height the figures refer to, formatted with separators. */
@@ -168,6 +172,27 @@ function nsmPool(
   };
 }
 
+/** The Dev & Legal lockbox as a pool of the bar, computed from the height. */
+function devLegalPool(
+  height: number | null,
+  priceCents: bigint | number | null,
+): TreasuryPool | null {
+  const zat = BigInt(height != null ? devLegalLockboxZat(height) : 0);
+  if (height == null || zat === 0n) return null;
+  const usdCents =
+    priceCents != null ? zatToUsdCents(zat, priceCents) : null;
+  return {
+    name: "Lockbox · Dev & Legal",
+    tag: "ZIP 1018 pool · live",
+    href: "/lockbox",
+    zec: barZec(zat),
+    usd: usdCents != null ? formatUsdCents(usdCents, { compact: true }) : null,
+    exact: `${formatZec(zat, { symbol: false })} ZEC${
+      usdCents != null ? ` ≈ ${formatUsdCents(usdCents)}` : ""
+    }\nFuture Dev and Legal Defense Fund Lockbox · 8% of each block subsidy since NU8`,
+  };
+}
+
 async function compute(): Promise<TreasurySummary> {
   const [op, lock, liveCents, nsm] = await Promise.all([
     latestSnapshot("zcg_operating").catch(() => null),
@@ -232,6 +257,7 @@ async function compute(): Promise<TreasurySummary> {
           exact: `${formatZec(lock.zat, { symbol: false })} ZEC ≈ ${formatUsdCents(lockUsdCents)}`,
         }
       : null,
+    devLegal: devLegalPool(height, priceCents),
     nsm: nsm ? nsmPool(nsm, priceCents) : null,
     height: height != null ? Number(height).toLocaleString("en-US") : null,
     price: priceCents != null ? formatUsdCents(priceCents) : null,

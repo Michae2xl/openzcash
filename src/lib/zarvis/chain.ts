@@ -23,6 +23,7 @@ export type ChainReading = {
     height: number;
     pools: { id: string; zec: number }[];
     lockedZec: number;
+    fdldfZec: number;
     shieldedZec: number;
     fetchedAt: string | null;
     stale: boolean;
@@ -72,7 +73,7 @@ export function chainContext(reading: ChainReading, now = Date.now()) {
             halvingsSoFar: halving(height),
             subsidyZecPerBlock: zec(blockSubsidy(height)),
             subsidyAfterNextZecPerBlock: zec(blockSubsidy(next)),
-            basis: "Estimate from the tip height at the target block spacing (25 seconds since NU7, ZIP 218); real block times vary, so the date is not fixed. The third halving at block 6,132,390 also ends the ZCG and Lockbox streams (ZIP 214 revision 3).",
+            basis: "Estimate from the tip height at the target block spacing (25 seconds since NU7, ZIP 218); real block times vary, so the date is not fixed. The third halving at block 6,132,390 also ends the funding streams to both lockboxes (ZIP 214, ZIP 1018).",
           }
         : null,
     halvingNote: height
@@ -88,10 +89,11 @@ export function chainContext(reading: ChainReading, now = Date.now()) {
           transparentZec:
             s.pools.find((p) => p.id === "transparent")?.zec ?? null,
           lockboxZec: s.lockedZec,
+          fdldfLockboxZec: s.fdldfZec,
           pools: s.pools,
           source:
             "CipherScan mainnet node value pools, reconciled to chain supply",
-          note: "shieldedZec sums every pool except transparent and lockbox; chain supply counts issued coins, not exchange-reported circulating supply.",
+          note: "shieldedZec sums every pool except transparent and the two lockboxes; lockboxZec is the coinholder lockbox, fdldfLockboxZec the Future Dev and Legal Defense Fund Lockbox that fills from NU8 (ZIP 1018); chain supply counts issued coins, not exchange-reported circulating supply.",
         }
       : null,
     supplyNote: s

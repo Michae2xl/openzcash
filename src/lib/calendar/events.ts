@@ -1,6 +1,5 @@
 import { DECEMBER_ELECTION, electionDeadline } from "@/lib/governance/election";
-import { nu8Progress } from "@/lib/governance/nu8";
-import { NU8, type OpenDecision } from "@/lib/governance/open-decisions";
+import type { OpenDecision } from "@/lib/governance/open-decisions";
 import type { AnnouncedCycle } from "@/lib/coinholder/cycles";
 import { NSM } from "@/lib/funding/nsm";
 import { projectHalving } from "@/lib/network/halving";
@@ -380,8 +379,6 @@ export interface NetworkObservation {
   observedAt: number;
   spacingSeconds: number;
   nu7ActivationHeight?: number | null;
-  /** Retain longer range estimates during an outage, but withhold the imminent upgrade. */
-  delayed?: boolean;
 }
 
 /**
@@ -396,7 +393,6 @@ export function networkEvents(observation: NetworkObservation): CalendarEvent[] 
     at: observation.observedAt,
     spacingSeconds: observation.spacingSeconds,
   };
-  const activation = observation.delayed ? null : nu8Progress(observation)?.estimatedAt;
   return [
     ...halvingEvents(
       projectHalving({
@@ -408,16 +404,6 @@ export function networkEvents(observation: NetworkObservation): CalendarEvent[] 
     ),
     ...feeReductionEvents(chain),
     ...nsmReissuanceEvents(chain),
-    ...(activation ? [{
-      id: "network-upgrade-nu8",
-      category: "network",
-      title: "NU8 · Bonsai on Mainnet (estimated)",
-      note: `Block ${NU8.mainnetBlock} · date estimated from the observed height`,
-      start: activation.slice(0, 10),
-      precision: "day",
-      estimated: true,
-      link: { label: "NU8", href: "/governance?view=now#nu8" },
-    } satisfies CalendarEvent] : []),
   ];
 }
 

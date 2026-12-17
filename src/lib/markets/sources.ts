@@ -650,7 +650,7 @@ async function collectMarketDashboard() {
       "CipherScan supply",
       `${CIPHER}/api/blockchain-info`,
       s,
-      "Mainnet node supply reconciled exactly against all value pools, including Ironwood and the lockbox.",
+      "Mainnet node supply reconciled exactly against all value pools, including Ironwood and both lockboxes.",
     ),
     status(
       "CipherScan addresses",

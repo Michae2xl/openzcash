@@ -191,7 +191,7 @@ describe("Program navigation", () => {
     expect(APPS.find((a) => a.id === "fpf")).toMatchObject({ sub: "Program administrator", pages: [] });
     // Each fund's share of every block reward, beside its name in the sidebar.
     expect(app.share?.value).toBe("12%");
-    expect(APPS.find((a) => a.id === "zcg")?.share?.value).toBe("8%");
+    expect(APPS.find((a) => a.id === "zcg")?.share?.value).toBeUndefined();
   });
   it("lists each app's landing page as an Overview entry when the app has inner pages", () => {
     const app = (id: string) => APPS.find((a) => a.id === id)!;

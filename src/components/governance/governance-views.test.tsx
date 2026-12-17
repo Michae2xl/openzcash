@@ -86,8 +86,8 @@ describe("governance views", () => {
     render(
       <OpenDecisionView decision={OPEN_DECISION} today="2026-12-14" earlierPolls={10} />,
     );
-    expect(screen.getByText(/NU8 activated on public Testnet at block 4,726,000/).textContent)
-      .toContain("Mainnet activation at block 3,685,000");
+    expect(screen.getByText(/Public Testnet activated at block 4,726,000/).textContent)
+      .toContain("NU8 activated on Mainnet at block 3,685,000");
     expect(screen.getByText(/ZIP 223.*remains a separate proposal/)).toBeTruthy();
     expect(screen.getByText("From NU8 · ZIP 1018")).toBeTruthy();
     expect(screen.getByRole("link", { name: /NU8 deployment/ }).getAttribute("href"))

@@ -451,6 +451,15 @@ describe("on-chain denominator and labeled custody", () => {
       }),
     ).toThrow();
   });
+  it("keeps the NU8 lockbox out of the shielded total", () => {
+    const supply = parseSupply({
+      ...node,
+      chainSupply: { chainValueZat: 1100000000 },
+      valuePools: [...node.valuePools, { id: "fdldf", chainValueZat: 100000000 }],
+    });
+    expect(supply).toMatchObject({ zec: 11, shieldedZec: 4, lockedZec: 1, fdldfZec: 1 });
+    expect(parseSupply(node).fdldfZec).toBe(0);
+  });
   it("handles the different CipherScan units without a 100-million-fold error", () => {
     expect(
       parseAddressZec({ balance: 499.24, balanceZat: "49924000000" }),

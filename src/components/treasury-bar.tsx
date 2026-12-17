@@ -3,7 +3,7 @@ import { TreasuryPool } from "./treasury-pool";
 
 /**
  * The treasuries, pinned to the bottom of every shell page: ZCG's operating
- * balance, the Lockbox / Coinholder pool and the NSM balance consensus holds
+ * balance, the Lockbox / Coinholder pool, the Dev & Legal lockbox and the NSM balance consensus holds
  * out of circulation. Each pool links to its own page on wide screens and is
  * plain figures in the phone's Treasury sheet (see TreasuryPool). Server component streamed into the client shell
  * through a Suspense boundary, so a slow price or chain source never delays
@@ -11,8 +11,8 @@ import { TreasuryPool } from "./treasury-pool";
  */
 export async function TreasuryBar() {
   const t = await getTreasurySummary();
-  if (!t || (!t.operating && !t.lockbox && !t.nsm)) return null;
-  const pools = [t.operating, t.lockbox, t.nsm].filter(
+  if (!t || (!t.operating && !t.lockbox && !t.devLegal && !t.nsm)) return null;
+  const pools = [t.operating, t.lockbox, t.devLegal, t.nsm].filter(
     (p): p is NonNullable<typeof p> => p !== null,
   );
   return (
@@ -57,9 +57,9 @@ export async function TreasuryBar() {
         ))}
       </div>
       <span className="rd-treasury-meta tnum">
-        {t.height ? `block ${t.height}` : ""}
-        {t.height && t.price ? " · " : ""}
-        {t.price ? `ZEC ${t.price}` : ""}
+        {t.height ? <span>block {t.height}</span> : null}
+        {t.height && t.price ? <span className="rd-treasury-dot"> · </span> : null}
+        {t.price ? <span className="rd-treasury-price">ZEC {t.price}</span> : null}
       </span>
     </div>
   );

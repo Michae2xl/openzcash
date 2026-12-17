@@ -54,7 +54,6 @@ async function network(): Promise<CalendarEvent[]> {
   const { info } = reading.data;
   return networkEvents({
     height: info.best_block,
-    delayed: reading.stale || info.status !== "synced" || Math.abs(info.chain_tip - info.best_block) > 1,
     observedAt: Date.parse(reading.fetchedAt),
     spacingSeconds: info.target_block_spacing_secs,
     nu7ActivationHeight: info.nu7_activation_height,
@@ -143,8 +142,8 @@ async function collect(): Promise<Collected> {
     ...governanceEvents(OPEN_DECISION),
     ...coinholderEvents(ACTIVE_CYCLE),
     ...read,
-    // A recorded activation date always supersedes an estimate for the same id.
-    ...upgradeEvents(UPGRADES, (height) => dateOfHeight(height)),
+    ...upgradeEvents(UPGRADES, (height) =>
+      UPGRADES.find((upgrade) => upgrade.height === height)?.date ?? dateOfHeight(height)),
   ];
   // One id, one entry: calendar apps would otherwise drop one of the two.
   const unique = [

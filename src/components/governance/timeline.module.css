@@ -11,7 +11,7 @@
 }
 .timeline li {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) auto;
+  grid-template-columns: 110px minmax(0, 1fr) fit-content(45%);
   gap: 4px 16px;
   align-items: baseline;
   padding: 10px 14px;

@@ -11,3 +11,7 @@ CipherScan redirects to ZecBlock, so the selector lists one destination.
 ZScan mark checked on 2026-10-12:
 
 - ZScan: https://zscan.cash/brand/png/zscan-icon-512.png (official PNG from https://zscan.cash/brand; copied unchanged).
+
+Tor mark added on 2026-12-17:
+
+- Tor: `branding/about-logo.svg` from Tor Browser 16.0.4, copied unchanged. It marks the addresses that open only over Tor.

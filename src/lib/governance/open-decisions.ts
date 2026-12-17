@@ -1,5 +1,6 @@
 import { HEIGHTS } from "@/lib/funding/consensus";
 import type { SourceLink } from "./decisions";
+import { NU8_MAINNET_DATE } from "./upgrades";
 
 const lockboxTerm = "ZCG can continue funding grants from its treasury. ZIP 1018 requires ZCG to credit 50,000 ZEC to the NSM within 30 days of activation, through separate transactions.";
 const panelSplit = "ZecHub split 11 to 11 on the lockbox, with one abstention. The organizers ruled out a runoff.";
@@ -10,10 +11,11 @@ export const NU8 = {
   height: HEIGHTS.nu8,
   mainnetBlock,
   testnetDate: "2026-12-11",
-  status: `NU8 activated on public Testnet at block 4,726,000. ZIP 280 sets Mainnet activation at block ${mainnetBlock}.`,
+  mainnetDate: NU8_MAINNET_DATE,
+  status: `NU8 activated on Mainnet at block ${mainnetBlock} on December 17, 2026. Public Testnet activated at block 4,726,000.`,
   scope: "NU8 includes the new lockbox (ZIP 1018). The 20-second block target (ZIP 223) remains a separate proposal.",
   bonsai: "Bonsai uses hash-based signatures for a new type of transparent address. Post-quantum protection for shielded transfers is a separate step.",
-  reviewedAt: "2026-12-14",
+  reviewedAt: "2026-12-17",
   deployment: { label: "NU8 deployment (ZIP 280)", href: "https://zips.z.cash/zip-0280" },
   signature: { label: "Bonsai (ZIP 274)", href: "https://zips.z.cash/zip-0274" },
   testnet: { label: "Public Testnet status", href: "https://zakura.com/nu8/" },
@@ -44,7 +46,7 @@ export const NU71_RESULT = {
   blockTimeDraft: { label: "ZIP 223", href: "https://zips.z.cash/zip-0223" },
   summary: "The five coordinating organizations found rough consensus for the Future Dev and Legal Defense Fund Lockbox and a 20-second block target.",
   implementation: NU8.status + " " + NU8.scope,
-  funding: "Under NU7, ZCG receives 8% of the block subsidy and the coinholder lockbox receives 12%. At NU8, ZIP 1018 redirects the 8% to a separate lockbox until the third halving. " + lockboxTerm,
+  funding: "Under NU7, ZCG received 8% of the block subsidy and the coinholder lockbox 12%. Since NU8, ZIP 1018 sends the 8% to a separate lockbox until the third halving. The 12% is unchanged. " + lockboxTerm,
   panels: "The lockbox drew 99.2% support by participating ZEC and a majority in four of five panels. " + panelSplit + " All five panels and 98.5% of participating ZEC supported 20-second blocks. " + minerSignals,
 };
 

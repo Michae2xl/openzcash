@@ -77,13 +77,13 @@ export function analyticsAnswer(evidence: Evidence, lang: DirectLanguage): strin
     const reading = payload.selected as SupplyReading | null;
     if (!reading) return unavailable;
     const labels = pick(lang, {
-      en: ["Issued", "Circulating (issued minus Lockbox)", "Shielded"],
-      pt: ["Emitido", "Circulante (emitido menos Lockbox)", "Blindado"],
-      es: ["Emitido", "Circulante (emitido menos Lockbox)", "Blindado"],
+      en: ["Issued", "Circulating (issued minus Lockboxes)", "Shielded"],
+      pt: ["Emitido", "Circulante (emitido menos as Lockboxes)", "Blindado"],
+      es: ["Emitido", "Circulante (emitido menos las Lockboxes)", "Blindado"],
     });
     const title = pick(lang, { en: "Supply at block ", pt: "Oferta no bloco ", es: "Oferta en el bloque " }) + reading.height + " · " + reading.provider;
     const facts = labels.slice(0, 3).map((label, i) => label + ": **" + zec([reading.totalZat, reading.circulatingZat, reading.shieldedZat][i], lang) + "**.").join("\n\n");
-    const pools = reading.pools.map(p => "- **" + p.pool + ":** " + zec(p.balanceZat, lang)).join("\n");
+    const pools = reading.pools.map(p => "- **" + (p.pool === "fdldf" ? "dev & legal lockbox" : p.pool) + ":** " + zec(p.balanceZat, lang)).join("\n");
     const comparison = payload.status === "matched" ? pick(lang, {
       en: "Both explorers agree at the same height and hash.",
       pt: "Os dois exploradores concordam na mesma altura e hash.",

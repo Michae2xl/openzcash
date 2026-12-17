@@ -28,6 +28,7 @@ import { addressBalance, nodeLockboxPool } from "@/lib/funding/node-check";
 import { COINHOLDER_FUND } from "@/lib/funding/destinations";
 import { DestinationsSection } from "./destinations-section";
 import styles from "./funding-history.module.css";
+import { NU8_MAINNET_DATE } from "@/lib/governance/upgrades";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 export const dynamic = "force-dynamic";
@@ -89,7 +90,7 @@ export default async function FundingHistoryPage() {
       />
 
       <Nu71FundingNote>
-        At NU8 the 8% ZCG stream moves to the Future Dev and Legal Defense Fund Lockbox. The coinholder lockbox keeps its separate 12% share.
+        At NU8 the 8% ZCG stream moved to the Future Dev and Legal Defense Fund Lockbox. The coinholder lockbox keeps its separate 12% share.
       </Nu71FundingNote>
 
       <section className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -330,7 +331,7 @@ export default async function FundingHistoryPage() {
             </li>
           ))}
           <li>
-            <time>{dateOfHeight(HEIGHTS.nu8, points) ?? "NU8"}</time>
+            <time>{dateOfHeight(HEIGHTS.nu8, points) ?? NU8_MAINNET_DATE}</time>
             <span>ZIP 1018 redirects the 8% ZCG stream into a separate lockbox for future development and legal defense.</span>
             <a href="https://zips.z.cash/zip-0280" target="_blank" rel="noreferrer">
               Block {HEIGHTS.nu8.toLocaleString("en-US")} ↗

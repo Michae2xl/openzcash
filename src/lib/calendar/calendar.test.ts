@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { OPEN_DECISION } from "@/lib/governance/open-decisions";
+import { UPGRADES } from "@/lib/governance/upgrades";
 import { ACTIVE_CYCLE } from "@/lib/coinholder/cycles";
 import {
   FEE_REDUCTION,
@@ -483,7 +484,6 @@ describe("network and governance dates", () => {
         "network-halving-6132390",
         "network-zip-2009-fee",
         "network-nsm-reissuance",
-        "network-upgrade-nu8",
       ]);
       expect(fresh.find((event) => event.id === "network-zip-2009-fee")?.start).toBe("2026-11-19");
     } finally {
@@ -511,14 +511,11 @@ describe("network and governance dates", () => {
     expect(events.find((event) => event.title === "Dev Fund poll: proposals closed")?.note).toBe("Deadline 23:59 UTC");
   });
 
-  it("never turns a Mainnet estimate into an activation record by the clock", () => {
-    const observation = { height: 3_684_999, observedAt: Date.parse("2026-12-14T23:59:50Z"), spacingSeconds: 25 };
-    const id = "network-upgrade-nu8";
-    const event = networkEvents(observation).find(item => item.id === id)!;
-    expect(event).toMatchObject({ start: "2026-12-15", estimated: true });
-    expect(eventState(event, "2026-12-16").label).toBe("Estimated");
-    expect(networkEvents({ ...observation, delayed: true }).some(item => item.id === id)).toBe(false);
-    expect(networkEvents({ ...observation, height: 3_685_000 }).some(item => item.id === id)).toBe(false);
+  it("records the NU8 activation on its Mainnet day, not as an estimate", () => {
+    const nu8 = UPGRADES.find((upgrade) => upgrade.name === "nu8")!;
+    const [event] = upgradeEvents([nu8], () => nu8.date ?? null);
+    expect(event).toMatchObject({ id: "network-upgrade-nu8", title: "NU8 activation", start: "2026-12-17" });
+    expect(event.estimated).toBeUndefined();
   });
 
   it("carries an estimated day into the feed, saying the date is estimated", () => {

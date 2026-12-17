@@ -18,6 +18,7 @@ const supply = {
     { id: "lockbox", zec: 150_000 },
   ],
   lockedZec: 150_000,
+  fdldfZec: 0,
   shieldedZec: 4_800_000,
   fetchedAt: "2026-09-28T09:58:00.000Z",
   stale: false,
@@ -90,6 +91,7 @@ describe("Chain facts", () => {
       shieldedZec: 4_800_000,
       transparentZec: 12_000_000,
       lockboxZec: 150_000,
+      fdldfLockboxZec: 0,
       fetchedAt: supply.fetchedAt,
       stale: false,
     });

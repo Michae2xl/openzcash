@@ -110,7 +110,7 @@ export const APPS: AppDef[] = [
     href: "/zcg",
     sub: "Dev Fund",
     logo: "/logos/zcg.png",
-    share: { value: "8%", label: "8% of every block reward (ZIP 1015)" },
+    // No share of the block reward: the 8% stream left ZCG at NU8 (ZIP 1018).
     icon: "grant",
     pages: [
       { href: "/zcg/proposals", label: "Proposals", mark: "/logos/glyphs/proposals.png" },

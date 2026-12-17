@@ -49,7 +49,7 @@ export const ERAS: Record<
     from: "2024-11-23",
     to: null,
     summary:
-      "The coinholder lockbox receives 12%. At NU8, the separate 8% share moves from ZCG to the Future Dev and Legal Defense Fund Lockbox.",
+      "The coinholder lockbox receives 12%. At NU8, the separate 8% share moved from ZCG to the Future Dev and Legal Defense Fund Lockbox.",
   },
 };
 

@@ -422,62 +422,45 @@
   font-size: var(--type-detail);
   color: var(--dim);
 }
+/* The treasuries: one quiet strip, a column per pool with hairlines between
+   them, block and price closing the row. Shared type first; the strip's own
+   layout is scoped to the bar, since the phone sheet lists the same markup. */
 .rd-treasury-bar {
   position: sticky;
   bottom: 0;
   z-index: 25;
-  background:
-    radial-gradient(640px 110px at 0% 100%, var(--band-glow), transparent 70%),
-    var(--band);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
   color: var(--ink);
 }
-/* The pools sit centred in the bar; block and price keep the right edge. */
 .rd-treasury-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 10px 24px 12px;
   font-size: var(--type-detail);
   color: var(--muted);
 }
-.rd-treasury-pools {
-  grid-column: 2;
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(18px, 2.5vw, 42px);
-}
-/* Each pool: the name on its own line, the figures on a shared baseline. */
 .rd-treasury-pool {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-areas:
-    "name name"
-    "zec usd";
-  align-items: baseline;
-  column-gap: 8px;
-  row-gap: 3px;
   color: var(--ink);
-  white-space: nowrap;
 }
-a.rd-treasury-pool:hover .rd-treasury-name {
-  color: var(--accent-ink);
+/* The name and, for a stale or flagged sheet figure, its capture date. One
+   flex row, so the two can never overlap. */
+.rd-treasury-head {
+  grid-area: name;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 .rd-treasury-name {
-  grid-area: name;
+  font-size: var(--type-caption);
+  color: var(--muted);
+}
+.rd-treasury-asof {
   font-size: var(--type-label);
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .rd-treasury-zec {
   grid-area: zec;
   font-size: var(--type-lead);
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 500;
+  line-height: 1.2;
 }
 .rd-treasury-zec small {
   font-size: var(--type-caption);
@@ -488,45 +471,98 @@ a.rd-treasury-pool:hover .rd-treasury-name {
   grid-area: usd;
   color: var(--muted);
 }
-/* The name line: the pool name and, for a stale or flagged sheet figure, its
-   capture date, quiet, at the end. One flex row, so the pool is sized to name
-   + gap + date and the two can never overlap; the bar keeps its height. */
-.rd-treasury-head {
-  grid-area: name;
+.rd-treasury-bar .rd-treasury-inner {
   display: flex;
-  justify-content: space-between;
+  align-items: stretch;
+  min-height: 62px;
+  padding: 0 12px;
+}
+.rd-treasury-bar .rd-treasury-inner[aria-busy="true"] {
+  align-items: center;
+  padding-left: 32px;
+}
+.rd-treasury-bar .rd-treasury-pools {
+  display: flex;
+  flex: 1;
+}
+.rd-treasury-bar .rd-treasury-pool {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "name name"
+    "zec usd";
+  align-content: center;
   align-items: baseline;
-  gap: 8px;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 9px 20px 10px;
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
 }
-.rd-treasury-asof {
-  font-size: var(--type-label);
-  color: var(--dim);
+.rd-treasury-bar a.rd-treasury-pool:hover {
+  background: color-mix(in srgb, var(--accent-ink) 6%, transparent);
 }
-.rd-treasury-meta {
-  grid-column: 3;
-  justify-self: end;
-  color: var(--dim);
+.rd-treasury-bar a.rd-treasury-pool:hover .rd-treasury-name {
+  color: var(--accent-ink);
+}
+.rd-treasury-bar a.rd-treasury-pool:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -3px;
+}
+.rd-treasury-bar .rd-treasury-meta {
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  row-gap: 2px;
+  padding: 9px 20px 10px;
   white-space: nowrap;
 }
-/* Three pools and the block line do not fit one row beside the sidebar on a
-   small laptop: the block line drops under the pools, and nothing is hidden. */
-@media (min-width: 961px) and (max-width: 1310px) {
-  .rd-treasury-inner {
+.rd-treasury-bar .rd-treasury-price {
+  order: 2;
+  color: var(--ink);
+}
+.rd-treasury-bar .rd-treasury-dot {
+  display: none;
+}
+/* Small laptops: the dollar value takes its own line and each column narrows. */
+@media (min-width: 961px) and (max-width: 1339px) {
+  .rd-treasury-bar .rd-treasury-pool {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    row-gap: 6px;
-    padding: 9px 24px 10px;
+    grid-template-areas:
+      "name"
+      "zec"
+      "usd";
+    padding: 8px 14px 9px;
   }
-  .rd-treasury-pools {
-    grid-column: 1;
-    gap: 18px;
-    justify-content: center;
-    flex-wrap: wrap;
-    row-gap: 6px;
+  .rd-treasury-bar .rd-treasury-meta {
+    padding: 8px 14px 9px;
   }
-  .rd-treasury-meta {
-    grid-column: 1;
-    justify-self: center;
+}
+/* The narrowest desktop: block and price move to a line of their own. */
+@media (min-width: 961px) and (max-width: 1139px) {
+  .rd-treasury-bar .rd-treasury-inner {
+    flex-direction: column;
+    padding: 0;
+  }
+  .rd-treasury-bar .rd-treasury-pool {
+    padding: 8px 10px 7px 14px;
+  }
+  .rd-treasury-bar .rd-treasury-pool:last-child {
+    border-right: 0;
+  }
+  .rd-treasury-bar .rd-treasury-head {
+    gap: 6px;
+  }
+  .rd-treasury-bar .rd-treasury-asof-lead {
+    display: none;
+  }
+  .rd-treasury-bar .rd-treasury-meta {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 14px 6px;
+    border-top: 1px solid var(--line);
   }
 }
 

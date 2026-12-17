@@ -6,7 +6,6 @@ import {
 import { DecisionsTable } from "@/components/governance/decisions-table";
 import { GovernanceViews } from "@/components/governance/governance-views";
 import { CommunityCredit } from "@/components/community-credit";
-import { Nu8TipProvider } from "@/components/governance/nu8-tip";
 import { Highlights } from "@/components/governance/highlights";
 import { Nu8Details, PostQuantumResults } from "@/components/governance/nu8-details";
 import { electionHighlights, getElections } from "@/lib/zcg/governance-repo";
@@ -109,7 +108,7 @@ export default async function GovernancePage() {
 
   const upgrades = UPGRADES.map((u) => ({
     ...u,
-    date: dateOfHeight(u.height) ?? "",
+    date: u.date ?? dateOfHeight(u.height) ?? "",
   })).filter((u) => u.date);
   const polls = sortDecisions(pollDecisions(POLLS, "network"));
 
@@ -172,9 +171,9 @@ export default async function GovernancePage() {
       />
       <ol className={styles.timeline}>
         <li>
-          <time dateTime={NU8.testnetDate}>{shortDate(NU8.testnetDate)}</time>
+          <time dateTime={NU8.mainnetDate}>{shortDate(NU8.mainnetDate)}</time>
           <span>
-            <strong>NU8 · Bonsai on Testnet</strong>
+            <strong>NU8 · Bonsai on Mainnet</strong>
             <span className={styles.muted}> · {NU8.status}</span>
           </span>
           <span className={styles.links}>
@@ -259,10 +258,8 @@ export default async function GovernancePage() {
         panels={{
           now: (
             <>
-              <Nu8TipProvider>
-                <Highlights {...highlights} />
-                <Nu8Details />
-              </Nu8TipProvider>
+              <Highlights {...highlights} />
+              <Nu8Details />
               <OpenDecisionView
                 decision={OPEN_DECISION}
                 today={new Date(highlights.asOf).toISOString()}
