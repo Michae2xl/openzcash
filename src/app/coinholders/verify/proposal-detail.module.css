@@ -1,4 +1,4 @@
-.detail { --vote-accept: #b47719; --vote-reject: #505454; --vote-lower: #949893; --vote-abstain: #d5d7d3; color: var(--ink); }
+.detail { color: var(--ink); }
 .header { margin-bottom: 20px; }
 .header h1 { margin: 0 0 14px; font-size: clamp(28px, 3vw, 42px); font-weight: 650; line-height: 1.16; letter-spacing: -.028em; text-wrap: balance; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--type-control); }
@@ -29,13 +29,17 @@
 .reject { fill: var(--vote-reject); background: var(--vote-reject); }
 .rejectLower { fill: var(--vote-lower); background: var(--vote-lower); }
 .abstain { fill: var(--vote-abstain); background: var(--vote-abstain); }
-.segmentLabel { fill: #161b17; font-size: 14px; font-weight: 550; }
-.segmentLabel[data-option="reject"] { fill: #fff; }
-/* Keep the dotted threshold visible even where it crosses the dark Reject segment. */
+.segmentDivider { stroke: var(--vote-divider); pointer-events: none; }
+.segmentLabel { font-size: 14px; font-weight: 550; }
+.segmentLabel[data-option="approve"] { fill: var(--vote-on-accept); }
+.segmentLabel[data-option="reject"] { fill: var(--vote-on-reject); }
+.segmentLabel[data-option="rejectLower"] { fill: var(--vote-on-lower); }
+.segmentLabel[data-option="abstain"] { fill: var(--vote-on-abstain); }
+/* Opposing halos keep the dotted and dashed thresholds legible across every option. */
 .quorumHalo { stroke: #fff; stroke-width: 3.5; }
-.quorumLine { stroke: #282a26; stroke-width: 1.7; stroke-dasharray: 2 2; }
+.quorumLine { stroke: #101617; stroke-width: 1.7; stroke-dasharray: 2 2; }
 .majorityLine { stroke: #fff; stroke-width: 2.3; stroke-dasharray: 6 4; }
-.majorityHalo { stroke: #242621; stroke-width: 3.5; stroke-dasharray: 6 4; }
+.majorityHalo { stroke: #101617; stroke-width: 3.5; stroke-dasharray: 6 4; }
 .connector { stroke: var(--dim); stroke-width: 1.1; fill: none; stroke-dasharray: 3 2; }
 .calloutBox { fill: var(--surface2); stroke: var(--line-strong); stroke-width: 1; }
 .calloutBox[data-met="true"] { fill: color-mix(in srgb, var(--pos) 5%, var(--surface)); stroke: color-mix(in srgb, var(--pos) 27%, var(--line)); }

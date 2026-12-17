@@ -81,6 +81,18 @@ describe("Coinholder chart interaction", () => {
     expect(slider.getAttribute("aria-describedby")).not.toContain("tooltip");
   });
 
+  it("separates only nonempty bands and preserves very small shares in daily charts", () => {
+    const counts = { accept: 999, reject: 0, lower: 1, abstain: 0 };
+    const days = [{ at: "2026-12-17T00:00:00.000Z", until: opening.fetchedAt, counts, cumulative: counts, total: 1000, cumulativeTotal: 1000 }];
+    const view = render(<CoinholderRevealsChart history={{ days, proposals: [] }} selectedBallot={null} />);
+    const seam = view.container.querySelectorAll(".coin-reveal-divider");
+    expect(seam).toHaveLength(1);
+    const lower = view.container.querySelector(".coin-reveal-lower.coin-reveal-bar");
+    const height = Number(lower?.getAttribute("height"));
+    expect(height).toBeGreaterThan(0);
+    expect(Number(seam[0].getAttribute("height"))).toBeCloseTo(height / 5);
+  });
+
   it("allows dismissing a hovered tooltip without focus and keeps the FPF legend at two options", () => {
     const counts = { accept: 2, reject: 1, abstain: 0, lower: 0 };
     const days = [{ at: "2026-12-17T00:00:00.000Z", until: opening.fetchedAt, counts, cumulative: counts, total: 3, cumulativeTotal: 3 }];

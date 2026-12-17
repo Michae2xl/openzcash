@@ -43,7 +43,7 @@ function Row({ row, roundId }: { row: DecisionRow; roundId: string }) {
       </Link>
       <span className={styles.dBar} aria-hidden title={row.tooltip}>
         <span
-          className={styles.dTrack}
+          className={`${styles.dTrack} ${shared.voteBar}`}
           data-empty={!row.segments.length || undefined}
         >
           {row.segments.map((s) =>

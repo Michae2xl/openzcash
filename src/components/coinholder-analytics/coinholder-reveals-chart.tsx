@@ -54,14 +54,23 @@ function RevealPlot({ days, view, options }: { days: RevealDay[]; view: RevealVi
         {ticks.map(value => <line key={value} x1={plot.left} x2={plot.left + plot.width} y1={y(value)} y2={y(value)} className="coin-chart-grid" />)}
         {view === "daily" ? days.map((day, index) => {
           let accumulated = 0;
+          const x = plot.left + (index + .5) * step - barWidth / 2;
           return <g key={day.at}>{options.map(option => {
             const count = day.counts[option.key];
+            if (!count) return null;
+            const height = count / max * plot.height;
+            const bottom = y(accumulated);
+            // Draw the seam inside the new band, capped for small counts.
+            const divider = accumulated > 0 ? Math.min(1.5, height * .2) : 0;
             accumulated += count;
-            return <rect key={option.key} className={`coin-reveal-bar coin-reveal-${option.key}`}
-              x={plot.left + (index + .5) * step - barWidth / 2} y={y(accumulated)}
-              width={barWidth} height={count / max * plot.height}>
-              <title>{`${dayLabel.format(new Date(day.at))} UTC · ${option.label}: ${shareLabel(count)}`}</title>
-            </rect>;
+            return <g key={option.key}>
+              <rect className={`coin-reveal-bar coin-reveal-${option.key}`}
+                x={x} y={y(accumulated)} width={barWidth} height={height}>
+                <title>{`${dayLabel.format(new Date(day.at))} UTC · ${option.label}: ${shareLabel(count)}`}</title>
+              </rect>
+              {divider > 0 && <rect x={x} y={bottom - divider} width={barWidth} height={divider}
+                className="coin-reveal-divider" aria-hidden="true" />}
+            </g>;
           })}</g>;
         }) : options.map(option => <path key={option.key} className={`coin-reveal-line coin-reveal-${option.key}`} d={stepPath(option.key)} strokeDasharray={option.dash} />)}
 
