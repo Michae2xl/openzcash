@@ -29,7 +29,7 @@ function Administration({ requests, open }: { requests: AdministrationRequest[];
             <div className={styles.meta}><span className={styles.proposalNumber}>Forum</span>
               {open && renewal && <Link className={styles.phase} href={q4ResultHref(renewal)}>Revealed shares →</Link>}
             </div>
-            <h3><a href={request.url} target="_blank" rel="noreferrer">{request.title}</a></h3>
+            <h3><Link href={`${Q4.href}/fpf`}>{request.title}</Link></h3>
             <p className={styles.applicant}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1.5a7 7 0 0 1 14 0V20" /></svg>
               <span>{request.applicant}</span>

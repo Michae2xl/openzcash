@@ -32,6 +32,8 @@ describe("the navigation hierarchy", () => {
       expect.objectContaining({ href: "/coinholders/fund" }),
     ]));
     expect(backOf("/coinholders/activity")).toEqual({ href: "/coinholders", label: "Coinholder Grants" });
+    expect(backOf("/coinholders/proposals/fpf")).toEqual({ href: "/coinholders/proposals", label: "Proposals" });
+    expect(placeOf("/coinholders/proposals/0")).toBeUndefined();
   });
 
   it("groups the organizations under Ecosystem while keeping their own routes and identities", () => {

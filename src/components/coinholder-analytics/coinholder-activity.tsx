@@ -47,6 +47,9 @@ function CastPlot({ buckets, interval, total, through }: {
   const y = (value: number) => plot.top + plot.height - value / max * plot.height;
   const x = (index: number) => plot.left + (index + .5) * step;
   const current = buckets[currentIndex];
+  // The caption already names the date when all hours belong to one UTC day.
+  const singleDay = buckets[0].at.slice(0, 10) === buckets[buckets.length - 1].at.slice(0, 10);
+  const timeOnly = interval === "minute" || (interval === "hour" && singleDay);
   return <div ref={container} className="coin-chart-plot">
     <p className="coin-sr-only" id={`${id}-hint`}>Hover or tap to inspect a period. Use the left and right arrow keys to move, Home or End to jump, and Escape to dismiss.</p>
     <svg ref={svg} viewBox="0 0 872 252" preserveAspectRatio="none" role="group" aria-label="Interactive voting activity chart">
@@ -64,8 +67,8 @@ function CastPlot({ buckets, interval, total, through }: {
         {...targetProps} />
     </svg>
     <CoinholderChartAxes geometry={geometry} ticks={ticks} max={max} labels={coinholderAxisIndices(buckets.length, geometry ? plot.width * geometry.scaleX : undefined).map(index => ({
-      x: x(index), label: interval === "minute" ? buckets[index].at.slice(11, 16) : dayDate.format(new Date(buckets[index].at)),
-      detail: interval === "hour" ? buckets[index].at.slice(11, 16) : undefined,
+      x: x(index), label: timeOnly ? buckets[index].at.slice(11, 16) : dayDate.format(new Date(buckets[index].at)),
+      detail: interval === "hour" && !singleDay ? buckets[index].at.slice(11, 16) : undefined,
     }))} />
     {inspection ? <div className="coin-chart-tooltip" role="tooltip" id={`${id}-tooltip`} style={{ left: coinholderTooltipLeft(x(currentIndex), geometry, 184) }}>
       <time>{periodLabel(current.at, interval, through)}</time>

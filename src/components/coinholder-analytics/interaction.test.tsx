@@ -36,6 +36,9 @@ describe("Coinholder chart interaction", () => {
     const view = render(<CoinholderCastVolume activity={opening} selectedBallot={null} live />);
     const pressed = (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
     expect(pressed("Hourly")).toBe("true");
+    expect([...view.container.querySelectorAll(".coin-axis-x")].map(el => el.textContent)).toEqual(["19:00", "20:00", "21:00"]);
+    expect(view.container.querySelector("figcaption")?.textContent).toContain("Dec 17");
+    expect(view.container.querySelector(".coin-axis-x-detail")).toBeNull();
     const target = screen.getByRole("slider");
     expect(target.getAttribute("aria-valuetext")).toContain("21:00–21:03 UTC");
     fireEvent.click(screen.getByRole("button", { name: "Daily" }));
@@ -46,6 +49,17 @@ describe("Coinholder chart interaction", () => {
     expect(pressed("Daily")).toBe("true");
     archived.rerender(<CoinholderCastVolume activity={{ ...opening, fetchedAt: "2026-12-18T01:00:00.000Z" }} selectedBallot={null} live />);
     expect(pressed("Daily")).toBe("true");
+  });
+
+  it("keeps dates alongside the hour when a chart crosses UTC midnight", () => {
+    const nextDay = "2026-12-18T01:00:00.000Z";
+    const series = { ...opening, fetchedAt: nextDay, coverage: { ...opening.coverage, lastAt: nextDay } };
+    const view = render(<CoinholderCastVolume activity={series} selectedBallot={null} live />);
+    fireEvent.click(screen.getByRole("button", { name: "Hourly" }));
+    const ticks = view.container.querySelectorAll(".coin-axis-x");
+    expect(ticks[0]?.textContent).toContain("Dec 17");
+    expect(ticks[ticks.length - 1]?.textContent).toContain("Dec 18");
+    expect(ticks[ticks.length - 1]?.querySelector(".coin-axis-x-detail")?.textContent).toBe("01:00");
   });
 
   it("keeps keyboard inspection in place across a new minute and cleans up tooltip references", () => {

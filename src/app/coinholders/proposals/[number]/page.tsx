@@ -1,67 +1,148 @@
 import Link from "next/link";
-import { SourceRefresh } from "@/components/source-refresh";
-import { cyclePhase, q4VotingOpen } from "@/lib/coinholder/cycles";
-import { Q4_QUESTIONS, q4ActivityHref, q4ResultHref } from "@/lib/coinholder/q4-live";
-import { PartSource, Shares } from "../../live-board";
 import { notFound } from "next/navigation";
-import { readQ4 } from "@/lib/coinholder/q4-server";
-import { Q4, q4Timestamp, q4Usd } from "@/lib/coinholder/q4";
-import { displayProposalTopics } from "@/lib/coinholder/proposal-topics";
 import { ProposalMarkdown } from "@/components/participate/workspace/proposal-markdown";
+import { CopyPageLink } from "@/components/record-actions";
+import { SourceRefresh } from "@/components/source-refresh";
+import { cycleAdministration } from "@/lib/coinholder/administration";
+import { cyclePhase, Q4_ANNOUNCED_AT, q4VotingOpen } from "@/lib/coinholder/cycles";
+import { displayProposalTopics } from "@/lib/coinholder/proposal-topics";
+import { COINHOLDER_REPOSITORY, Q4, q4Timestamp, q4Usd } from "@/lib/coinholder/q4";
+import { Q4_QUESTIONS, q4ActivityHref, q4ResultHref, type Q4Question } from "@/lib/coinholder/q4-live";
+import { readQ4 } from "@/lib/coinholder/q4-server";
+import { pageMetadata } from "@/lib/seo/page-metadata";
+import { PartSource, Shares } from "../../live-board";
 import { SourceStatus } from "../source-status";
 import base from "../../coinholders.module.css";
 import styles from "../proposals.module.css";
+import detail from "./detail.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Proposal · Coinholder Grants · OpenZcash" };
+type Props = { params: Promise<{ number: string }> };
 
-export default async function ProposalPage({ params }: { params: Promise<{ number: string }> }) {
+function ballotContext(slug: string, now = Date.now()) {
+  const question = Q4.id === "q4-2026" && now >= Date.parse(Q4_ANNOUNCED_AT)
+    ? Q4_QUESTIONS.find((q) => String(q.issue ?? "fpf") === slug) : undefined;
+  return { question, open: q4VotingOpen(now), phase: cyclePhase(Q4, now) };
+}
+
+export async function generateMetadata({ params }: Props) {
   const { number } = await params;
-  if (!/^[1-9]\d*$/.test(number)) notFound();
-  const open = q4VotingOpen();
-  const question = Q4.id === "q4-2026" && Q4_QUESTIONS.find((q) => q.issue === Number(number));
-  const phase = cyclePhase(Q4);
-  const ballotStatus = question && (open || phase.passed === 3) ? phase.label : "Ready for vote";
+  const { question } = ballotContext(number);
+  if (!question) return { title: "Proposal · Coinholder Grants · OpenZcash" };
+  return pageMetadata({
+    title: `${question.title} · ${Q4.label} · OpenZcash`,
+    description: `${question.applicant} requested ${q4Usd(question.usd * 100)} in the ${Q4.label} Coinholder Grants round.`,
+    path: `${Q4.href}/${number}`,
+  });
+}
+
+function Neighbor({ question, previous = false }: { question?: Q4Question; previous?: boolean }) {
+  const label = previous ? "Previous" : "Next";
+  const text = previous ? "← Previous" : "Next →";
+  if (!question) return <span className={detail.boundary} aria-hidden>{text}</span>;
+  return <Link href={`${Q4.href}/${question.issue ?? "fpf"}`} prefetch={false}
+    rel={previous ? "prev" : "next"} aria-label={`${label} proposal: ${question.title}`} title={question.title}>{text}</Link>;
+}
+
+function ProposalMenu({ question }: { question?: Q4Question }) {
+  // Both ballots start at question 1. Keep the same combined order as Activity.
+  const index = question ? Q4_QUESTIONS.indexOf(question) : -1;
+  return <div className={detail.toolbar}>
+    <Link href={Q4.href} className={detail.directory}>All proposals</Link>
+    {index >= 0 && <nav aria-label="Proposals in ballot order" className={detail.pager}>
+      <Neighbor question={Q4_QUESTIONS[index - 1]} previous />
+      <span className={detail.position} title="Browse one proposal at a time in ballot order">{index + 1} of {Q4_QUESTIONS.length}</span>
+      <Neighbor question={Q4_QUESTIONS[index + 1]} />
+    </nav>}
+    <CopyPageLink />
+  </div>;
+}
+
+export default async function ProposalPage({ params }: Props) {
+  const { number } = await params;
+  const request = number === "fpf" ? cycleAdministration(Q4.id).find((r) => r.id === "fpf-admin-2027") : undefined;
+  if (!request && !/^[1-9]\d*$/.test(number)) notFound();
+  const { question, open, phase } = ballotContext(number);
+  // A GitHub listing can change without changing the ballot. The FPF renewal
+  // is sourced entirely from the forum and never needs that listing.
   const [snapshot, live] = await Promise.all([
-    readQ4(),
+    request ? null : readQ4(),
     question && open ? import("@/lib/coinholder/q4-live-server").then((m) => m.readQ4Live()) : null,
   ]);
+  const proposal = snapshot?.proposals?.find((p) => p.number === Number(number));
+  if (!proposal && !request && !question) {
+    if (!snapshot || snapshot.status === "current") notFound();
+    return <div className={`${base.page} ${styles.page}`}>
+      <SourceStatus snapshot={snapshot} />
+      <p className={base.lede}>This submission could not be checked. Please open the source above or try again shortly.</p>
+    </div>;
+  }
+
   const source = question && live?.find((p) => p.part === question.part);
-  const proposal = snapshot.proposals?.find((p) => p.number === Number(number));
-  if (!proposal && snapshot.status === "current") notFound();
+  const ballot = question && source?.details?.[question.id];
+  // The text of a GitHub submission can change after the ballot is frozen.
+  const title = question?.title ?? request?.title ?? proposal!.title;
+  const applicant = question?.applicant || request?.applicant || proposal?.organization || proposal?.applicant;
+  const category = request ? "Program administration" : ballot?.category || proposal?.category;
+  const topics = proposal?.topicAnalysis?.tags.length ? displayProposalTopics(proposal)
+    .filter((topic) => topic.label.toLowerCase() !== category?.toLowerCase()) : [];
+  const amount = question ? question.usd * 100 : request?.requestedUsdCents ?? proposal?.requestedUsdCents ?? null;
+  const submittedAmount = proposal?.requestedUsdCents;
+  const missingApplication = !request && !proposal;
+  const status = question ? phase.label : proposal?.reviewDecisionUrl ? "Provisionally listed by FPF" : "Ready for vote";
+  const url = request?.url ?? proposal?.url ?? `https://github.com/${COINHOLDER_REPOSITORY}/issues/${number}`;
+  const sourceDate = request?.filedAt ?? proposal?.updatedAt;
+  const summary = request ? request.summary.replace(/^Unlike the proposals above, this /, "This ")
+    : ballot?.summary || proposal?.summary;
+  const showSummary = summary && summary !== title && !proposal?.body?.trim().includes(summary);
+
   return <div className={`${base.page} ${styles.page}`}>
-    <SourceStatus snapshot={snapshot} />
-    {proposal ? <>
-      <header className={styles.detailHead}>
-        <div>
-          <p className={styles.eyebrow}>{Q4.label} <span>·</span> #{proposal.number}</p>
-          <h1 className={`${base.title} ${styles.detailTitle}`}>{proposal.title}</h1>
-          {proposal.topicAnalysis?.tags.length ? <div className={styles.detailTopics}>{displayProposalTopics(proposal).map((topic) => <span key={topic.id} className={styles.category} data-tone={topic.tone} title={topic.note}>{topic.label}</span>)}</div> : null}
-          <p className={styles.detailIdentity}>{proposal.organization ?? proposal.applicant} · {proposal.category ?? "Uncategorized"}</p>
+    <ProposalMenu question={question} />
+    <header className={`${styles.detailHead} ${detail.header}`}>
+      <div>
+        <p className={styles.eyebrow}>{Q4.label}{question && " ballot"} <span>·</span> {request ? "FPF renewal" : `#${number}`}</p>
+        <h1 className={`${base.title} ${styles.detailTitle}`}>{title}</h1>
+        <div className={detail.identity}>
+          {applicant && <span>{applicant}</span>}
+          {category && <span>{category}</span>}
         </div>
-        <div className={styles.detailAmount}>
-          <span>Requested · USD</span><strong>{proposal.requestedUsdCents === null ? "Not specified" : q4Usd(proposal.requestedUsdCents)}</strong>
-          <span className={styles.phase}>{proposal.reviewDecisionUrl ? "Provisionally listed by FPF" : ballotStatus}</span>
-        </div>
-      </header>
-      {question && source && <section className={base.card}>
-        <SourceRefresh />
-        <div className={base.shareHeading}>
-          <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Revealed shares →</Link></h2>
-          <Link href={q4ActivityHref(question)} prefetch={false}>Activity →</Link>
-        </div>
-        <Shares question={question} source={source} />
-        <p className={base.panelNote}>Each vote can produce multiple shares. Voting weights in ZEC remain private until the tally.</p>
-        <PartSource source={source} />
-      </section>}
-      <div className={styles.detailBar}>
-        <a href={proposal.url} target="_blank" rel="noreferrer">{proposal.reviewDecisionUrl ? "Full application on the forum" : "Source & discussion"} ↗</a>
-        <span>{proposal.reviewDecisionUrl ? "FPF update" : "Edited"} <time dateTime={proposal.updatedAt}>{q4Timestamp(proposal.updatedAt)}</time></span>
+        {topics.length > 0 && <div className={styles.detailTopics}>{topics.map((topic) =>
+          <span key={topic.id} className={styles.category} data-tone={topic.tone} title={topic.note}>{topic.label}</span>
+        )}</div>}
       </div>
-      {proposal.reviewDecisionUrl ? <div className={styles.markdown}>
-        <p>{proposal.summary}</p>
-        <p>FPF is keeping this application in review while its GitHub issue is hidden. It asked for access to be restored with about one week of review left. <a href={proposal.reviewDecisionUrl} target="_blank" rel="noreferrer">Read FPF’s decision ↗</a></p>
-      </div> : <article className={styles.markdown} aria-label="Application text"><ProposalMarkdown>{proposal.body || "No application text was provided. Open the GitHub submission for details."}</ProposalMarkdown></article>}
-    </> : <p className={base.lede}>This submission could not be checked. Please open the source above or try again shortly.</p>}
+      <div className={styles.detailAmount}>
+        <span>Requested · USD</span>
+        <strong>{amount === null ? "Not specified" : q4Usd(amount)}</strong>
+        <span className={styles.phase}>{status}</span>
+      </div>
+    </header>
+
+    {showSummary && <p className={detail.summary}>{summary}</p>}
+    {request && <p className={detail.disclosure}>{request.disclosure}</p>}
+    {question && source && <section className={`${base.card} ${detail.shares}`}>
+      <SourceRefresh />
+      <div className={base.shareHeading}>
+        <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Revealed shares →</Link></h2>
+        <Link href={q4ActivityHref(question)} prefetch={false}>Activity →</Link>
+      </div>
+      <Shares question={question} source={source} />
+      <p className={base.panelNote}>Each vote can produce multiple shares. Percentages use all shares revealed for this proposal. Voting weights in ZEC remain private until the tally.</p>
+      <PartSource source={source} />
+    </section>}
+
+    {snapshot && !missingApplication && <SourceStatus snapshot={snapshot} />}
+    <div className={styles.detailBar}>
+      <a href={url} target="_blank" rel="noreferrer">
+        {request ? "Read the renewal on the forum" : proposal?.reviewDecisionUrl ? "Full application on the forum" : "Source & discussion on GitHub"} ↗
+      </a>
+      {sourceDate && <span>{request ? "Filed" : proposal?.reviewDecisionUrl ? "FPF update" : "Edited"} <time dateTime={sourceDate}>{q4Timestamp(sourceDate)}</time></span>}
+    </div>
+    {missingApplication && <p className={styles.notice} role="status">Showing the published ballot. The full application is unavailable in the current GitHub listing.</p>}
+    {question && submittedAmount != null && submittedAmount !== amount && <p className={styles.notice}>The GitHub submission lists {q4Usd(submittedAmount)}. The amount above comes from the published ballot.</p>}
+    {proposal?.reviewDecisionUrl ? <div className={styles.markdown}>
+      <p>FPF is keeping this application in review while its GitHub issue is hidden. It asked for access to be restored with about one week of review left. <a href={proposal.reviewDecisionUrl} target="_blank" rel="noreferrer">Read FPF’s decision ↗</a></p>
+    </div> : proposal && <article className={`${styles.markdown} ${detail.article}`} aria-label="Application text">
+      <ProposalMarkdown>{proposal.body || "No application text was provided. Open the GitHub submission for details."}</ProposalMarkdown>
+    </article>}
   </div>;
 }

@@ -1,0 +1,69 @@
+.toolbar,
+.pager,
+.identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar {
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin: 0 0 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--type-control);
+  font-weight: 500;
+}
+.toolbar a,
+.boundary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.directory { color: var(--accent-ink); }
+.toolbar a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 4px; }
+.pager { gap: 0 10px; }
+.position {
+  padding-inline: 14px;
+  border-inline: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--muted);
+}
+.boundary { color: var(--dim); font-weight: 400; }
+
+.header.header { grid-template-columns: minmax(0, 1fr) fit-content(15rem); overflow-wrap: anywhere; }
+.header strong { white-space: nowrap; }
+.identity { gap: 4px 12px; margin-top: 10px; font-size: var(--type-control); line-height: 1.55; }
+.identity span + span { color: var(--muted); }
+.summary,
+.disclosure {
+  margin: 0 0 20px;
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+  font-size: var(--type-body);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.disclosure { margin-top: -8px; font-size: var(--type-control); color: var(--muted); }
+.article :global(.dao-markdown) { max-width: 78ch; margin-inline: auto; }
+.article :global(.dao-markdown) > :last-child { margin-bottom: 0; }
+.article :global(.dao-markdown-table) { overscroll-behavior-inline: contain; }
+.article table { width: 100%; }
+.article :is(td, th) { min-width: 7rem; vertical-align: top; text-align: left; }
+.article :is(pre, [tabindex]):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+@container coinholders (max-width: 560px) {
+  .toolbar { gap: 4px 12px; padding-bottom: 8px; margin-bottom: 18px; }
+  .toolbar :is(a, button), .boundary { min-height: 44px; }
+  .pager { order: 1; flex-basis: 100%; justify-content: space-between; }
+  .position { padding-inline: 6px; border: 0; }
+  .header.header { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
+  .shares.shares { padding: 12px 16px 16px; }
+  .shares.shares a { min-height: 40px; }
+}
+@container coinholders (max-width: 330px) {
+  .pager { gap: 4px; font-size: var(--type-detail); }
+  .shares.shares { padding-inline: 12px; }
+}
