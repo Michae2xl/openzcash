@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { CommunityCredit } from "@/components/community-credit";
 import { PROGRAM } from "@/lib/coinholder/program";
 import { ACTIVE_CYCLE, cycleHref } from "@/lib/coinholder/cycles";
 import { CurrentCycle, CycleTab, PendingCycle } from "./cycle-view";
@@ -402,6 +403,9 @@ function RoundResults({ round }: { round: Round }) {
   const headSource = round.sources.find(
     (x) => x.href !== round.talliesSource?.href,
   );
+  const otherSources = round.sources.filter(
+    (source) => source.href !== round.talliesSource?.href && source.href !== headSource?.href,
+  );
   return (
     <section aria-labelledby="round-heading">
       {/* The selected tab names the round on screen; the heading keeps the outline for assistive tech. */}
@@ -477,12 +481,7 @@ function RoundResults({ round }: { round: Round }) {
           {round.turnout ? <li>{round.turnout}</li> : null}
         </ul>
         <p className={styles.sources}>
-          {round.talliesSource ? (
-            <a href={round.talliesSource.href} target="_blank" rel="noreferrer">
-              Tallies ↗
-            </a>
-          ) : null}
-          {round.sources.map((s) => (
+          {otherSources.map((s) => (
             <a key={s.href} href={s.href} target="_blank" rel="noreferrer">
               {s.label} ↗
             </a>
@@ -590,23 +589,27 @@ export function OverviewView({ today }: { today: TodayPrice }) {
 
 /** Every round's results on one page: pick a round, or all of them. */
 export function ResultsView({ selected, current }: { selected: Round | "all" | "pending"; current?: ReactNode }) {
+  const q3 = selected !== "pending" && selected !== "all" && selected.id === "q3-2026";
   return (
     <div className={styles.page}>
       <header className={styles.head}>
         <h1 className={styles.title}>Results</h1>
-        {selected !== "pending" ? <p className={styles.lede}>
+        {selected !== "pending" && !q3 ? <p className={styles.lede}>
           Every proposal coinholders voted on, round by round, with the ZEC behind each answer.
         </p> : null}
       </header>
       <RoundTabs current={selected === "pending" ? ACTIVE_CYCLE.id : selected === "all" ? "all" : selected.id} />
       {selected === "pending" ? (current ?? <PendingCycle view="results" />) : selected === "all" ? <AllRounds /> : <RoundResults round={selected} />}
       <p className={styles.sources}>
-        <Link href={cycleHref("activity", selected !== "pending" && selected !== "all" && selected.id === "q3-2026" ? selected.id : ACTIVE_CYCLE.id)}>Voting activity →</Link>
+        {!current && <Link href={cycleHref("activity", q3 ? selected.id : ACTIVE_CYCLE.id)}>Voting activity →</Link>}
         <Link href="/coinholders">Program overview →</Link>
         <a href={PROGRAM.zipUrl} target="_blank" rel="noreferrer">
           ZIP 1016 ↗
         </a>
       </p>
+      {(current || q3) && (
+        <CommunityCredit screen="coinholder-results" />
+      )}
     </div>
   );
 }

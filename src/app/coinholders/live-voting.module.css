@@ -31,43 +31,7 @@
 .clear:hover { background: var(--surface2); color: var(--ink); }
 .clear:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -3px; }
 
-/* Keep amounts and corresponding options on the same tracks across rows. */
-.question.question {
-  grid-template-columns: minmax(0, 1.2fr) 7rem minmax(360px, 1fr);
-  scroll-margin-top: 100px;
-  overflow-wrap: anywhere;
-}
-.question > p { white-space: nowrap; }
-.question:is(:focus-within, :target) { background: var(--accent-soft); }
-.question:target { box-shadow: inset 3px 0 var(--accent); }
-.question a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .topic { max-width: min(100%, 340px); }
-.actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  margin-top: 3px;
-}
-.actions :is(a, button), .preview a {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 32px;
-  font-size: var(--type-detail);
-  color: var(--accent-ink);
-  font-weight: 500;
-}
-.actions button {
-  border: 0;
-  padding: 0;
-  background: none;
-  cursor: pointer;
-  color: var(--ink);
-}
-.actions button[aria-expanded="true"] svg { transform: rotate(180deg); }
-.actions button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.actions :is(a, button):hover, .preview a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .preview {
   grid-column: 1 / -1;
   border-top: 1px solid var(--line);
@@ -80,11 +44,7 @@
 .explainer summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 .explainer p { margin: 4px 0 0; max-width: 80ch; }
 .explainer a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
-@media (hover: hover) {
-  .question:hover:not(:target, :focus-within) { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
-}
-
-/* Shares appears in Results, proposal details and the Activity inspector.
+/* Full shares breakdown for proposal details and the Activity inspector.
    Use the actual vote column width, including when inside a narrow panel. */
 .shares { container: shares / inline-size; }
 .shareTotal {
@@ -134,7 +94,6 @@
 }
 @container (max-width: 560px) {
   .topic { max-width: 100%; }
-  .actions :is(a, button) { min-height: 36px; }
 }
 /* Interactive proposal distribution inside the shared Revealed shares panel. */
 .distribution { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); min-width: 0; }
@@ -188,8 +147,6 @@
 .breakdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); align-items: center; gap: 14px 24px; overflow-wrap: anywhere; margin-top: 18px; }
 /* The enclosing page or analytics panel is supplied by another CSS module. */
 @container (max-width: 810px) {
-  .question.question { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px; }
-  .question .shares { grid-column: 1 / -1; }
   .breakdown { grid-template-columns: minmax(0, 1fr); }
   .distribution .chart button { min-width: 28px; }
   .scrollHint { display: inline; }
@@ -197,13 +154,11 @@
 @container (max-width: 420px) {
   .toolbar > div { width: 100%; justify-content: space-between; }
   .toolbar .refresh { flex: none; }
-  .question.question { gap: 12px; }
 }
 @container (max-width: 340px) {
   .stats.stats > div > p:nth-child(2) { font-size: clamp(1.125rem, 6.5cqi, 1.375rem); }
 }
 
-.percentNote { margin: 0 0 4px; color: var(--muted); font-size: var(--type-detail); line-height: 1.5; }
 .swipe { display: none; margin: 0 0 8px; font-size: var(--type-caption); color: var(--muted); }
 .compare {
   --first-col: clamp(9rem, 34cqi, 24rem);
