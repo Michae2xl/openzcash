@@ -318,13 +318,6 @@
   display: block;
   min-width: 0;
 }
-.dTrack {
-  display: flex;
-  height: 10px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--surface2);
-}
 .dTrack[data-empty] {
   background: repeating-linear-gradient(
     135deg,

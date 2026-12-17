@@ -27,6 +27,18 @@ export function ProposalGraph({ data, digits }: { data: Decision; digits: number
   const directionalTextY = Math.max(285, Math.min(floor - 105, (directionalY + floor) / 2 - 30));
   const abstainTextY = Math.max(108, Math.min(directionalTextY - 136, (top + directionalY) / 2 - 30));
 
+  // A centered hairline can cover at most 10% of either adjacent option per
+  // edge. A zero-value option contributes neither a segment nor a second line.
+  const segments = data.options.filter((option) => option.size > 0);
+  function dividers(left: number, right: number, bottom: number, barHeight: number) {
+    return segments.slice(1).map((option, index) => {
+      const boundary = bottom - barHeight * option.start;
+      const stroke = Math.min(1.5, barHeight * Math.min(option.size, segments[index].size) * .2);
+      return <line key={option.key} x1={left} x2={right} y1={boundary} y2={boundary}
+        strokeWidth={stroke} className={styles.segmentDivider} aria-hidden />;
+    });
+  }
+
   // Short, single-line labels fit inside the SVG callouts. Longer descriptions
   // stay in the surrounding HTML, where they can reflow with the reader's font.
   function notes(kind: string) {
@@ -51,6 +63,7 @@ export function ProposalGraph({ data, digits }: { data: Decision; digits: number
           {labelY !== null && <text x={x + width / 2} y={labelY} textAnchor="middle" className={styles.segmentLabel} data-option={option.key}>{display(option.value)} ZEC · {formatShare(option.share!)}</text>}
         </g>;
       })}
+      {dividers(x, x + width, floor, height)}
       <text x={x - 12} y={floor + 5} textAnchor="end" className={styles.axisLabel}>0</text>
       <line x1={x} x2={x + width} y1={floor} y2={floor} className={styles.axis} />
       {markers.map((marker, index) => {
@@ -90,6 +103,7 @@ export function ProposalGraph({ data, digits }: { data: Decision; digits: number
           <title id="mobile-graph-title">Full vote volume, with participation and majority lines</title>
           <desc id="mobile-graph-desc">A proportional stack from zero. The callouts below explain the participation and majority lines. Exact amounts for every option follow in the tally table.</desc>
           {data.options.map(option => <rect key={option.key} x={40} width={142} y={312 - 290 * (option.start + option.size)} height={290 * option.size} className={styles[option.key]} />)}
+          {dividers(40, 182, 312, 290)}
           <line x1={40} x2={182} y1={312 - 290 * data.quorumPosition} y2={312 - 290 * data.quorumPosition} className={styles.quorumHalo} />
           <line x1={40} x2={182} y1={312 - 290 * data.quorumPosition} y2={312 - 290 * data.quorumPosition} className={styles.quorumLine} />
           {data.directional > 0 && <>

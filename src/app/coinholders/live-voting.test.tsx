@@ -215,6 +215,13 @@ describe("Q4 public shares", () => {
     expect(view.container.textContent).not.toMatch(/Part [12]\b/i);
     const activity = within(screen.getByRole("region", { name: "Proposal activity" }));
     expect(activity.getAllByRole("button", { name: /shares/i })).toHaveLength(55);
+    const stack = activity.getByRole("button", { name: /Zebra 6.2.0/ });
+    const bands = [...stack.querySelectorAll<HTMLElement>("span > span")];
+    expect(bands.map(node => node.style.height)).toEqual(["25%", "25%", "50%"]);
+    const legend = activity.getByRole("list", { name: "Proposal bar legend" });
+    const swatches = [...legend.querySelectorAll("span")];
+    expect(swatches).toHaveLength(4);
+    expect(bands.every((node, i) => swatches[[0, 2, 3][i]].classList.contains(node.className))).toBe(true);
     expect([...view.container.querySelectorAll(".coin-panel h2")].map(h => h.textContent)).toEqual([
       "Cast volume", "Revealed shares", "Shares vs ZEC", "Decision margin", "Reveal heatmap", "Matching tallies", "Recurring amounts",
     ]);
@@ -229,14 +236,14 @@ describe("Q4 public shares", () => {
     const renewal = within(select).getByRole<HTMLOptionElement>("option", { name: /FPF Administrative/ });
     fireEvent.change(select, { target: { value: renewal.value } });
     expect(activity.getByRole("link", { name: /FPF Administrative/ }).getAttribute("href")).toContain("#part-2-q32");
-    expect(activity.queryByText("Abstain")).toBeNull();
+    expect(activity.queryByText("Abstain", { selector: "dt" })).toBeNull();
     expect(select.value).toBe("0");
     const comparison = within(screen.getByRole("region", { name: "Shares vs ZEC" }));
     expect(comparison.getAllByRole("row")).toHaveLength(3);
     expect(comparison.getByText("7 shares")).toBeTruthy();
     fireEvent.click(activity.getByRole("button", { name: /Vizor\b.*5 shares/ }));
     expect(activity.getByRole("link", { name: /Vizor/ }).getAttribute("href")).toContain("#part-2-q1");
-    expect(activity.getByText("Abstain")).toBeTruthy();
+    expect(activity.getByText("Abstain", { selector: "dt" })).toBeTruthy();
     expect(select.value).toBe("107");
     expect(comparison.getByText("2 shares", { selector: "tr:first-child strong" })).toBeTruthy();
     act(() => vi.advanceTimersByTime(60_000));

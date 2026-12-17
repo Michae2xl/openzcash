@@ -10,10 +10,10 @@ import base from "./coinholders.module.css";
 import styles from "./live-voting.module.css";
 
 const options = [
-  { label: "Accept", color: styles.accept },
-  { label: "Reject", color: styles.reject },
-  { label: "Lower amount", color: styles.lower },
-  { label: "Abstain", color: styles.abstain },
+  { label: "Accept", color: base.v_approve },
+  { label: "Reject", color: base.v_reject },
+  { label: "Lower amount", color: base.v_rejectLower },
+  { label: "Abstain", color: base.v_abstain },
 ];
 const format = (value: number) => value.toLocaleString("en-US");
 const sum = (values: number[]) => values.reduce((total, n) => total + n, 0);
@@ -296,6 +296,11 @@ export function ActivityChart({ parts, selectedBallot, onSelectBallot, open }: P
         {shareLabel(sum(known))} across {known.length} proposals with data.
         {" "}Select a bar or choose a proposal to see the breakdown.
       </p>
+      <ul className={base.voteLegend} aria-label="Proposal bar legend">
+        {options.map(({ label, color }) => <li key={label}>
+          <span className={base.dot + " " + color} aria-hidden />{label}
+        </li>)}
+      </ul>
       <p className="coin-sr-only" id={hint}>Use left or right arrows, Home and End to inspect. Press Enter to select a proposal or Escape to clear.</p>
       <div className={styles.plot}>
         <div className={styles.scale} aria-hidden="true">
@@ -312,7 +317,10 @@ export function ActivityChart({ parts, selectedBallot, onSelectBallot, open }: P
               onPointerEnter={(event) => { if (event.pointerType === "mouse") setHover(index); }}
               onFocus={() => setFocus(index)} onKeyDown={(event) => navigate(event, index)}
               title={label} onClick={() => onSelectBallot(index === selected ? null : (q.issue ?? 0))}>
-              {total !== undefined && <span style={{ height: max ? `${total / max * 100}%` : "0%" }} />}
+              {total !== undefined && <span aria-hidden className={styles.stack} style={{ height: max ? `${total / max * 100}%` : "0%" }}>
+                {total > 0 && source.counts?.[q.id].map((n, i) => n > 0 &&
+                  <span key={i} className={options[i].color} style={{ height: `${n / total * 100}%` }} />)}
+              </span>}
             </button>;
           })}
         </div>

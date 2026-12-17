@@ -100,10 +100,6 @@
 .shares[data-status="unavailable"] .shareTotal > div { background: none; border: 1px dashed var(--line-strong); }
 .shares[data-status="unavailable"] :is(dd, .shareTotal > span) { color: var(--muted); }
 .shares[data-status="stale"] > p { margin-top: 6px; color: var(--warn); }
-.accept { background: var(--pos); }
-.reject { background: var(--neg); }
-.lower { background: var(--accent); }
-.abstain { background: var(--dim); }
 .options {
   display: grid;
   grid-template-columns: 1fr 1fr 1.5fr 1fr;
@@ -167,11 +163,22 @@
   cursor: pointer;
   background: transparent;
 }
-.chart button span { width: 76%; border-radius: 3px 3px 0 0; background: var(--muted); }
+.stack { width: 76%; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; }
+.stack > span { position: relative; flex: none; }
+.stack > span + span::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: min(1.5px, 20%);
+  background: var(--vote-divider);
+  pointer-events: none;
+}
 .distribution .chart button[data-status="unavailable"] { background: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 6px); }
-.chart button[data-status="stale"] span { opacity: .6; }
-.chart button[data-empty] span { min-height: 2px; background: var(--line-strong); }
-.chart button:is([aria-pressed="true"], :focus-visible, :hover) span { background: var(--accent); }
+.chart button[data-status="stale"] .stack { opacity: .6; }
+.chart button[data-empty] .stack { min-height: 2px; background: var(--line-strong); }
+.distribution .chart button:is(:focus-visible, :hover) { background-color: var(--accent-soft); }
+.distribution > ul { margin: 12px 0 0; }
 .distribution .chart button[aria-pressed="true"] { background-color: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-ink); }
 .distribution .chart button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 .readout { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--muted); font-size: var(--type-caption); line-height: 1.5; }

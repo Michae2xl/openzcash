@@ -59,6 +59,25 @@ describe("proposal graph label placement", () => {
     expect(labels).toContain("Accept + Rejects");
   });
 
+  // #24 has a very small lower-amount share. #44 has a zero in that slot.
+  it.each(["24", "44"])("keeps dividers proportional between positive options for proposal %s", id => {
+    const row = verifyRound(q3).rows.find(r => r.id === id)!;
+    const data = proposalDecision(q3, row)!;
+    const visible = data.options.filter(o => o.size > 0);
+    const html = renderToStaticMarkup(<ProposalGraph data={data} digits={3} />);
+    const plots = html.split("</svg>");
+    for (const [index, height] of [560, 290].entries()) {
+      const lines = [...plots[index].matchAll(/<line [^>]*stroke-width="([^"]+)"/g)];
+      expect(lines).toHaveLength(visible.length - 1);
+      lines.forEach((line, i) => {
+        const width = Number(line[1]);
+        expect(width).toBeGreaterThan(0);
+        expect(width).toBeLessThanOrEqual(1.5);
+        expect(width).toBeLessThanOrEqual(height * Math.min(visible[i].size, visible[i + 1].size) * .2);
+      });
+    }
+  });
+
   it("aligns both strokes of the threshold with the same value over a Reject segment", () => {
     const row = verifyRound(q3).rows.find(r => r.id === "24")!;
     const data = proposalDecision(q3, row)!;
