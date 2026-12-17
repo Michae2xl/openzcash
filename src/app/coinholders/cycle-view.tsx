@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ACTIVE_CYCLE, cycleDateRange, cycleDeadline, cycleHref, cycleNote, cyclePhase, cycleWindows } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, cycleDateRange, cycleDeadline, cycleHref, cycleNote, cyclePhase, cycleWindows, q4VotingOpen } from "@/lib/coinholder/cycles";
 import base from "./coinholders.module.css";
 import styles from "./cycle-view.module.css";
 
@@ -62,6 +62,7 @@ export function CycleTimeline({ outcome = false, now }: { outcome?: boolean; now
     </ol>
     <div className={styles.calendarNote}>
       <span>Deadlines at {cycleDeadline()}</span>
+      {q4VotingOpen(now) && <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">How to vote · FPF <span aria-hidden>↗</span></a>}
       <a href={ACTIVE_CYCLE.source} target="_blank" rel="noreferrer">FPF calendar <span aria-hidden>↗</span></a>
     </div>
   </>;
@@ -85,12 +86,17 @@ export function PendingCycle({ view, now }: { view: keyof typeof PENDING_COPY; n
   const phase = cyclePhase(ACTIVE_CYCLE, now);
   const copy = PENDING_COPY[view];
   const voteStarted = !phase.beforeVoting;
+  const verifyingOpenVote = view === "verify" && q4VotingOpen(now);
   return <CycleCard labelledBy="pending-title">
     <div className={styles.pendingHero}>
       <div className={styles.pendingCopy}>
         <div className={styles.identity}><span>{ACTIVE_CYCLE.label}</span><CycleStatus label={phase.label} /></div>
         <h2 id="pending-title">{voteStarted ? copy.after : copy.title}</h2>
-        <p>{voteStarted && view === "results" ? "Results will appear here once officially published." : copy.text}</p>
+        {verifyingOpenVote ? <>
+          <p>You can follow activity on both ballots now. ZEC totals stay encrypted until each tally is final.</p>
+          <Link href={cycleHref("activity")} className={styles.action}>Voting activity <span aria-hidden>→</span></Link>{" "}
+          <Link href={cycleHref("results")} className={styles.action}>Results <span aria-hidden>→</span></Link>{" "}
+        </> : <p>{voteStarted && view === "results" ? "Results will appear here once officially published." : copy.text}</p>}
         <Link href={ACTIVE_CYCLE.href} className={styles.action}>Explore proposals <span aria-hidden>→</span></Link>
       </div>
       <div className={styles.illustration}><ZcashSeal /></div>
@@ -100,11 +106,19 @@ export function PendingCycle({ view, now }: { view: keyof typeof PENDING_COPY; n
 }
 
 export function CurrentCycle({ fund = false }: { fund?: boolean }) {
+  const open = q4VotingOpen();
+  const fundNote = open
+    ? "Coinholders are voting on two ballots. Current requests are not approved commitments."
+    : "Funding awaits the vote. Current requests are not approved commitments.";
   return <CycleCard labelledBy="active-cycle-title">
     <div className={styles.compactHead}>
-      <CycleIntro id="active-cycle-title" note={fund ? "Funding awaits the vote. Current requests are not approved commitments." : undefined} />
+      <CycleIntro id="active-cycle-title" note={fund ? fundNote : undefined} />
       <CycleScene />
-      <div className={styles.links}><Link href={ACTIVE_CYCLE.href}>View proposals <span aria-hidden>→</span></Link><Link href={cycleHref("results")}>Follow the round <span aria-hidden>→</span></Link></div>
+      <div className={styles.links}>
+        <Link href={ACTIVE_CYCLE.href}>{open ? "Proposals" : "View proposals"} <span aria-hidden>→</span></Link>
+        {open && <Link href={cycleHref("activity")}>Activity <span aria-hidden>→</span></Link>}
+        <Link href={cycleHref("results")}>{open ? "Results" : "Follow the round"} <span aria-hidden>→</span></Link>
+      </div>
     </div>
     <CycleTimeline />
   </CycleCard>;

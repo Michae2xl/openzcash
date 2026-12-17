@@ -2,6 +2,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Q4_ANNOUNCEMENT } from "@/lib/coinholder/cycles";
 import { NU8 } from "@/lib/governance/open-decisions";
 import { postQuantumPoll } from "@/lib/governance/post-quantum";
 import { Highlights, ZcgElectionBanner } from "./highlights";
@@ -35,9 +36,25 @@ describe("network and voting highlights", () => {
     expect(at("2026-12-17T19:59:59Z")).toContain("ZCG election");
     const after = at("2026-12-17T20:00:00Z");
     expect(after).not.toContain("ZCG election");
-    expect(after).toContain("Scheduled vote");
+    expect(after).toContain("Q4 2026 · Voting open");
+    expect(after).toContain(Q4_ANNOUNCEMENT);
+    expect(after).toContain("/coinholders/results?round=q4-2026");
     expect(after).toContain("Dec 29, 20:00 UTC");
-    expect(at("2026-12-29T20:00:00Z")).toContain("Voting closed");
+    const closed = at("2026-12-29T20:00:00Z");
+    expect(closed).toContain("Voting closed");
+    expect(closed).not.toContain(Q4_ANNOUNCEMENT);
+    expect(closed).toContain("/coinholders/results?round=q4-2026");
+  });
+
+  it("switches the schedule to FPF’s instructions in an open tab on confirmation", async () => {
+    vi.useFakeTimers();
+    const now = Date.parse("2026-12-17T19:15:59Z");
+    vi.setSystemTime(now);
+    await act(async () => { render(<Highlights asOf={now} />); });
+    expect(screen.getByText(/Scheduled vote/)).toBeTruthy();
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.getByText(/Q4 2026 · Voting open/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /How to vote/ }).getAttribute("href")).toBe(Q4_ANNOUNCEMENT);
   });
 
   it("limits the ZCG overview to its own election until the deadline", async () => {

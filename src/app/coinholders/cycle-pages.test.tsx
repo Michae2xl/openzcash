@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ACTIVE_CYCLE, cycleDateRange, cycleHref, cycleNote, cyclePhase, cycleWindows } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, cycleDateRange, cycleHref, cycleNote, cyclePhase, cycleWindows } from "@/lib/coinholder/cycles";
 import { backOf } from "@/lib/design-routes";
 import { CurrentCycle, CycleTimeline, PendingCycle } from "./cycle-view";
 
@@ -84,9 +84,25 @@ describe("announced calendar, not inferred outcomes", () => {
     for (const view of ["results", "activity", "verify"] as const) {
       const html = renderToStaticMarkup(<PendingCycle view={view} now={after} />);
       expect(html).toContain("Awaiting publication");
+      expect(html).not.toContain(Q4_ANNOUNCEMENT);
       expect(html).not.toContain("aria-current=\"step\"");
       expect(html).not.toMatch(/<table|results check out|0 ZEC|0 votes/);
     }
+  });
+
+  it("links both active ballots and keeps weighted verification pending", () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-17T19:16:00Z"));
+    const verify = renderToStaticMarkup(<PendingCycle view="verify" />);
+    for (const html of [verify, renderToStaticMarkup(<CurrentCycle />), renderToStaticMarkup(<CurrentCycle fund />)]) {
+      expect(html).toContain("Voting open");
+      expect(html).toContain(`href="${Q4_ANNOUNCEMENT}"`);
+      expect(html).toContain(`href="${cycleHref("results")}"`);
+      expect(html).toContain(`href="${cycleHref("activity")}"`);
+      expect(html).toContain(`href="${ACTIVE_CYCLE.href}"`);
+      expect(html).not.toMatch(/scheduled voting window|results check out|0 ZEC|0 votes/);
+    }
+    expect(verify).toContain("Awaiting the published tally");
+    expect(verify).toContain("ZEC totals");
   });
 
   it("marks a passed window and points at the next one between windows", () => {

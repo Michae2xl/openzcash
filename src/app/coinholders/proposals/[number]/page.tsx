@@ -1,3 +1,8 @@
+import Link from "next/link";
+import { SourceRefresh } from "@/components/source-refresh";
+import { cyclePhase, q4VotingOpen } from "@/lib/coinholder/cycles";
+import { Q4_QUESTIONS, q4ResultHref } from "@/lib/coinholder/q4-live";
+import { PartSource, Shares } from "../../live-board";
 import { notFound } from "next/navigation";
 import { readQ4 } from "@/lib/coinholder/q4-server";
 import { Q4, q4Timestamp, q4Usd } from "@/lib/coinholder/q4";
@@ -13,7 +18,15 @@ export const metadata = { title: "Proposal · Coinholder Grants · OpenZcash" };
 export default async function ProposalPage({ params }: { params: Promise<{ number: string }> }) {
   const { number } = await params;
   if (!/^[1-9]\d*$/.test(number)) notFound();
-  const snapshot = await readQ4();
+  const open = q4VotingOpen();
+  const question = Q4.id === "q4-2026" && Q4_QUESTIONS.find((q) => q.issue === Number(number));
+  const phase = cyclePhase(Q4);
+  const ballotStatus = question && (open || phase.passed === 3) ? phase.label : "Ready for vote";
+  const [snapshot, live] = await Promise.all([
+    readQ4(),
+    question && open ? import("@/lib/coinholder/q4-live-server").then((m) => m.readQ4Live()) : null,
+  ]);
+  const source = question && live?.find((p) => p.part === question.part);
   const proposal = snapshot.proposals?.find((p) => p.number === Number(number));
   if (!proposal && snapshot.status === "current") notFound();
   return <div className={`${base.page} ${styles.page}`}>
@@ -28,9 +41,16 @@ export default async function ProposalPage({ params }: { params: Promise<{ numbe
         </div>
         <div className={styles.detailAmount}>
           <span>Requested · USD</span><strong>{proposal.requestedUsdCents === null ? "Not specified" : q4Usd(proposal.requestedUsdCents)}</strong>
-          <span className={styles.phase}>{proposal.reviewDecisionUrl ? "Provisionally listed by FPF" : "Ready for vote"}</span>
+          <span className={styles.phase}>{proposal.reviewDecisionUrl ? "Provisionally listed by FPF" : ballotStatus}</span>
         </div>
       </header>
+      {question && source && <section className={base.card}>
+        <SourceRefresh />
+        <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Part {question.part} · Q{question.id} · Revealed shares →</Link></h2>
+        <Shares question={question} source={source} />
+        <p className={base.panelNote}>Each vote can produce multiple shares. Voting weights in ZEC remain private until the tally.</p>
+        <PartSource source={source} />
+      </section>}
       <div className={styles.detailBar}>
         <a href={proposal.url} target="_blank" rel="noreferrer">{proposal.reviewDecisionUrl ? "Full application on the forum" : "Source & discussion"} ↗</a>
         <span>{proposal.reviewDecisionUrl ? "FPF update" : "Edited"} <time dateTime={proposal.updatedAt}>{q4Timestamp(proposal.updatedAt)}</time></span>

@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { backOf, placeOf } from "@/lib/design-routes";
 import { Q4 } from "@/lib/coinholder/q4";
 import { retainedCryppitProposal } from "@/lib/coinholder/cryppit-review";
@@ -12,6 +12,10 @@ import Detail from "./[number]/page";
 import { GET } from "@/app/api/coinholders/proposals/route";
 
 describe("Q4 entry and source failure", () => {
+  beforeEach(() => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-23T12:00:00Z"));
+  });
+  afterEach(() => vi.restoreAllMocks());
   it("keeps the list and details in the Coinholder navigation", () => {
     expect(placeOf(Q4.href)?.app.id).toBe("coinholders");
     expect(Q4.href).toBe("/coinholders/proposals");

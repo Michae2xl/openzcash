@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Q4_QUESTIONS, q4ResultHref } from "@/lib/coinholder/q4-live";
 import { Q4, q4Usd, type Q4ProposalSummary } from "@/lib/coinholder/q4";
 import { displayProposalTopics } from "@/lib/coinholder/proposal-topics";
 import styles from "./proposals.module.css";
@@ -13,9 +14,9 @@ function RequestedAmount({ cents }: { cents: number | null }) {
   return <strong className={cents === null ? styles.requestFallback : undefined} style={style}>{text}</strong>;
 }
 
-export function Proposals({ proposals }: { proposals: Q4ProposalSummary[] }) {
+export function Proposals({ proposals, open = false }: { proposals: Q4ProposalSummary[]; open?: boolean }) {
   const params = useSearchParams();
-  const entries = proposals.map((p) => ({ ...p, topics: displayProposalTopics(p) }));
+  const entries = proposals.map((p) => ({ ...p, topics: displayProposalTopics(p), question: open && Q4_QUESTIONS.find((q) => q.issue === p.number) }));
   const categories = [...new Set(entries.flatMap((p) => p.topics.map((t) => t.label)))].sort();
   const query = params.get("q") ?? "";
   const category = categories.includes(params.get("topic") ?? "") ? params.get("topic")! : "";
@@ -57,6 +58,7 @@ export function Proposals({ proposals }: { proposals: Q4ProposalSummary[] }) {
           <div className={styles.proposalContent}>
             <div className={styles.meta}>
               <span className={styles.proposalNumber}>#{p.number}</span>
+              {p.question && <Link className={styles.phase} href={q4ResultHref(p.question)} prefetch={false}>Part {p.question.part} · Q{p.question.id} · Shares →</Link>}
               {p.reviewDecisionUrl ? <span className={styles.category}>Provisionally listed by FPF</span> : null}
               {p.topics.map((topic) => <span key={topic.id} className={styles.category} data-category={topic.label} data-tone={topic.tone} title={topic.note}>{topic.label}</span>)}
             </div>

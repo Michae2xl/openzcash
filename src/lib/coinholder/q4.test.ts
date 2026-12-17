@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cycleNote, cyclePhase, q4VotingOpen } from "./cycles";
 import { Q4, READY_FOR_VOTE_LABEL, q4Phase, q4Proposals, q4Totals, requestedCents, type Q4Issue } from "./q4";
 
 const issue = (patch: Partial<Q4Issue> = {}): Q4Issue => ({
@@ -73,4 +74,21 @@ it("uses announced boundaries and does not call submissions a live vote", () => 
   expect(q4Phase(Date.parse(Q4.reviewOpen)).step).toBe(1);
   expect(q4Phase(Date.parse(Q4.voteOpen)).label).toBe("Scheduled voting period");
   expect(q4Phase(Date.parse(Q4.voteClose) + 1).step).toBe(-1);
+});
+
+it("only confirms Q4 voting from FPF's announcement until the deadline", () => {
+  const confirmed = Date.parse("2026-12-17T19:16:00Z");
+  const closes = Date.parse(Q4.voteClose);
+  expect(q4VotingOpen(confirmed - 1)).toBe(false);
+  expect(q4Phase(confirmed - 1).label).toBe("Scheduled voting period");
+  expect(q4VotingOpen(confirmed)).toBe(true);
+  expect(q4Phase(confirmed).label).toBe("Voting open");
+  expect(cycleNote(Q4, confirmed)).toContain("both parts");
+  expect(q4VotingOpen(closes - 1)).toBe(true);
+  expect(q4VotingOpen(closes)).toBe(false);
+  expect(q4Phase(closes).label).toBe("Awaiting published results");
+
+  const unconfirmed = { ...Q4, id: "other-cycle" };
+  expect(cyclePhase(unconfirmed, confirmed).label).toBe("Scheduled voting period");
+  expect(cycleNote(unconfirmed, confirmed)).toContain("scheduled voting window");
 });
