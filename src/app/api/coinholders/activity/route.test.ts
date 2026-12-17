@@ -1,7 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const reader = vi.hoisted(() => ({ readCoinholderDashboard: vi.fn() }));
 vi.mock("@/lib/coinholder/analytics/server", () => reader);
+const live = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/coinholder/q4-live-server", () => ({ readQ4Live: live }));
+afterEach(() => { vi.restoreAllMocks(); live.mockReset(); });
 import { GET } from "./route";
 
 const dashboard = {
@@ -19,6 +22,27 @@ beforeEach(() => {
 });
 
 describe("public Coinholder activity", () => {
+  it("serves active shares per part only on explicit Q4 requests", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-19T10:00:00Z"));
+    const missing = { part: 2, status: "unavailable", counts: null };
+    live.mockResolvedValue([{ part: 1, status: "current", counts: { 1: [4, 0, 0, 1] } }, missing]);
+    const response = await get("?round=Q4-2026");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const data = await response.json();
+    expect(data.unit).toBe("revealed_shares");
+    expect(data.parts[0].questions).toHaveLength(23);
+    expect(data.parts[1].questions).toHaveLength(32);
+    expect(data.parts[1].counts).toBeNull();
+    live.mockResolvedValue([{ ...missing, part: 1 }, missing]);
+    expect((await get("?round=q4-2026")).status).toBe(503);
+    now.mockReturnValue(Date.parse("2026-12-29T20:00:00Z"));
+    expect((await get("?round=q4-2026")).status).toBe(409);
+    expect((await get("?round=q4-2099")).status).toBe(404);
+    expect(live).toHaveBeenCalledTimes(2);
+    expect(reader.readCoinholderDashboard).not.toHaveBeenCalled();
+  });
+
   it("serves the verified series without a community or session", async () => {
     const response = await get();
     expect(response.status).toBe(200);

@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { cycleHref, q4VotingOpen } from "@/lib/coinholder/cycles";
+import { Q4_QUESTIONS, q4ResultHref } from "@/lib/coinholder/q4-live";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { readQ4 } from "@/lib/coinholder/q4-server";
 import { Q4, READY_FOR_VOTE_LABEL, q4Phase, q4Summary, q4Timestamp, q4Totals, q4Usd } from "@/lib/coinholder/q4";
@@ -11,11 +14,13 @@ import base from "../coinholders.module.css";
 import styles from "./proposals.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMetadata({ title: "Proposals · Coinholder Grants · OpenZcash", description: "Coinholder grant proposals, requested funding and the current round's schedule.", path: Q4.href, card: { title: "Proposals", kicker: "Explore funding requests for the next vote.", stat: Q4.label } });
+export const metadata = pageMetadata({ title: "Proposals · Coinholder Grants · OpenZcash", description: "Coinholder grant proposals, requested funding and the current round's schedule.", path: Q4.href, card: { title: "Proposals", kicker: "Explore this round’s funding requests.", stat: Q4.label } });
 
 export default async function ProposalsPage() {
   const snapshot = await readQ4();
   const phase = q4Phase();
+  const open = q4VotingOpen();
+  const renewal = Q4_QUESTIONS.find((q) => q.issue === null);
   const proposals = snapshot.proposals?.map(q4Summary) ?? null;
   const administration = cycleAdministration();
   // The vote also carries program administration filed on the forum; count and total cover both.
@@ -27,6 +32,7 @@ export default async function ProposalsPage() {
       <SourceRefresh intervalMs={proposals?.some((p) => p.topicsPending) ? 30_000 : 300_000} />
       <header className={styles.head}>
         <h1 className={base.title}>Proposals</h1>
+        {open && <Link className={styles.primary} href={cycleHref("results")}>Live shares →</Link>}
         {phase.step === 0 ? <a href={Q4.applyUrl} target="_blank" rel="noreferrer" className={styles.primary}>Submit proposal <span aria-hidden>↗</span></a> : null}
       </header>
 
@@ -53,7 +59,7 @@ export default async function ProposalsPage() {
 
       <section aria-label="Proposal list">
         <SourceStatus snapshot={snapshot} />
-        {proposals !== null ? <Proposals proposals={proposals} /> : null}
+        {proposals !== null ? <Proposals proposals={proposals} open={open} /> : null}
       </section>
       {administration.length ? <section className={styles.administration} aria-labelledby="program-administration">
         <h2 id="program-administration" className={styles.sectionTitle}>Program administration <span>Not a retroactive grant</span></h2>
@@ -61,7 +67,9 @@ export default async function ProposalsPage() {
           {administration.map((request) => <li key={request.id}>
             <article className={styles.proposal}>
               <div className={styles.proposalContent}>
-                <div className={styles.meta}><span className={styles.proposalNumber}>Forum</span></div>
+                <div className={styles.meta}><span className={styles.proposalNumber}>Forum</span>
+                  {open && renewal && <Link className={styles.phase} href={q4ResultHref(renewal)}>Part {renewal.part} · Q{renewal.id} · Shares →</Link>}
+                </div>
                 <h3><a href={request.url} target="_blank" rel="noreferrer">{request.title}</a></h3>
                 <p className={styles.applicant}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1.5a7 7 0 0 1 14 0V20" /></svg>

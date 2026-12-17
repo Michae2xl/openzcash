@@ -1,6 +1,7 @@
-import { ACTIVE_CYCLE, roundParam } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, q4VotingOpen, roundParam } from "@/lib/coinholder/cycles";
 import { ROUNDS } from "@/lib/coinholder/rounds";
 import { PROGRAM } from "@/lib/coinholder/program";
+import { LiveVoting } from "../live-voting";
 import { ResultsView } from "../round-view";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
@@ -29,5 +30,9 @@ export default async function ResultsPage({
   const id = roundParam(round);
   const selected =
     id === "all" ? "all" : (ROUNDS.find((r) => r.id === id) ?? "pending");
+  if (selected === "pending" && q4VotingOpen()) {
+    const { readQ4Live } = await import("@/lib/coinholder/q4-live-server");
+    return <ResultsView selected={selected} current={<LiveVoting parts={await readQ4Live()} />} />;
+  }
   return <ResultsView selected={selected} />;
 }

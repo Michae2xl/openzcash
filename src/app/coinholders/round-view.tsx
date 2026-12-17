@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { PROGRAM } from "@/lib/coinholder/program";
 import { ACTIVE_CYCLE, cycleHref } from "@/lib/coinholder/cycles";
@@ -588,7 +589,7 @@ export function OverviewView({ today }: { today: TodayPrice }) {
 }
 
 /** Every round's results on one page: pick a round, or all of them. */
-export function ResultsView({ selected }: { selected: Round | "all" | "pending" }) {
+export function ResultsView({ selected, current }: { selected: Round | "all" | "pending"; current?: ReactNode }) {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
@@ -598,7 +599,7 @@ export function ResultsView({ selected }: { selected: Round | "all" | "pending" 
         </p> : null}
       </header>
       <RoundTabs current={selected === "pending" ? ACTIVE_CYCLE.id : selected === "all" ? "all" : selected.id} />
-      {selected === "pending" ? <PendingCycle view="results" /> : selected === "all" ? <AllRounds /> : <RoundResults round={selected} />}
+      {selected === "pending" ? (current ?? <PendingCycle view="results" />) : selected === "all" ? <AllRounds /> : <RoundResults round={selected} />}
       <p className={styles.sources}>
         <Link href={cycleHref("activity", selected !== "pending" && selected !== "all" && selected.id === "q3-2026" ? selected.id : ACTIVE_CYCLE.id)}>Voting activity →</Link>
         <Link href="/coinholders">Program overview →</Link>

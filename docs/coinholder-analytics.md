@@ -2,6 +2,10 @@
 
 The **Voting activity** page at `/coinholders/activity` includes public, read-only historical voting analytics. It uses OpenZcash’s navigation and theme, with no DAO account or community context. It does not cast votes or execute grants.
 
+## Q4 2026 live activity
+
+The default page during [Q4 voting](coinholder-q4-2026.md#voting-and-live-data) shows revealed shares by ballot and question. Select a bar or use the question menu for exact counts. Each chart scales to its own largest count. The historical series below are available under `?round=q3-2026`.
+
 ## Explore the Q3 2026 round
 
 The first adapter is explicitly pinned to the finalized Q3 2026 retroactive grants round. It displays the 37 OpenZcash proposals, the corrected program outcomes (17 approved and 20 rejected), and exact weights from the official vote-chain summary.

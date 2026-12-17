@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { IconCoins, IconShield, IconVote } from "@/components/icons";
-import { ACTIVE_CYCLE, cycleDateRange, cycleHref, cyclePhase } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, Q4_ANNOUNCED_AT, Q4_ANNOUNCEMENT, cycleDateRange, cycleHref, cycleNote, cyclePhase, q4VotingOpen } from "@/lib/coinholder/cycles";
 import { DECEMBER_ELECTION, electionDeadline } from "@/lib/governance/election";
 import { NU8 } from "@/lib/governance/open-decisions";
 import type { Election } from "@/lib/zcg/governance-repo";
@@ -24,6 +24,10 @@ function cycleCard(now: number) {
   if (phase.passed === 3) return {
     label: "Voting closed", text: "The voting window has ended. Results require a published tally.",
     action: "Check results", href: cycleHref("results"),
+  };
+  if (q4VotingOpen(now)) return {
+    label: phase.label, text: cycleNote(c, now),
+    action: "Live shares", href: cycleHref("results"),
   };
   if (phase.step === 2) return {
     label: "Scheduled vote", text: `Through ${deadline(c.voteClose)}. Check FPF for voting instructions.`,
@@ -54,7 +58,7 @@ function useVotingWindow({ election, asOf }: ElectionProps, includeCycle: boolea
     if (!includeCycle && !closes) return;
     const boundaries = includeCycle ? [
       closes, ACTIVE_CYCLE.submissionsOpen, ACTIVE_CYCLE.submissionsClose,
-      ACTIVE_CYCLE.reviewOpen, ACTIVE_CYCLE.reviewClose, ACTIVE_CYCLE.voteOpen, ACTIVE_CYCLE.voteClose,
+      ACTIVE_CYCLE.reviewOpen, ACTIVE_CYCLE.reviewClose, ACTIVE_CYCLE.voteOpen, Q4_ANNOUNCED_AT, ACTIVE_CYCLE.voteClose,
     ] : [closes];
     let timer: number;
     function sync() {
@@ -122,9 +126,12 @@ export function Highlights({ election, asOf, surface = "governance" }: ElectionP
           <div className={s.tag}><IconCoins aria-hidden />{ACTIVE_CYCLE.label} · {cycle.label}</div>
           <h2>Coinholder grants</h2>
           <p>{cycle.text}</p>
-          {cycle.href.startsWith("https:") ?
-            <a href={cycle.href} target="_blank" rel="noreferrer">{cycle.action} <span aria-hidden>↗</span></a> :
-            <Link href={cycle.href}>{cycle.action} <span aria-hidden>→</span></Link>}
+          <div className={s.links}>
+            {cycle.href.startsWith("https:") ?
+              <a href={cycle.href} target="_blank" rel="noreferrer">{cycle.action} <span aria-hidden>↗</span></a> :
+              <Link href={cycle.href}>{cycle.action} <span aria-hidden>→</span></Link>}
+            {q4VotingOpen(now) && <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">How to vote · FPF <span aria-hidden>↗</span></a>}
+          </div>
         </article>
       </div>
     </section>

@@ -1,4 +1,4 @@
-# Q4 2026 Coinholder submissions
+# Q4 2026 Coinholder proposals and voting
 
 The permanent **Proposals** entry is `/coinholders/proposals`, with direct
 application pages at `/coinholders/proposals/:issueNumber`. The round is shown
@@ -62,12 +62,40 @@ The cache is per process and is lost on restart.
 last successful check. Initial unavailability returns HTTP 503. Proposal
 bodies and credentials are not exposed by this endpoint.
 
-The schedule determines phase copy, not evidence that a poll is running or a
-vote was cast. Closing deadlines use UTC. The active cycle opens by default in Results, Voting activity and Verify.
-Each shows an illustrated pending state with the same announced timeline.
-Historical results are selected explicitly with `?round=<id>`; activity archives
-currently cover Q3 2026 only. A pending cycle never fetches Q3 voting data,
-shows zero tallies or enables verification of an unpublished result.
+## Voting and live data
+
+[FPF confirmed the opening](https://forum.zcashcommunity.com/t/60272) on
+December 17 at 19:16 UTC. This is the announcement time. The Q4 view switches
+off live counts on December 29 at 20:00 UTC. Results, Voting activity and Verify
+default to Q4. Select `?round=q3-2026` for the archived charts and final weights.
+Verify awaits a published tally. The clock cannot create a verdict.
+
+The two public Valar summaries use independent question IDs and the same
+snapshot block (3,685,010). The checked-in `src/lib/coinholder/q4-ballots.json`
+records question IDs, applicants, issue numbers and amounts in ballot order.
+
+- [Part 1](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/42e8b4755c261f22c627c10aa3271c6f6553b8af8f939dbbd6d330dc22fb7b2a) has 23 requests for $3,451,100.
+- [Part 2](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/079e624335f7f3f79f9ca7cff80453cbd93a8a3b19286bbd6cf7963db708af0f) has 32 requests for $2,416,255 including the $58,000 FPF renewal (question 32, no GitHub issue).
+
+During voting the Results board, activity charts and application details check
+the vote chain every minute while visible. The server validates each part
+independently against its round ID, active status, deadline, question list and
+option labels. Reads use the Valar primary and fall back to the Zcash Foundation
+mirror. Successful reads are cached for 55 seconds. Failures retry after 15
+seconds and show the last dated values as stale or an unavailable notice.
+An omitted counter on a valid option means zero. A missing option invalidates
+the response. The pinned ballot stays readable independently of GitHub labels.
+
+`GET /api/coinholders/activity?round=q4-2026` returns per-part source status,
+questions and revealed share counts by question ID and option index. The order
+is Accept, Reject, Lower amount, Abstain. The renewal has only Accept and
+Reject. The endpoint returns 503 when neither part has data and 409 outside
+the confirmed window. The default API and `?round=q3-2026` retain Q3 history.
+
+One vote can yield many shares. The live view cannot establish voter counts,
+ZEC weights, quorum or approvals. At final tally both rejection choices count
+against Accept. Explicit abstentions count toward the 420,000 ZEC quorum.
+Skipping a question records no abstention.
 
 ## Validation
 
@@ -92,7 +120,7 @@ preserves the selected ordering.
 
 `src/lib/coinholder/cycles.ts` owns the active cycle, announced dates, phase and
 route helpers. The shared timeline renders in Proposals, Program overview,
-Results, Voting activity, Verify and The fund. Overview labels Q3 as the latest
+Results, Verify and The fund. Overview labels Q3 as the latest
 **results**. The fund keeps pending requests outside its approved commitments.
 The Copilot links to current proposals and the results archive.
 Both public API indexes and the published Coinholder Copilot instructions identify
