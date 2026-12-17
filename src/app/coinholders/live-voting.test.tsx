@@ -84,6 +84,13 @@ describe("Q4 public shares", () => {
     render(await Detail({ params: Promise.resolve({ number: "107" }) }));
     expect(screen.getByRole("link", { name: /Revealed shares/ }).getAttribute("href")).toContain("#part-2-q1");
     expect(screen.getByText("Lower amount")).toBeTruthy();
+    cleanup();
+    vi.setSystemTime(new Date(ACTIVE_CYCLE.voteClose));
+    render(await Detail({ params: Promise.resolve({ number: "107" }) }));
+    expect(screen.getByText("Awaiting published results")).toBeTruthy();
+    expect(screen.queryByText("Ready for vote")).toBeNull();
+    expect(screen.queryByText("Lower amount")).toBeNull();
+    expect(mocks.read).toHaveBeenCalledOnce();
   });
 
   it("never starts a live read before confirmation, at close or for archived results", async () => {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SourceRefresh } from "@/components/source-refresh";
-import { q4VotingOpen } from "@/lib/coinholder/cycles";
+import { cyclePhase, q4VotingOpen } from "@/lib/coinholder/cycles";
 import { Q4_QUESTIONS, q4ResultHref } from "@/lib/coinholder/q4-live";
 import { PartSource, Shares } from "../../live-board";
 import { notFound } from "next/navigation";
@@ -18,10 +18,13 @@ export const metadata = { title: "Proposal · Coinholder Grants · OpenZcash" };
 export default async function ProposalPage({ params }: { params: Promise<{ number: string }> }) {
   const { number } = await params;
   if (!/^[1-9]\d*$/.test(number)) notFound();
-  const question = q4VotingOpen() && Q4_QUESTIONS.find((q) => q.issue === Number(number));
+  const open = q4VotingOpen();
+  const question = Q4.id === "q4-2026" && Q4_QUESTIONS.find((q) => q.issue === Number(number));
+  const phase = cyclePhase(Q4);
+  const ballotStatus = question && (open || phase.passed === 3) ? phase.label : "Ready for vote";
   const [snapshot, live] = await Promise.all([
     readQ4(),
-    question ? import("@/lib/coinholder/q4-live-server").then((m) => m.readQ4Live()) : null,
+    question && open ? import("@/lib/coinholder/q4-live-server").then((m) => m.readQ4Live()) : null,
   ]);
   const source = question && live?.find((p) => p.part === question.part);
   const proposal = snapshot.proposals?.find((p) => p.number === Number(number));
@@ -38,7 +41,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ numbe
         </div>
         <div className={styles.detailAmount}>
           <span>Requested · USD</span><strong>{proposal.requestedUsdCents === null ? "Not specified" : q4Usd(proposal.requestedUsdCents)}</strong>
-          <span className={styles.phase}>{proposal.reviewDecisionUrl ? "Provisionally listed by FPF" : question ? "Voting open" : "Ready for vote"}</span>
+          <span className={styles.phase}>{proposal.reviewDecisionUrl ? "Provisionally listed by FPF" : ballotStatus}</span>
         </div>
       </header>
       {question && source && <section className={base.card}>
