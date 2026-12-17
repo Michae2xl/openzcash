@@ -7,7 +7,10 @@ import ResultsPage from "./results/page";
 import ActivityPage from "./activity/page";
 import Detail from "./proposals/[number]/page";
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), archived: vi.fn(), refresh: vi.fn(), proposals: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), casts: vi.fn(), tally: vi.fn(), archived: vi.fn(), refresh: vi.fn(), proposals: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/coinholder/q4-casts", () => ({ readQ4Casts: mocks.casts }));
+vi.mock("@/lib/coinholder/q4-tally", () => ({ readQ4Tally: mocks.tally }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }), notFound: vi.fn() }));
 vi.mock("@/lib/coinholder/q4-live-server", () => ({ readQ4Live: mocks.read }));
 vi.mock("@/lib/coinholder/analytics/server", () => ({ readCoinholderDashboard: mocks.archived }));
@@ -25,6 +28,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(Q4_ANNOUNCED_AT));
   mocks.read.mockResolvedValue(snapshots);
+  mocks.casts.mockResolvedValue(null);
+  mocks.tally.mockResolvedValue(snapshots.map(part => ({ ...part, weights: null })));
 });
 afterEach(() => {
   cleanup();
@@ -87,16 +92,34 @@ describe("Q4 public shares", () => {
     expect(view.container.textContent).not.toMatch(/Part [12]\b/i);
     const activity = within(screen.getByRole("region", { name: "Proposal activity" }));
     expect(activity.getAllByRole("button", { name: /shares/i })).toHaveLength(55);
+    expect([...view.container.querySelectorAll(".coin-panel h2")].map(h => h.textContent)).toEqual([
+      "Cast volume", "Revealed shares", "Shares vs ZEC", "Decision margin", "Reveal heatmap", "Matching tallies", "Recurring amounts",
+    ]);
+    expect(screen.getAllByText("Awaiting final ZEC weights")).toHaveLength(3);
+    expect(mocks.tally).not.toHaveBeenCalled();
+    expect(view.container.textContent).not.toMatch(/Sep 17|Q3 2026 · Final|Verify totals/);
+    expect(view.container.querySelectorAll(".coin-share-weight-zec[style]")).toHaveLength(0);
+    fireEvent.click(activity.getByRole("button", { name: /Zebra 6.2.0/ }));
     expect(activity.getByRole("link", { name: /Zebra 6.2.0/ }).getAttribute("href")).toContain("#part-1-q1");
-    const select = activity.getByRole<HTMLSelectElement>("combobox");
-    expect(select.options).toHaveLength(55);
-    const renewal = activity.getByRole<HTMLOptionElement>("option", { name: /FPF Administrative/ });
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: "Activity proposal" });
+    expect(select.options).toHaveLength(56);
+    const renewal = within(select).getByRole<HTMLOptionElement>("option", { name: /FPF Administrative/ });
     fireEvent.change(select, { target: { value: renewal.value } });
     expect(activity.getByRole("link", { name: /FPF Administrative/ }).getAttribute("href")).toContain("#part-2-q32");
     expect(activity.queryByText("Abstain")).toBeNull();
+    expect(select.value).toBe("0");
+    const comparison = within(screen.getByRole("region", { name: "Shares vs ZEC" }));
+    expect(comparison.getAllByRole("row")).toHaveLength(3);
+    expect(comparison.getByText("7 shares")).toBeTruthy();
     fireEvent.click(activity.getByRole("button", { name: /Vizor\b.*5 shares/ }));
     expect(activity.getByRole("link", { name: /Vizor/ }).getAttribute("href")).toContain("#part-2-q1");
     expect(activity.getByText("Abstain")).toBeTruthy();
+    expect(select.value).toBe("107");
+    expect(comparison.getByText("2 shares", { selector: "tr:first-child strong" })).toBeTruthy();
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(mocks.refresh).toHaveBeenCalledOnce();
+    view.rerender(await ActivityPage(params()));
+    expect(select.value).toBe("107");
     expect(mocks.archived).not.toHaveBeenCalled();
   });
 
@@ -108,12 +131,33 @@ describe("Q4 public shares", () => {
     render(await ActivityPage(params()));
     const activity = within(screen.getByRole("region", { name: "Proposal activity" }));
     expect(activity.getByText(/88 shares across 23 proposals/)).toBeTruthy();
+    fireEvent.click(activity.getByRole("button", { name: /Zebra 6.2.0/ }));
     expect(activity.getByText("0 shares")).toBeTruthy();
     fireEvent.click(activity.getByRole("button", { name: /Vizor · Shares unavailable/ }));
     expect(activity.getByText("Shares unavailable")).toBeTruthy();
     expect(activity.queryByText("0 shares")).toBeNull();
     expect(activity.getAllByText("—")).toHaveLength(4);
     expect(activity.getByRole("link", { name: /Vizor/ }).getAttribute("href")).toContain("#part-2-q1");
+  });
+
+  it("fills final charts only after the chain supplies weights, with no implied published outcome", async () => {
+    vi.setSystemTime(new Date(ACTIVE_CYCLE.voteClose));
+    const view = render(await ActivityPage(params()));
+    expect(screen.getByText("Awaiting tally")).toBeTruthy();
+    expect(screen.getAllByText("Awaiting final ZEC weights")).toHaveLength(3);
+    mocks.tally.mockResolvedValue(snapshots.map(part => ({
+      ...part, weights: Object.fromEntries(Object.entries(part.counts!).map(([id, counts]) =>
+        [id, counts.length === 2 ? [425000, 1000] : [420000, 0, 2000, 3000]])),
+    })));
+    view.rerender(await ActivityPage(params()));
+    expect(screen.getByText("Chain tally")).toBeTruthy();
+    expect(screen.queryByText("Awaiting final ZEC weights")).toBeNull();
+    expect(view.container.textContent).not.toMatch(/Published outcome|Verify totals|Funded/);
+    expect(view.container.querySelectorAll(".coin-share-weight-amount strong")).toHaveLength(55);
+    fireEvent.change(screen.getByRole("combobox", { name: "Activity proposal" }), { target: { value: "0" } });
+    expect(screen.getAllByText(/The FPF renewal only offers/)).toHaveLength(2);
+    expect(view.container.querySelector(".coin-share-weight-amount strong")?.textContent).toBe("425,000 ZEC");
+    expect(mocks.read).not.toHaveBeenCalled();
   });
 
   it("links a GitHub issue to its own part and question", async () => {

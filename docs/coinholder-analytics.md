@@ -1,10 +1,14 @@
 # Coinholder dashboard
 
-The **Voting activity** page at `/coinholders/activity` includes public, read-only historical voting analytics. It uses OpenZcash’s navigation and theme, with no DAO account or community context. It does not cast votes or execute grants.
+The **Voting activity** page at `/coinholders/activity` shows live voting activity and historical rounds. It uses OpenZcash’s navigation and theme, with no DAO account or community context. It does not cast votes or execute grants.
 
 ## Q4 2026 live activity
 
-The default page during [Q4 voting](coinholder-q4-2026.md#voting-and-live-data) shows all 55 proposals on one scale in ballot order. Select a bar or use the proposal menu for exact counts. The tallest bar represents the largest observed share count. Missing data stays separate from zero. The historical series below are available under `?round=q3-2026`.
+The [Q4 dashboard](coinholder-q4-2026.md#voting-and-live-data) checks public sources every 60 seconds while visible. One proposal selector controls all seven charts across the 55 requests. Select `?round=q3-2026` for the previous round.
+
+- **Cast volume** counts accepted encrypted casts only after the reader reconciles both commitment indexes with block contents and transaction records. The panel stays empty while the index catches up.
+- **Revealed shares** and **Reveal heatmap** use the public counters for the opening day. Later daily counts require consecutive UTC snapshots. A missing boundary leaves the history unavailable. The current totals can still be shown.
+- **Shares vs ZEC**, **Decision margin**, **Matching tallies** and **Recurring amounts** wait for validated, finalized vote-chain weights. The chain tally alone establishes no funding decision. Q4 verification needs a separate archive of FPF’s published results.
 
 ## Explore the Q3 2026 round
 
@@ -24,7 +28,7 @@ The first adapter is explicitly pinned to the finalized Q3 2026 retroactive gran
 
 The first graph measures encrypted cast messages. A batch can contain many casts. The second graph measures revealed shares from separate archived state counters. Neither message counts nor transaction counts establish the number of holders or their ZEC weight. Block timestamps establish inclusion times, not the time someone clicked a wallet button. The archive and its reconciliation checks are documented in [Coinholder voting activity](./coinholder-analytics-activity.md).
 
-The main dashboard focuses on the five charts and their shared proposal selector. Transaction references, inclusion timestamps, proposal IDs, and decoded public fields for the latest 50 records remain in the checked-in activity archives and the server-validated source archive. The dashboard does not render a separate proposal list, transaction table, or input inspector.
+Transaction references, inclusion timestamps, proposal IDs, and decoded public fields for the latest 50 records remain in the checked-in activity archives and the server-validated source archive. The dashboard does not render a separate proposal list, transaction table, or input inspector.
 
 ## Outcome rules and precision
 
@@ -32,7 +36,7 @@ Quorum requires at least 420,000 ZEC of total weight across Accept, Reject, Reje
 
 All threshold and outcome calculations use integer arithmetic. The raw summary unit is one eighth of a ZEC, so exact amounts retain up to three decimal places. Display percentages are rounded; the result never depends on a rounded percentage. Proposal weights are not summed across ballots, because that would count overlapping voting weight repeatedly. Approval denotes a governance decision, not proof that a grant has been paid.
 
-## Refresh and failure behavior
+## Q3 archive refresh and failure behavior
 
 The page requests a source check every 60 seconds while visible, with an explicit refresh control. The server coalesces requests, caches for 60 seconds, and accepts only the pinned summary hash from fixed official endpoints. Source fetches have a six-second timeout, bounded response bodies, and no redirects. The public `/api/coinholders/activity` route reads the same server adapter as the page. It does not depend on a community or account. Metadata is derived directly from OpenZcash’s local `verifyRound` and `verifyJson` functions; the adapter never requests its own public verification API.
 

@@ -1,14 +1,15 @@
 "use client";
 
+import type { ChartTally } from "@/lib/coinholder/analytics/tally-patterns";
 import { CoinholderChartHelp } from "@/components/coinholder-analytics/coinholder-chart-help";
 import { CoinholderBallotButtons } from "@/components/coinholder-analytics/coinholder-tally-match";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import type { CoinholderOptionId, CoinholderProposal } from "@/lib/coinholder/analytics/model";
+import type { CoinholderOptionId } from "@/lib/coinholder/analytics/model";
 import { formatInsightUnits as zec } from "@/lib/coinholder/analytics/insights";
 import { abstainBeyondMargin, recurringAmounts, RECURRING_GAP_UNITS, sameBallotCap, voteRange, type RecurringAmount } from "@/lib/coinholder/analytics/tally-patterns";
 
-type Props = { proposals: CoinholderProposal[]; selectedBallot: number | null; onSelectBallot: (ballot: number | null) => void };
+type Props = { proposals: ChartTally[]; selectedBallot: number | null; onSelectBallot: (ballot: number | null) => void };
 
 const LANES = [{ id: "abstain", label: "Abstain" }, { id: "lower", label: "Lower amount" }] as const satisfies ReadonlyArray<{ id: CoinholderOptionId; label: string }>;
 const LABELS: Record<CoinholderOptionId, string> = { accept: "Accept", reject: "Reject", lower: "Lower amount", abstain: "Abstain" };
@@ -19,7 +20,7 @@ const axisLabel = new Intl.NumberFormat("en-US", { notation: "compact", maximumF
 const short = (units: bigint) => compact.format(Number(units) / 8);
 const percent = (value: number | null) => value === null ? "N/A" : `${value.toFixed(2)}%`;
 const keyOf = (amount: RecurringAmount) => `${amount.option}:${amount.from}`;
-const weight = (proposal: CoinholderProposal, option: CoinholderOptionId) => BigInt(proposal.options.find(item => item.id === option)?.weightUnits ?? "0");
+const weight = (proposal: ChartTally, option: CoinholderOptionId) => BigInt(proposal.options.find(item => item.id === option)?.weightUnits ?? "0");
 
 /** A zero-based axis in 1/8-ZEC units, with at most five steps of whole ZEC. */
 export function recurringAxis(maxUnits: bigint): { maxUnits: bigint; ticks: bigint[] } {

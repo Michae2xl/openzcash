@@ -14,15 +14,15 @@ const guides: Record<Chart, { title: string; paragraphs: [string, string] }> = {
   reveals: {
     title: "Revealed shares",
     paragraphs: [
-      "Days run left to right and share counts rise vertically: Daily bars show new shares by option, while Cumulative lines step up at each UTC day’s end. Shares are protocol portions with variable ZEC weights, so their count does not represent people or ZEC.",
+      "Daily bars show new shares by option. Cumulative lines show the running totals at each UTC cutoff. The current day can still change. Shares are protocol portions with variable ZEC weights, so their count does not represent people or ZEC.",
       "Switch views, then hover, tap, or focus the chart and use Left/Right arrows, Home/End and Escape for exact counts."
     ]
   },
   comparison: {
     title: "Shares vs ZEC",
     paragraphs: [
-      "Circles show share percentages and diamonds show final ZEC percentages on a 0–100% scale, each divided by its own total across all four options. Gap is ZEC % minus share % in percentage points; share counts do not identify holders.",
-      "Choose an option, or select a proposal for all four options using a click, tap, or Tab then Enter or Space."
+      "Circles show share percentages and diamonds show final ZEC percentages on a 0–100% scale, each divided by its own total across the available options. Gap is ZEC % minus share % in percentage points; share counts do not identify holders.",
+      "Choose an option, or select a proposal for its available options using a click, tap, or Tab then Enter or Space."
     ]
   },
   margin: {
@@ -35,7 +35,7 @@ const guides: Record<Chart, { title: string; paragraphs: [string, string] }> = {
   heatmap: {
     title: "Reveal heatmap",
     paragraphs: [
-      "Rows are proposals and columns are UTC days; darkness shows the selected option’s percentage of that proposal’s daily shares across all four options, not the number of shares. A 0% cell has shares in other options, “No shares” means no reveals that day, and Sep 17 begins at round creation.",
+      "Rows are proposals and columns are UTC days; darkness shows the selected option’s percentage of that proposal’s daily shares across the available options, not the number of shares. A 0% cell has shares in other options, “No shares” means no reveals that day, and the first day begins at round creation.",
       "Hover, tap or focus a cell for counts, use arrow keys or Home/End to explore, and select a proposal name to filter."
     ]
   },

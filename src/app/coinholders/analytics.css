@@ -429,3 +429,7 @@
   .coinholder-analytics .coin-match-ballots button { min-height: 32px; padding: 5px 9px; }
   .coinholder-analytics .coin-match-bands text { font-size: 13px; }
 }
+
+.coinholder-analytics .coin-live-note { flex: 1 0 100%; line-height: 1.55; font-size: var(--type-detail); color: var(--muted); }
+.coinholder-analytics .coin-pending { padding-block: 20px 8px; font-size: var(--type-detail); color: var(--muted); text-align: center; }
+.coinholder-analytics .coin-cast-controls button:disabled { cursor: default; opacity: .65; }

@@ -1,6 +1,11 @@
 import type { CoinholderOptionId, CoinholderProposal } from "@/lib/coinholder/analytics/model";
 import { formatInsightZec, insightPercent } from "@/lib/coinholder/analytics/insights";
 
+/** A vote-chain tally can precede the administrator’s published decision. */
+export type ChartTally = Pick<CoinholderProposal, "ballot" | "title" | "options"> & {
+  publishedOutcome?: CoinholderProposal["publishedOutcome"];
+};
+
 const OPTION_IDS = ["accept", "reject", "lower", "abstain"] as const satisfies ReadonlyArray<CoinholderOptionId>;
 /** Two proposals match when their tallies sit within this share of the vote, in basis points. */
 export const TALLY_GROUP_LIMIT_BP = 200n;
@@ -13,7 +18,7 @@ export type TallyNearest = { ballot: number; distance: bigint; sharePercent: num
 export type TallyGroup = {
   letter: string;
   ballots: number[];
-  outcome: CoinholderProposal["publishedOutcome"] | "Mixed";
+  outcome: CoinholderProposal["publishedOutcome"] | "Mixed" | "Similar tallies";
   runnerUp: CoinholderOptionId;
   runnerUpMeanUnits: bigint;
   nearUnanimous: boolean;
@@ -22,17 +27,17 @@ export type TallyGrouping = { groups: TallyGroup[]; ungrouped: number[]; order: 
 export type RecurringAmount = { option: CoinholderOptionId; from: bigint; to: bigint; ballots: number[]; repeat: boolean };
 export type SameBallotCap = { ballot: number; option: CoinholderOptionId; units: bigint; totalUnits: bigint; sharePercent: number | null };
 
-function weights(proposal: CoinholderProposal): Weights {
+function weights(proposal: ChartTally): Weights {
   const weight = (id: CoinholderOptionId) => BigInt(proposal.options.find(option => option.id === id)?.weightUnits ?? "0");
   return { accept: weight("accept"), reject: weight("reject"), lower: weight("lower"), abstain: weight("abstain") };
 }
 const total = (tally: Weights) => tally.accept + tally.reject + tally.lower + tally.abstain;
 const magnitude = (value: bigint) => value < 0n ? -value : value;
 const smaller = (left: bigint, right: bigint) => left < right ? left : right;
-const byBallot = (left: CoinholderProposal, right: CoinholderProposal) => left.ballot - right.ballot;
+const byBallot = (left: ChartTally, right: ChartTally) => left.ballot - right.ballot;
 
 /** Half the summed option differences between two final tallies, in 1/16 ZEC. */
-export function tallyDistance(left: CoinholderProposal, right: CoinholderProposal): bigint {
+export function tallyDistance(left: ChartTally, right: ChartTally): bigint {
   const a = weights(left);
   const b = weights(right);
   // Half the summed differences in 1/8-ZEC units is the same count of 1/16 ZEC.
@@ -44,13 +49,13 @@ export function formatTallyDistance(sixteenths: bigint): string {
   return formatInsightZec(`${sixteenths / 16n}.${((sixteenths % 16n) * 625n).toString().padStart(4, "0")}`);
 }
 
-export function voteRange(proposals: CoinholderProposal[]): { min: bigint; max: bigint } {
+export function voteRange(proposals: ChartTally[]): { min: bigint; max: bigint } {
   const totals = proposals.map(proposal => total(weights(proposal)));
   return { min: totals.reduce(smaller), max: totals.reduce((left, right) => left > right ? left : right) };
 }
 
 /** Every pair once, in ballot order; shares divide by the smaller of the two votes. */
-export function pairTallies(proposals: CoinholderProposal[]): TallyPair[] {
+export function pairTallies(proposals: ChartTally[]): TallyPair[] {
   const sorted = [...proposals].sort(byBallot);
   const totals = new Map(sorted.map(proposal => [proposal.ballot, total(weights(proposal))]));
   return sorted.flatMap((left, index) => sorted.slice(index + 1).map(right => {
@@ -60,7 +65,7 @@ export function pairTallies(proposals: CoinholderProposal[]): TallyPair[] {
   }));
 }
 
-function describeGroup(members: CoinholderProposal[], letter: string, limitBp: bigint): TallyGroup {
+function describeGroup(members: ChartTally[], letter: string, limitBp: bigint): TallyGroup {
   const tallies = members.map(weights);
   const sums = OPTION_IDS.map(id => ({ id, sum: tallies.reduce((sum, tally) => sum + tally[id], 0n) }));
   const [, runnerUp] = [...sums].sort((left, right) => left.sum === right.sum ? 0 : left.sum > right.sum ? -1 : 1);
@@ -69,7 +74,7 @@ function describeGroup(members: CoinholderProposal[], letter: string, limitBp: b
   return {
     letter,
     ballots: members.map(member => member.ballot),
-    outcome: outcomes.size === 1 ? members[0].publishedOutcome : "Mixed",
+    outcome: outcomes.size === 1 ? members[0].publishedOutcome ?? "Similar tallies" : "Mixed",
     runnerUp: runnerUp.id,
     runnerUpMeanUnits: runnerUp.sum / BigInt(members.length),
     // A runner-up below the matching limit is too small to tell the group apart.
@@ -78,7 +83,7 @@ function describeGroup(members: CoinholderProposal[], letter: string, limitBp: b
 }
 
 /** Chains proposals through pairs within the limit, with exact integer comparisons. */
-export function groupTallies(proposals: CoinholderProposal[], limitBp: bigint = TALLY_GROUP_LIMIT_BP): TallyGrouping {
+export function groupTallies(proposals: ChartTally[], limitBp: bigint = TALLY_GROUP_LIMIT_BP): TallyGrouping {
   const sorted = [...proposals].sort(byBallot);
   const parent = new Map(sorted.map(proposal => [proposal.ballot, proposal.ballot]));
   const find = (ballot: number): number => {
@@ -96,7 +101,7 @@ export function groupTallies(proposals: CoinholderProposal[], limitBp: bigint = 
   const sets = [...sorted.reduce((byRoot, proposal) => {
     const root = find(proposal.ballot);
     return byRoot.set(root, [...(byRoot.get(root) ?? []), proposal]);
-  }, new Map<number, CoinholderProposal[]>()).values()];
+  }, new Map<number, ChartTally[]>()).values()];
   const groups = sets.filter(set => set.length > 1)
     .sort((left, right) => right.length - left.length || left[0].ballot - right[0].ballot)
     .map((set, index) => describeGroup(set, String.fromCharCode(65 + index), limitBp));
@@ -111,7 +116,7 @@ export function groupTallies(proposals: CoinholderProposal[], limitBp: bigint = 
 }
 
 /** Sorted totals for one option, split wherever the next total is more than the gap higher. */
-export function recurringAmounts(proposals: CoinholderProposal[], option: CoinholderOptionId, gapUnits: bigint = RECURRING_GAP_UNITS): RecurringAmount[] {
+export function recurringAmounts(proposals: ChartTally[], option: CoinholderOptionId, gapUnits: bigint = RECURRING_GAP_UNITS): RecurringAmount[] {
   const values = proposals.map(proposal => ({ ballot: proposal.ballot, units: weights(proposal)[option] }))
     .sort((left, right) => left.units === right.units ? left.ballot - right.ballot : left.units < right.units ? -1 : 1);
   return values.reduce<RecurringAmount[]>((amounts, value) => {
@@ -128,7 +133,7 @@ export function recurringAmounts(proposals: CoinholderProposal[], option: Coinho
 }
 
 /** Any weight that chose one option everywhere fits inside each proposal's largest option. */
-export function sameBallotCap(proposals: CoinholderProposal[]): SameBallotCap | null {
+export function sameBallotCap(proposals: ChartTally[]): SameBallotCap | null {
   return proposals.map(proposal => {
     const tally = weights(proposal);
     const option = OPTION_IDS.reduce<CoinholderOptionId>((best, id) => tally[id] > tally[best] ? id : best, "accept");
@@ -137,7 +142,7 @@ export function sameBallotCap(proposals: CoinholderProposal[]): SameBallotCap | 
 }
 
 /** Ballots whose Abstain alone could have reversed the outcome under the strict-majority rule. */
-export function abstainBeyondMargin(proposals: CoinholderProposal[]): number[] {
+export function abstainBeyondMargin(proposals: ChartTally[]): number[] {
   return proposals.filter(proposal => {
     const tally = weights(proposal);
     const margin = tally.accept - tally.reject - tally.lower;
