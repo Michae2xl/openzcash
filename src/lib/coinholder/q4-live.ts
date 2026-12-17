@@ -23,3 +23,7 @@ export const Q4_QUESTIONS = Q4_PARTS.flatMap(({ part, questions }) =>
 export type Q4Question = typeof Q4_QUESTIONS[number];
 export const q4Anchor = (q: Q4Question) => `part-${q.part}-q${q.id}`;
 export const q4ResultHref = (q: Q4Question) => `${cycleHref("results", "q4-2026")}#${q4Anchor(q)}`;
+
+// Use public issue numbers in shared links. The two wallet ballots both have a Q1.
+export const q4ActivityHref = (q: Q4Question) =>
+  `${cycleHref("activity", "q4-2026")}&proposal=${q.issue ?? "fpf"}`;

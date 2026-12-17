@@ -22,7 +22,7 @@ const guides: Record<Chart, { title: string; paragraphs: [string, string] }> = {
     title: "Shares vs ZEC",
     paragraphs: [
       "Circles show share percentages and diamonds show final ZEC percentages on a 0–100% scale, each divided by its own total across the available options. Gap is ZEC % minus share % in percentage points; share counts do not identify holders.",
-      "Choose an option, or select a proposal for its available options using a click, tap, or Tab then Enter or Space."
+      "Choose an option or select a proposal to see its breakdown. Use Up and Down to move between proposals, Enter to select and Escape to return to the list."
     ]
   },
   margin: {

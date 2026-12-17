@@ -13,7 +13,7 @@ export function ProposalGraph({ data, digits }: { data: Decision; digits: number
   const abstain = data.options.find(option => option.key === "abstain");
   const rejects = data.options.some(option => option.key === "rejectLower") ? "Rejects" : data.options.find(option => option.key === "reject")?.label ?? "Reject";
   const withoutMet = data.directional >= QUORUM_ZEC;
-  const floor = 650, height = 560, x = 300, width = 206;
+  const floor = 650, height = 560, x = 300, width = 206, calloutWidth = 246;
   const y = (position: number) => floor - height * position;
   const directionalY = y(data.directional / data.scaleMax);
   const top = y(data.total / data.scaleMax);
@@ -27,10 +27,12 @@ export function ProposalGraph({ data, digits }: { data: Decision; digits: number
   const directionalTextY = Math.max(285, Math.min(floor - 105, (directionalY + floor) / 2 - 30));
   const abstainTextY = Math.max(108, Math.min(directionalTextY - 136, (top + directionalY) / 2 - 30));
 
+  // Short, single-line labels fit inside the SVG callouts. Longer descriptions
+  // stay in the surrounding HTML, where they can reflow with the reader's font.
   function notes(kind: string) {
     return kind === "majority"
-      ? ["Majority cutoff (50%)", `${display(data.majorityCutoff)} ZEC`, "Half the directional vote.", `${accept.label}: ${display(accept.value)} ZEC`, data.majorityMet ? "Above cutoff · majority met" : "At or below cutoff · not met"]
-      : ["Participation threshold", "420,000 ZEC", data.quorumMet ? "Met under FPF’s current rule." : "Not met under FPF’s current rule.", `${abstain ? "With Abstain" : "All votes"}: ${display(data.total)}`, abstain ? `Without: ${display(data.directional)}` : "Every ballot option is counted."];
+      ? ["Majority cutoff (50%)", `${display(data.majorityCutoff)} ZEC`, "Half the directional vote", `${accept.label} ${display(accept.value)} ZEC`, data.majorityMet ? "Majority met" : "Majority not met"]
+      : ["Participation threshold", "420,000 ZEC", data.quorumMet ? "Minimum met" : "Minimum not met", `${abstain ? "With Abstain" : "All votes"} ${display(data.total)}`, abstain ? `Without Abstain ${display(data.directional)}` : "All options count"];
   }
 
   return <figure className={styles.graph}>
@@ -49,19 +51,18 @@ export function ProposalGraph({ data, digits }: { data: Decision; digits: number
           {labelY !== null && <text x={x + width / 2} y={labelY} textAnchor="middle" className={styles.segmentLabel} data-option={option.key}>{display(option.value)} ZEC · {formatShare(option.share!)}</text>}
         </g>;
       })}
-      <text x={x - 12} y={top + 4} textAnchor="end" className={styles.axisLabel}>{display(data.total)}</text>
-      {abstain && abstain.size > .065 && data.directional / data.scaleMax > .065 && <text x={x - 12} y={directionalY + 4} textAnchor="end" className={styles.axisLabel}>{display(data.directional)}</text>}
       <text x={x - 12} y={floor + 5} textAnchor="end" className={styles.axisLabel}>0</text>
       <line x1={x} x2={x + width} y1={floor} y2={floor} className={styles.axis} />
       {markers.map((marker, index) => {
         const boxY = index ? secondTop : firstTop;
         const lines = notes(marker.key);
         return <g key={marker.key}>
-          <path d={`M222 ${boxY + 58} H244 L270 ${marker.line} H${x}`} className={styles.connector} />
-          <rect x={0} y={boxY} width={222} height={116} rx={8} className={styles.calloutBox} data-met={marker.met} />
+          <path d={`M${calloutWidth} ${boxY + 58} H258 L280 ${marker.line} H${x}`} className={styles.connector} />
+          <rect x={0} y={boxY} width={calloutWidth} height={116} rx={8} className={styles.calloutBox} data-met={marker.met} />
           {lines.map((line, i) => <text key={i} x={12} y={boxY + 22 + i * 19} className={i < 2 ? styles.calloutHeading : styles.calloutText} data-met={marker.met}>{line}</text>)}
         </g>;
       })}
+      <line x1={x} x2={x + width} y1={y(data.quorumPosition)} y2={y(data.quorumPosition)} className={styles.quorumHalo} />
       <line x1={x} x2={x + width} y1={y(data.quorumPosition)} y2={y(data.quorumPosition)} className={styles.quorumLine} />
       {data.directional > 0 && <>
         <line x1={x} x2={x + width} y1={y(data.majorityPosition)} y2={y(data.majorityPosition)} className={styles.majorityHalo} />
@@ -84,26 +85,33 @@ export function ProposalGraph({ data, digits }: { data: Decision; digits: number
 
     <div className={styles.mobileGraph}>
       <p className={styles.mobileTotal}><span>All votes</span><strong>{display(data.total)} ZEC</strong></p>
-      <svg viewBox="0 0 360 340" role="img" aria-labelledby="mobile-graph-title mobile-graph-desc">
-        <title id="mobile-graph-title">Full vote volume, with participation and majority lines</title>
-        <desc id="mobile-graph-desc">A proportional stack from zero. The callouts below explain the participation and majority lines. Exact amounts for every option follow in the tally table.</desc>
-        {data.options.map(option => <rect key={option.key} x={40} width={142} y={312 - 290 * (option.start + option.size)} height={290 * option.size} className={styles[option.key]} />)}
-        <line x1={40} x2={182} y1={312 - 290 * data.quorumPosition} y2={312 - 290 * data.quorumPosition} className={styles.quorumLine} />
-        {data.directional > 0 && <>
-          <line x1={40} x2={182} y1={312 - 290 * data.majorityPosition} y2={312 - 290 * data.majorityPosition} className={styles.majorityHalo} />
-          <line x1={40} x2={182} y1={312 - 290 * data.majorityPosition} y2={312 - 290 * data.majorityPosition} className={styles.majorityLine} />
-        </>}
-        <text x={30} y={316} textAnchor="end" className={styles.axisLabel}>0</text>
-        {abstain && abstain.value > 0 && <>
-          <text x={197} y={55} className={styles.annotationTitle}>Abstain</text>
-          <text x={197} y={77} className={styles.annotation}>{display(abstain.value)} ZEC</text>
-          <text x={197} y={97} className={styles.annotation}>{formatShare(abstain.share!)} of all votes</text>
-        </>}
-        <text x={197} y={207} className={styles.annotationTitle}>Directional vote</text>
-        <text x={197} y={229} className={styles.annotation}>{display(data.directional)} ZEC</text>
-        <text x={197} y={249} className={styles.annotation}>{accept.label} + {rejects}</text>
-        {abstain && <text x={197} y={269} className={styles.annotation}>Abstain excluded</text>}
-      </svg>
+      <div className={styles.compactPlot}>
+        <svg viewBox="0 0 190 340" role="img" aria-labelledby="mobile-graph-title mobile-graph-desc">
+          <title id="mobile-graph-title">Full vote volume, with participation and majority lines</title>
+          <desc id="mobile-graph-desc">A proportional stack from zero. The callouts below explain the participation and majority lines. Exact amounts for every option follow in the tally table.</desc>
+          {data.options.map(option => <rect key={option.key} x={40} width={142} y={312 - 290 * (option.start + option.size)} height={290 * option.size} className={styles[option.key]} />)}
+          <line x1={40} x2={182} y1={312 - 290 * data.quorumPosition} y2={312 - 290 * data.quorumPosition} className={styles.quorumHalo} />
+          <line x1={40} x2={182} y1={312 - 290 * data.quorumPosition} y2={312 - 290 * data.quorumPosition} className={styles.quorumLine} />
+          {data.directional > 0 && <>
+            <line x1={40} x2={182} y1={312 - 290 * data.majorityPosition} y2={312 - 290 * data.majorityPosition} className={styles.majorityHalo} />
+            <line x1={40} x2={182} y1={312 - 290 * data.majorityPosition} y2={312 - 290 * data.majorityPosition} className={styles.majorityLine} />
+          </>}
+          <text x={30} y={316} textAnchor="end" className={styles.axisLabel}>0</text>
+        </svg>
+        <div className={styles.compactLabels}>
+          {abstain && abstain.value > 0 && <div>
+            <strong>Abstain</strong>
+            <span>{display(abstain.value)} ZEC</span>
+            <span>{formatShare(abstain.share!)} of all votes</span>
+          </div>}
+          <div>
+            <strong>Directional vote</strong>
+            <span>{display(data.directional)} ZEC</span>
+            <span>{accept.label} + {rejects}</span>
+            {abstain && <span>Abstain excluded</span>}
+          </div>
+        </div>
+      </div>
       <div className={styles.mobileTests}>
         <div><strong><i className={styles.majorityKey} />Majority cutoff (50%)</strong><b>{display(data.majorityCutoff)} ZEC</b><span>{accept.label} must exceed this value. {data.majorityMet ? "Met." : "Not met."}</span></div>
         <div><strong><i className={styles.quorumKey} />Participation threshold</strong><b>420,000 ZEC</b><span>{data.quorumMet ? "Met" : "Not met"}{abstain ? " with Abstain" : ""} under FPF’s current rule.{abstain ? ` ${withoutMet ? "Also met" : "Not met"} without Abstain.` : ""}</span></div>

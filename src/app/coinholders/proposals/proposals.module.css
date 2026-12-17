@@ -7,7 +7,7 @@
 .roundHead { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 16px 20px; }
 .phase { display: inline-flex; align-items: center; gap: 7px; font-size: var(--type-detail); color: var(--accent-ink); line-height: 1.5; }
 .phase::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-.metrics { display: grid; grid-template-columns: minmax(96px, .8fr) minmax(0, 1.5fr); flex: 0 1 300px; margin: 0; padding: 8px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
+.metrics { display: grid; grid-template-columns: minmax(96px, .8fr) minmax(0, 1.5fr); flex: 0 0 312px; margin: 0; padding: 8px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
 .metrics > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 0 14px; text-align: center; }
 .metrics > div + div { border-left: 1px solid var(--line-strong); }
 .metrics dt { color: var(--muted); font-size: var(--type-caption); font-weight: 500; line-height: 1.5; }
@@ -26,10 +26,10 @@
 .search svg { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input:not(#_) { padding-left: 39px; }
 .filters select:not(#_) { padding-right: 32px; }
-.resultCount { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 20px; margin: 14px 2px 12px; font-size: var(--type-detail); color: var(--muted); }
-.resultCount:empty { min-height: 0; margin: 16px 0 0; }
-.resultCount button { padding: 3px 0; color: var(--accent-ink); cursor: pointer; }
-.resultCount button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.resultCount { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 36px; margin: 6px 2px; font-size: var(--type-detail); line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+.resultCount :is(a, button) { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--accent-ink); cursor: pointer; }
+.resultCount button { padding: 0; margin-left: auto; }
+.resultCount :is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
 .list { padding: 0; margin: 0; list-style: none; display: grid; gap: 10px; }
 .proposal { display: grid; grid-template-columns: minmax(0, 1fr) 174px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .proposal:hover { border-color: var(--line-strong); }
@@ -60,7 +60,9 @@
 .viewProposal { grid-column: 1; grid-row: 2; justify-self: start; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 34px; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface2); color: var(--accent-ink); margin: 12px 0 0; font-size: var(--type-detail); font-weight: 500; white-space: nowrap; }
 .viewProposal svg { flex: 0 0 14px; }
 .viewProposal:hover { border-color: var(--accent-ink); background: var(--accent-soft); }
-.administration { margin-top: 28px; }
+.list + .administration { margin-top: 28px; }
+.sectionTitle { scroll-margin-top: 84px; }
+.sectionTitle:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 .sectionTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 2px 12px; color: var(--ink); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
 .sectionTitle span { color: var(--muted); font-size: var(--type-detail); font-weight: 500; }
 .adminSummary { color: var(--muted); font-size: var(--type-body); line-height: 1.6; margin: 8px 0 0; }
@@ -103,8 +105,11 @@
 .markdown table { border-collapse: collapse; }
 .markdown td, .markdown th { padding: 8px; border: 1px solid var(--line); }
 .markdown blockquote { margin: 12px 0; padding-left: 16px; border-left: 2px solid var(--line-strong); color: var(--muted); }
+@container coinholders (max-width: 800px) {
+  .roundHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+  .metrics { grid-column: 1 / -1; }
+}
 @container coinholders (max-width: 760px) {
-  .roundHead { gap: 16px; padding: 16px 20px; }
   .filters { grid-template-columns: minmax(0, 1fr) 180px 150px; }
   .provenance { flex-wrap: wrap; }
   .detailHead { grid-template-columns: minmax(0, 1fr) 160px; gap: 22px; }
@@ -113,7 +118,7 @@
 @container coinholders (max-width: 560px) {
   .head { gap: 12px; margin-bottom: 18px; }
   .primary { min-height: 44px; padding: 8px 12px; }
-  .roundHead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .roundHead { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
   .metrics { width: 100%; }
   .metrics > div { padding-inline: 10px; }
   .metrics dd { font-size: 20px; }
@@ -121,7 +126,7 @@
   .filters .search { grid-column: 1 / -1; }
   .filters input:not(#_), .filters select:not(#_) { font-size: 16px; }
   .filters select:not(#_) { padding-left: 8px; padding-right: 24px; }
-  .resultCount { margin-top: 12px; }
+  .resultCount :is(a, button) { min-height: 44px; }
   .proposal { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .proposalContent { grid-column: 1 / -1; padding: 0 0 14px; }
   .proposal :is(h2, h3) { font-size: 17px; }
@@ -136,4 +141,10 @@
   .detailAmount { align-items: flex-start; text-align: left; }
   .detailAmount strong { font-size: 27px; }
   .markdown { padding: 18px; }
+}
+@container coinholders (max-width: 344px) {
+  .metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+  .metrics > div { padding-inline: 6px; }
+  .metrics dd small { display: block; }
+  .filters { grid-template-columns: minmax(0, 1fr); }
 }

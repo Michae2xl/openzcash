@@ -71,7 +71,7 @@ export function CoinholderTallyMatchChart({ proposals, activity, selectedBallot,
   const boundaries = spans.slice(1).map(span => span.start).concat(spans.length && grouping.ungrouped.length ? [n - grouping.ungrouped.length] : []);
   const selectedIndex = selectedBallot === null ? -1 : order.indexOf(selectedBallot);
   const grouped = n - grouping.ungrouped.length;
-  const casts = activity?.complete ? activity.proposals.map(proposal => proposal.castMessages) : [];
+  const casts = activity?.complete ? activity.proposals.filter(proposal => titles.has(proposal.id)).map(proposal => proposal.castMessages) : [];
   const describe = (cell: Cell) => {
     const a = order[cell.row];
     const b = order[cell.column];
@@ -126,7 +126,7 @@ export function CoinholderTallyMatchChart({ proposals, activity, selectedBallot,
   };
 
   return <section className="coin-panel coin-match-panel" aria-label="Matching tallies">
-    <header className="coin-series-heading"><div><span className="coin-chart-index">06</span><h2>Matching tallies</h2><p>Final ZEC · every pair of proposals</p></div>
+    <header className="coin-series-heading"><div><span className="coin-chart-index">06</span><h2>Matching tallies</h2><p>Final ZEC · {proposals[0]?.publishedOutcome ? "every pair of proposals" : "four-option proposals"}</p></div>
       {n > 1 ? <div className="coin-series-metric"><strong>{grouped} of {n}</strong><span>with a near-copy</span></div> : null}</header>
     <CoinholderChartHelp chart="matching" />
     {!current ? <div className="coin-chart-empty"><strong>Tallies unavailable</strong><p>At least two final tallies are needed to compare proposals.</p></div> : <>

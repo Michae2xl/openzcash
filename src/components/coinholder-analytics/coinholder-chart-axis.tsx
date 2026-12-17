@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 export const coinholderPlot = { viewWidth: 872, viewHeight: 252, left: 46, top: 16, width: 802, height: 190 };
 const numbers = new Intl.NumberFormat("en-US");
@@ -74,6 +74,73 @@ export function coinholderTooltipPercent(x: number, geometry: ChartGeometry | nu
   return geometry ? (geometry.offsetX + x * geometry.scaleX) / geometry.width * 100 : x / coinholderPlot.viewWidth * 100;
 }
 
+/** Keep the inspected point visible when the plot has enough room beside it. */
+export function coinholderTooltipLeft(x: number, geometry: ChartGeometry | null, width: number) {
+  const percent = coinholderTooltipPercent(x, geometry);
+  const edge = width / 2 + 8;
+  const shift = percent <= 50 ? edge + 8 : -(edge + 8);
+  return `clamp(min(50%, ${edge}px), calc(${percent}% + ${shift}px), max(50%, calc(100% - ${edge}px)))`;
+}
+
+/** Both time series use the same keyboard, mouse and touch behavior. */
+export function useCoinholderInspection(length: number, initial: number) {
+  const { svg, container, geometry, measure } = useCoinholderChartGeometry();
+  const [inspection, setInspection] = useState<{ index: number; method: "pointer" | "keyboard" | "touch" } | null>(null);
+  const clamp = (index: number) => Math.max(0, Math.min(length - 1, index));
+  const currentIndex = clamp(inspection?.index ?? initial);
+  const active = inspection !== null;
+
+  // Hovering and tapping need not give the SVG keyboard focus.
+  useEffect(() => {
+    if (!active) return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape") setInspection(null);
+    }
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setInspection(null);
+    }
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [active, container]);
+
+  function inspect(event: ReactPointerEvent<SVGRectElement>) {
+    const bounds = measure();
+    if (!bounds) return;
+    const position = coinholderPointerX(event.clientX, bounds) - coinholderPlot.left;
+    const index = clamp(Math.floor(position / coinholderPlot.width * length));
+    const method = event.pointerType === "touch" ? "touch" : "pointer";
+    setInspection(previous => previous?.index === index && previous.method === method ? previous : { index, method });
+  }
+
+  function move(event: ReactKeyboardEvent<SVGRectElement>) {
+    let next: number;
+    switch (event.key) {
+      case "Home": next = 0; break;
+      case "End": next = length - 1; break;
+      case "ArrowLeft": case "ArrowDown": next = currentIndex - 1; break;
+      case "ArrowRight": case "ArrowUp": next = currentIndex + 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    measure();
+    setInspection({ index: clamp(next), method: "keyboard" });
+  }
+
+  return { svg, container, geometry, inspection, currentIndex, targetProps: {
+    onPointerMove: inspect,
+    onPointerDown: inspect,
+    onPointerLeave: () => setInspection(previous => previous?.method === "pointer" ? null : previous),
+    onPointerCancel: () => setInspection(null),
+    onFocus: () => { measure(); setInspection(previous => previous ?? { index: initial, method: "keyboard" }); },
+    onBlur: () => setInspection(null),
+    onKeyDown: move,
+  } };
+}
+
 /** HTML labels retain their actual font size instead of shrinking with the SVG viewBox. */
 export function CoinholderChartAxes({ geometry, ticks, max, labels }: {
   geometry: ChartGeometry | null;
@@ -90,9 +157,15 @@ export function CoinholderChartAxes({ geometry, ticks, max, labels }: {
         top: geometry ? geometry.offsetY + y * geometry.scaleY : `${y / plot.viewHeight * 100}%`,
       }}>{numbers.format(value)}</span>;
     })}
-    {labels.map(({ x, label, detail }, index) => <span className="coin-axis-x" key={index} data-axis-x={x} style={{
-      left: geometry ? geometry.offsetX + x * geometry.scaleX : `${x / plot.viewWidth * 100}%`,
-      top: geometry ? geometry.offsetY + (plot.top + plot.height) * geometry.scaleY + 12 : `calc(${(plot.top + plot.height) / plot.viewHeight * 100}% + 12px)`,
-    }}>{label}{detail ? <span className="coin-axis-x-detail">{detail}</span> : null}</span>)}
+    {labels.map(({ x, label, detail }, index) => {
+      const left = geometry ? geometry.offsetX + x * geometry.scaleX : null;
+      // Percentages inside translateX refer to the label itself. Keep its
+      // center on the tick unless the text would cross either plot edge.
+      return <span className="coin-axis-x" key={index} data-axis-x={x} style={{
+        left: left ?? `${x / plot.viewWidth * 100}%`,
+        transform: geometry && left !== null ? `translateX(clamp(${-left}px, -50%, calc(${geometry.width - left}px - 100%)))` : undefined,
+        top: geometry ? geometry.offsetY + (plot.top + plot.height) * geometry.scaleY + 12 : `calc(${(plot.top + plot.height) / plot.viewHeight * 100}% + 12px)`,
+      }}>{label}{detail ? <span className="coin-axis-x-detail">{detail}</span> : null}</span>;
+    })}
   </div>;
 }

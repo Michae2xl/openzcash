@@ -33,16 +33,16 @@ export function LiveVoting({ parts }: { parts: Q4LivePart[] }) {
         <Stat label="Quorum required" value="420,000" unit="ZEC" sub="Per proposal" />
       </div>
     </section>
-    <div className={styles.toolbar}>
-      <h2 className={base.cardTitle}>Revealed shares</h2>
-      <div>
-        {parts.some((p) => p.status !== "current") && <strong role="status">
-          {parts.every((p) => !p.counts) ? "Shares unavailable" : "Some counts are stale or unavailable"}
-        </strong>}
-        <span>Checks every minute</span><RefreshShares />
+    <section aria-labelledby="live-shares">
+      <div className={styles.toolbar}>
+        <h2 id="live-shares" className={base.cardTitle}>Revealed shares</h2>
+        <div><span>Checks every minute</span><RefreshShares /></div>
       </div>
-    </div>
-    <LiveBoard parts={parts} />
+      {parts.some((p) => p.status !== "current") && <p className={styles.warning} role="status">
+        {parts.every((p) => !p.counts) ? "Shares unavailable" : "Some counts are stale or unavailable"}
+      </p>}
+      <LiveBoard parts={parts} />
+    </section>
     <details className={base.more}>
       <summary>Counting rules and sources</summary>
       <ul className={base.bullets}>

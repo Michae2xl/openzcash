@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Round, RoundProposal } from "@/lib/coinholder/types";
 import type { ChainReport } from "@/lib/coinholder/verify-export";
 import { OUTCOME_LABEL, QUORUM_ZEC, formatZec } from "@/lib/coinholder/derive";
+import { Q4_ANNOUNCEMENT } from "@/lib/coinholder/cycles";
 import { ZIP_1016_RULE, RULE_LABEL, type VerifyRow } from "@/lib/coinholder/verify";
 import { proposalDecision, proposalVerifyHref } from "@/lib/coinholder/proposal-decision";
 import { formatShare, utcTime } from "@/lib/coinholder/verify-view";
@@ -118,7 +119,7 @@ export function ProposalDetail({ round, proposal, row, chain, digits, poll }: {
     <section id="verify-yourself" className={styles.verify} aria-labelledby="verify-title">
       <div className={styles.verifyHead}><div><p className={styles.eyebrow}>Source records / reproducible checks</p><h2 id="verify-title">Verify it yourself</h2></div><Link href={`/coinholders/verify?round=${round.id}`}>Check the whole round →</Link></div>
       <div className={styles.sourcesGrid}>
-        <div><h3>Counting-rule sources</h3><p>Read the specification and the administrator’s clarifications behind this calculation. <strong>FPF’s current counting rule</strong> will also be stated in its Q4 voting announcement.</p><p>FPF confirmed Q3’s Abstain was an explicit choice, not a default.</p><p className={styles.links}><a href={ZIP_1016_RULE.href} target="_blank" rel="noreferrer">ZIP 1016 ↗</a><a href={ZIP_1016_RULE.confirmedBy.href} target="_blank" rel="noreferrer">Majority · Sep 30 ↗</a><a href={ZIP_1016_RULE.participationConfirmedBy.href} target="_blank" rel="noreferrer">Participation · Oct 2 ↗</a></p></div>
+        <div><h3>Counting-rule sources</h3><p>Read the specification and FPF’s clarifications below. The <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">Q4 voting announcement ↗</a> explains <strong>FPF’s current counting rule</strong>.</p><p>FPF confirmed Q3’s Abstain was an explicit choice, not a default.</p><p className={styles.links}><a href={ZIP_1016_RULE.href} target="_blank" rel="noreferrer">ZIP 1016 ↗</a><a href={ZIP_1016_RULE.confirmedBy.href} target="_blank" rel="noreferrer">Majority · Sep 30 ↗</a><a href={ZIP_1016_RULE.participationConfirmedBy.href} target="_blank" rel="noreferrer">Participation · Oct 2 ↗</a></p></div>
         <div><h3>The tally and published outcome</h3>
           <p>{chain?.status === "ok" ? `Compared with ${chain.hostName}’s finalized summary, fetched ${utcTime(chain.fetchedAt)}.` : chain ? "The vote-chain comparison is unavailable on this visit. The figures above are OpenZcash’s recorded tally, not a fresh verification." : "Figures are OpenZcash’s copy of the historical source tally. Use the recount tools for this round to verify the ballots independently."}</p>
           {row.matchesChain !== null && <p className={styles.match} data-ok={row.matchesChain}>{row.matchesChain ? "✓ Every option matches the vote-chain summary." : "Tally mismatch: the source and this record differ. Review the round’s full comparison."}</p>}

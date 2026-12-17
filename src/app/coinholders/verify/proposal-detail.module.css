@@ -15,34 +15,38 @@
 .detail h3 { font-size: var(--type-control); font-weight: 650; line-height: 1.45; margin: 0; }
 .decision { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(375px, 1fr); gap: 28px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .chartPanel, .explanation { min-width: 0; }
+.chartPanel { container: decision-plot / inline-size; }
 .graphSub { color: var(--muted); font-size: var(--type-control); line-height: 1.5; margin: 4px 0 0; }
 .graph { margin: 0; }
 .graph svg { display: block; width: 100%; max-width: 900px; margin: 0 auto; overflow: visible; }
+/* SVG sizes are in viewBox units. A larger root font switches to wrapping HTML labels sooner. */
 .graph text { font-family: inherit; font-variant-numeric: tabular-nums; }
 .graphTotal { fill: var(--ink); font-size: 19px; font-weight: 650; }
-.graphMuted { fill: var(--muted); font-size: var(--type-body); }
-.axisLabel { fill: var(--muted); font-size: var(--type-caption); }
+.graphMuted { fill: var(--muted); font-size: 16px; }
+.axisLabel { fill: var(--muted); font-size: 13px; }
 .axis { stroke: var(--line-strong); stroke-width: 1; }
 .approve { fill: var(--vote-accept); background: var(--vote-accept); }
 .reject { fill: var(--vote-reject); background: var(--vote-reject); }
 .rejectLower { fill: var(--vote-lower); background: var(--vote-lower); }
 .abstain { fill: var(--vote-abstain); background: var(--vote-abstain); }
-.segmentLabel { fill: #161b17; font-size: var(--type-control); font-weight: 550; }
+.segmentLabel { fill: #161b17; font-size: 14px; font-weight: 550; }
 .segmentLabel[data-option="reject"] { fill: #fff; }
+/* Keep the dotted threshold visible even where it crosses the dark Reject segment. */
+.quorumHalo { stroke: #fff; stroke-width: 3.5; }
 .quorumLine { stroke: #282a26; stroke-width: 1.7; stroke-dasharray: 2 2; }
 .majorityLine { stroke: #fff; stroke-width: 2.3; stroke-dasharray: 6 4; }
 .majorityHalo { stroke: #242621; stroke-width: 3.5; stroke-dasharray: 6 4; }
 .connector { stroke: var(--dim); stroke-width: 1.1; fill: none; stroke-dasharray: 3 2; }
 .calloutBox { fill: var(--surface2); stroke: var(--line-strong); stroke-width: 1; }
 .calloutBox[data-met="true"] { fill: color-mix(in srgb, var(--pos) 5%, var(--surface)); stroke: color-mix(in srgb, var(--pos) 27%, var(--line)); }
-.calloutHeading { fill: var(--ink); font-size: var(--type-body); font-weight: 650; }
+.calloutHeading { fill: var(--ink); font-size: 16px; font-weight: 650; }
 .calloutHeading[data-met="true"] { fill: var(--pos); }
-.calloutText { fill: var(--ink); font-size: var(--type-control); }
+.calloutText { fill: var(--ink); font-size: 15px; }
 .abstainBracket, .directionalBracket { fill: none; stroke: var(--dim); stroke-width: 1.4; }
 .directionalBracket { stroke: var(--accent); }
 .annotationTitle { fill: var(--ink); font-size: 16px; font-weight: 650; }
 .annotationTitle[data-accent="true"] { fill: var(--accent-ink); }
-.annotation { fill: var(--muted); font-size: var(--type-body); }
+.annotation { fill: var(--muted); font-size: 16px; }
 .graph figcaption { font-size: var(--type-caption); line-height: 1.5; color: var(--muted); margin-top: 4px; text-align: center; }
 .mobileGraph { display: none; }
 .explanation { display: flex; flex-direction: column; gap: 17px; }
@@ -53,7 +57,7 @@
 .verdictIcon { position: absolute; left: 16px; top: 17px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--muted); color: var(--surface); font-size: 19px; }
 .verdict[data-tone="positive"] .verdictIcon { background: var(--pos); }
 .eyebrow { color: var(--muted); font-size: var(--type-label); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.tableWrap { min-width: 0; }
+.tableWrap { container: decision-table / inline-size; min-width: 0; }
 .detail .tally { width: 100%; font-size: var(--type-control); line-height: 1.45; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .detail .tally caption { text-align: left; font-size: 16px; font-weight: 650; margin-bottom: 7px; }
 .tally caption small { color: var(--muted); font-size: var(--type-label); font-weight: 400; margin-left: 6px; }
@@ -95,7 +99,7 @@
 .reproduce { margin-top: 18px; }
 .reproduce summary { cursor: pointer; font-size: var(--type-detail); }
 .neighbors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 20px 0; }
-.neighbors a { display: flex; flex-direction: column; gap: 7px; padding: 14px 0; font-size: var(--type-control); color: var(--ink); }
+.neighbors a { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 7px; padding: 14px 0; font-size: var(--type-control); color: var(--ink); }
 .neighbors a:last-child { text-align: right; }
 .neighbors small { color: var(--muted); }
 .empty { margin: 32px 0; line-height: 1.7; color: var(--muted); }
@@ -105,7 +109,7 @@
   .arithmetic ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container coinholders (max-width: 920px) {
-  .decision { grid-template-columns: 1fr; gap: 24px; }
+  .decision { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .graph svg { max-width: 810px; }
   .reading > div { gap: 18px; }
 }
@@ -117,20 +121,6 @@
   .lede a { display: block; margin: 5px 0 0; }
   .decision, .arithmetic, .reading, .verify, .context { padding: 18px 14px; }
   .detail h2 { font-size: 19px; }
-  .graph .wideGraph { display: none; }
-  .mobileGraph { display: block; }
-  .mobileTotal { margin: 20px 0 8px; text-align: center; }
-  .mobileTotal span { display: block; color: var(--muted); font-size: var(--type-detail); }
-  .mobileTotal strong { display: block; margin-top: 4px; font-size: 23px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .mobileGraph .annotation { font-size: var(--type-body); }
-  .mobileGraph .annotationTitle { font-size: 16px; }
-  .mobileTests { display: grid; gap: 10px; margin-bottom: 12px; }
-  .mobileTests > div { display: grid; gap: 5px; padding: 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; }
-  .mobileTests strong { display: flex; align-items: center; gap: 7px; font-size: var(--type-detail); }
-  .mobileTests b { font-size: var(--type-body); font-variant-numeric: tabular-nums; }
-  .mobileTests span { color: var(--muted); font-size: var(--type-detail); line-height: 1.5; }
-  .quorumKey, .majorityKey { display: inline-block; width: 18px; border-top: 2px dotted var(--ink); }
-  .majorityKey { border-top-style: dashed; }
   .verdict { padding-left: 45px; }
   .verdictIcon { left: 12px; }
   .verdict p { font-size: var(--type-detail); }
@@ -147,7 +137,40 @@
   .downloads span { flex-basis: 100%; }
 }
 
-@container coinholders (max-width: 320px) {
-  .detail .optionTotals th, .detail .optionTotals td { padding: 8px 2px; }
-  .detail .optionTotals { font-size: var(--type-caption); }
+/* The graph may occupy just half of a desktop page beside the tally. */
+@container decision-plot (max-width: 42rem) {
+  .graph .wideGraph { display: none; }
+  .mobileGraph { display: block; }
+  .mobileTotal { margin: 20px 0 8px; text-align: center; }
+  .mobileTotal span { display: block; color: var(--muted); font-size: var(--type-detail); }
+  .mobileTotal strong { display: block; margin-top: 4px; font-size: 23px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .compactPlot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: center; max-width: 440px; margin: 0 auto 14px; }
+  .compactLabels { display: grid; gap: clamp(16px, 10cqi, 52px); font-size: var(--type-detail); line-height: 1.45; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--muted); }
+  .compactLabels strong, .compactLabels span { display: block; }
+  .compactLabels strong { font-weight: 600; color: var(--ink); }
+  .compactLabels strong + span { margin-block: 3px; color: var(--ink); }
+  .compactLabels > :last-child strong { color: var(--accent-ink); }
+  .mobileTests { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px; margin-bottom: 12px; }
+  .mobileTests > div { display: grid; align-content: start; gap: 5px; padding: 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; }
+  .mobileTests strong { display: flex; align-items: center; gap: 7px; font-size: var(--type-detail); }
+  .mobileTests b { font-size: var(--type-body); font-variant-numeric: tabular-nums; }
+  .mobileTests span { color: var(--muted); font-size: var(--type-detail); line-height: 1.5; }
+  .quorumKey, .majorityKey { display: inline-block; flex: none; width: 18px; border-top: 2px dotted var(--ink); }
+  .majorityKey { border-top-style: dashed; }
+}
+
+/* Keep option names separate from the three numeric columns on narrow phones.
+   Preserve the original column headers and full ZEC precision. */
+@container decision-table (max-width: 22rem) {
+  .detail .optionTotals, .optionTotals :is(caption, thead, tbody, tfoot) { display: block; }
+  .optionTotals tr { display: grid; grid-template-columns: 1.55fr 1fr 1.05fr; align-items: center; border-bottom: 1px solid var(--line); }
+  .optionTotals thead { background: var(--surface2); }
+  .detail .optionTotals :is(th, td) { border: 0; padding: 5px 2px; font-size: var(--type-caption); }
+  .detail .optionTotals thead th { font-size: var(--type-label); }
+  .optionTotals th:first-child { grid-column: 1 / -1; }
+  .optionTotals thead th:first-child { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .detail .optionTotals tbody th { font-weight: 600; padding: 9px 0 0; }
+  .detail .optionTotals :is(td:first-of-type, thead th:nth-child(2)) { text-align: left; }
+  .detail .keyNumbers th { width: auto; }
+  .detail .keyNumbers :is(th, td) { padding: 7px 4px; }
 }

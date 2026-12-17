@@ -94,7 +94,8 @@
   font-size: 16px;
   letter-spacing: 0;
   color: var(--muted);
-  white-space: nowrap;
+  max-width: 100%;
+  text-wrap: balance;
 }
 .statSub {
   align-self: start;
@@ -206,6 +207,20 @@
   padding: 18px 24px 20px;
   border-top: 1px solid var(--line);
 }
+.shareHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-bottom: 14px;
+}
+.shareHeading .cardTitle { margin: 0; }
+.shareHeading > a { color: var(--accent-ink); font-size: var(--type-detail); }
+.shareHeading a { display: inline-flex; align-items: center; min-height: 32px; }
+.shareHeading a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.shareHeading a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+.card .panelNote,
 .panelNote {
   margin: 14px 0 0;
   font-size: var(--type-detail);
@@ -217,15 +232,17 @@
 }
 
 /* ---------- Round selector: every round is a link, so each has its own address ----------
-   Wide: every tab in one row. Medium: rows of three. Narrow: one strip that
-   scrolls sideways, with the selected tab kept in view (round-tabs.tsx). */
+   A narrower strip scrolls sideways with the active round kept in view. */
 /* A compact segmented control: one row, the selected round raised on a quiet track. */
 .tabs {
   display: flex;
   align-items: center;
   gap: 2px;
   width: fit-content;
+  min-width: 0;
   max-width: 100%;
+  scroll-padding-inline: 24px;
+  overscroll-behavior-inline: contain;
   margin: 0 0 20px;
   padding: 4px;
   border-radius: 11px;
@@ -238,6 +255,10 @@
   display: none;
 }
 .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
   flex: 0 0 auto;
   padding: 7px 14px;
   border-radius: 8px;
@@ -1498,6 +1519,24 @@
 /* Four figures need about 240px each; below that the strip goes two by two. */
 /* Mid widths: outcome buttons on one line, search and sort together below; the all-rounds bar puts search on its own line. */
 @container coinholders (max-width: 820px) {
+  .row,
+  .row[data-amount] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .row > .vote {
+    grid-column: 1 / -1;
+  }
+  .rowLinks {
+    grid-column: 1 / -1;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    gap: 0 14px;
+  }
+  .rowLinks a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
   .boardControls > .segmented {
     flex-basis: 100%;
   }
@@ -1519,6 +1558,9 @@
 }
 /* Phones: a touch smaller, so a figure and its unit ("$8.39M of $9.01M") share one line in a half-width cell. */
 @container coinholders (max-width: 350px) {
+  .stats .statLabel { letter-spacing: .02em; overflow-wrap: anywhere; }
+  .stats .statSub { overflow-wrap: anywhere; }
+  .stats .stat .statUnit { margin-left: 0; display: block; margin-top: 4px; line-height: 1.25; }
   .card > .mini :is(th, td) { padding-inline: 2px; font-size: var(--type-detail); }
   .card > .mini thead th { font-size: var(--type-label); letter-spacing: normal; text-transform: none; }
   .card > .mini tbody th { white-space: normal; }
@@ -1529,7 +1571,8 @@
     padding-right: 10px;
   }
   .stats .statValue {
-    font-size: 22px;
+    min-width: 0;
+    font-size: clamp(19px, 6.7cqi, 22px);
   }
   .stats .statUnit {
     margin-left: 0.25em;
@@ -1545,18 +1588,19 @@
   .stats:not(.schedule) > .stat:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+  .tabs .tab { min-height: 40px; padding-inline: 12px; }
   .tabs[data-more-end] {
-    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
   }
   .tabs[data-more-start] {
-    mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 20px), transparent);
   }
   .tabs[data-more-start][data-more-end] {
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 36px,
-      #000 calc(100% - 36px),
+      #000 20px,
+      #000 calc(100% - 20px),
       transparent
     );
   }
@@ -1608,19 +1652,6 @@
 @media (max-width: 900px) {
   .facts {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .row,
-  .row[data-amount] {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .vote {
-    grid-column: 1 / -1;
-  }
-  .rowLinks {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 14px;
   }
   .flow {
     grid-template-columns: minmax(0, 1fr);
@@ -1697,7 +1728,7 @@
   }
   .bars,
   .valueBars {
-    grid-template-columns: 72px minmax(0, 1fr) max-content;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
     column-gap: 10px;
   }
   .barValue strong {
@@ -1726,7 +1757,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tab,
+  .tabs .tab,
   .segment,
   .panel {
     transition: none;

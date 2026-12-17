@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useTransition, type ReactNode } from "react";
 import { SourceRefresh } from "@/components/source-refresh";
 import { CoinholderCastVolume } from "@/components/coinholder-analytics/coinholder-activity";
 import { CoinholderChartHelp } from "@/components/coinholder-analytics/coinholder-chart-help";
@@ -25,7 +25,7 @@ const panels = {
 
 function Pending({ chart, renewal }: { chart: keyof typeof panels; renewal?: boolean }) {
   const [index, title, description] = panels[chart];
-  return <section className="coin-panel" aria-label={title}>
+  return <section className="coin-panel coin-panel--pending" aria-label={title}>
     <header className="coin-series-heading"><div><span className="coin-chart-index">{index}</span><h2>{title}</h2><p>{description}</p></div></header>
     <CoinholderChartHelp chart={chart} />
     <p className="coin-pending">{renewal ? "The FPF renewal only offers Accept and Reject." : "Awaiting final ZEC weights"}</p>
@@ -34,16 +34,27 @@ function Pending({ chart, renewal }: { chart: keyof typeof panels; renewal?: boo
 
 export function Q4Dashboard({ data, navigation }: { data: Q4Activity; navigation: ReactNode }) {
   const { open, parts, rows, history, activity } = data;
-  const [selectedBallot, onSelectBallot] = useState<number | null>(null);
+  const proposal = useSearchParams().get("proposal")?.toLowerCase();
+  const selected = Q4_QUESTIONS.find(q => String(q.issue ?? "fpf") === proposal);
+  const selectedBallot = selected ? selected.issue ?? 0 : null;
+  function onSelectBallot(ballot: number | null) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("round", "q4-2026");
+    if (ballot === null) url.searchParams.delete("proposal");
+    else url.searchParams.set("proposal", ballot === 0 ? "fpf" : String(ballot));
+    window.history.replaceState(null, "", url);
+  }
   const [refreshing, start] = useTransition();
   const router = useRouter();
   const selection = { selectedBallot, onSelectBallot };
-  const selected = Q4_QUESTIONS.find(q => (q.issue ?? 0) === selectedBallot);
   const renewal = selectedBallot === 0;
   const final = rows.flatMap(row => row.options ? [{ ...row, options: row.options }] : []);
   const complete = final.length === rows.length;
   const comparable = final.filter(row => !row.twoOptions);
   const showPatterns = !renewal && comparable.length === rows.length - 1;
+  // Report the earlier read so the combined view never claims fresher data than either source.
+  const checked = parts.length && parts.every(part => part.status === "current" && part.fetchedAt)
+    ? parts.map(part => part.fetchedAt!).sort()[0] : null;
   const status = open ? "Voting open" : complete ? "Chain tally" : "Awaiting tally";
   return <div className="coinholder-analytics"><div className="coin-workspace">
     <SourceRefresh pauseWhileTyping={false} />
@@ -54,7 +65,12 @@ export function Q4Dashboard({ data, navigation }: { data: Q4Activity; navigation
         <button type="button" className="coin-refresh" disabled={refreshing} onClick={() => start(() => router.refresh())} aria-label="Refresh Coinholder sources" title="Refresh sources">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" /><path d="M6 7a7 7 0 0 1 12-1l2 2M4 16l2 2a7 7 0 0 0 12-1" /></svg>
         </button>
-        <small role="status">{refreshing ? "Checking sources…" : "Checks every minute"}</small>
+        <small role="status">
+          {refreshing ? "Checking sources…" : <>
+            {checked && <time dateTime={checked} title="Last check across both ballots">{checked.slice(11, 16)} UTC</time>}
+            Checks every minute
+          </>}
+        </small>
       </div>
     </header>
     {parts.some(part => part.status !== "current") && <p className="coin-warning" role="status">
@@ -66,11 +82,11 @@ export function Q4Dashboard({ data, navigation }: { data: Q4Activity; navigation
           <option value="all">All {rows.length} proposals</option>
           {rows.map(row => <option key={row.ballot} value={row.ballot}>{row.twoOptions ? "FPF" : `#${row.ballot}`} · {row.title}</option>)}
         </select></label>
-        {open ? <Link className="coin-verify-link" href={selected ? q4ResultHref(selected) : cycleHref("results")}>{selected ? "View proposal counts" : "View all counts"} ↗</Link>
+        {open ? <Link className="coin-verify-link" href={selected ? q4ResultHref(selected) : cycleHref("results")}>{selected ? "Counts" : "All counts"} <span aria-hidden="true">→</span></Link>
           : <Link className="coin-verify-link" href={ACTIVE_CYCLE.href}>View proposals ↗</Link>}
-        <p className="coin-live-note">One vote can produce several encrypted shares. Share counts tell us neither the number of voters nor the ZEC behind each option.{" "}
-          {open ? "ZEC weights stay private until the final tally." : "The chain tally is separate from FPF’s published decisions."}</p>
       </div>
+      <p className="coin-live-note">One vote can produce several shares. Share counts don’t tell us how many people voted.{" "}
+        {open ? "ZEC weights stay private until the final tally." : "The chain tally is separate from FPF’s published decisions."}</p>
       <CoinholderCastVolume activity={activity} selectedBallot={selectedBallot} live />
       <CoinholderRevealsChart history={history} selectedBallot={selectedBallot} twoOptions={renewal}>
         <ActivityChart parts={parts} open={open} {...selection} />
@@ -91,13 +107,13 @@ export function Q4Dashboard({ data, navigation }: { data: Q4Activity; navigation
         <details>
           <summary>Source details</summary>
           <dl>
-            <div><dt>Voting closes</dt><dd>December 29, 2026 · 20:00 UTC</dd></div>
+            <div><dt>{open ? "Voting closes" : "Voting closed"}</dt><dd>December 29, 2026 · 20:00 UTC</dd></div>
             <div><dt>Snapshot block</dt><dd>3,685,010 · Zcash mainnet</dd></div>
             <div><dt>Casts indexed</dt><dd>{activity?.fetchedAt ?? "Pending"}</dd></div>
             <div><dt>Reveals indexed</dt><dd>{history?.fetchedAt ?? "Pending"}</dd></div>
           </dl>
           {parts.map(part => <PartSource key={part.part} source={part} />)}
-          <p>Complete both ballots in your wallet. The FPF renewal has two options and is excluded from comparisons of four-option tallies.</p>
+          <p>{open && "Complete both ballots in your wallet. "}The FPF renewal has two options and is excluded from comparisons of four-option tallies.</p>
         </details>
       </div>
     </footer>

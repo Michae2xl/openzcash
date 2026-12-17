@@ -1,4 +1,4 @@
-/* Historical voting analytics, isolated from the OpenZcash shell and other pages. */
+/* Live and historical voting analytics, isolated from the OpenZcash shell and other pages. */
 .coinholder-analytics {
   --coin-shadow: color-mix(in srgb, var(--ink) 10%, transparent);
   container: coinholder-analytics / inline-size;
@@ -15,48 +15,86 @@
 .coinholder-analytics a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .coinholder-analytics :where(button, select, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .coinholder-analytics .coin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-/* coinholder */
+.coinholder-analytics .coin-source-control time::after { content: " · "; }
 .coinholder-analytics .coin-workspace { --coin-accept: var(--pos); --coin-reject: var(--neg); --coin-lower: var(--accent); --coin-abstain: var(--dim); }
 .coinholder-analytics .coin-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 10px 0 28px; }
-.coinholder-analytics .coin-header[data-embedded] { align-items: flex-start; padding: 0 0 22px; }
+.coinholder-analytics .coin-header[data-embedded] { align-items: center; padding: 0 0 10px; }
 .coinholder-analytics .coin-header[data-embedded] nav { margin: 0; }
 .coinholder-analytics .coin-header h1 { font-size: 34px; line-height: 1.25; letter-spacing: -.045em; margin-top: 3px; }
 .coinholder-analytics .coin-header > div > p:last-child { color: var(--muted); font-size: var(--type-control); margin-top: 7px; }
 .coinholder-analytics .coin-header > div > p > span { margin: 0 8px; color: var(--dim); }
-.coinholder-analytics .coin-source-control { display: grid; grid-template-columns: auto 36px; gap: 0 6px; align-items: center; justify-items: end; }
-.coinholder-analytics .coin-source-control > small { grid-column: 1 / -1; color: var(--muted); font-size: var(--type-caption); }
+.coinholder-analytics .coin-source-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 42px;
+  gap: 0 12px;
+  align-items: center;
+}
+.coinholder-analytics .coin-source-control > small {
+  grid-area: 1 / 2;
+  color: var(--muted);
+  font-size: var(--type-detail);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-wrap: pretty;
+}
 .coinholder-analytics .coin-badge { display: inline-flex; width: fit-content; align-items: center; white-space: nowrap; border-radius: 20px; padding: 4px 10px; font-size: var(--type-caption); font-weight: 600; line-height: 1.5; }
 .coinholder-analytics .coin-badge--final, .coinholder-analytics .coin-badge--approved { background: var(--pos-soft); color: var(--pos); }
 .coinholder-analytics .coin-badge--final::before { content: ""; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: currentColor; }
 .coinholder-analytics .coin-badge--rejected { background: var(--neg-soft); color: var(--neg); }
-.coinholder-analytics .coin-refresh { display: grid; place-items: center; width: 36px; min-height: 44px; color: var(--muted); cursor: pointer; }
-.coinholder-analytics .coin-refresh:hover { color: var(--accent-ink); }
+.coinholder-analytics .coin-refresh {
+  grid-area: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.coinholder-analytics .coin-refresh:hover { color: var(--accent-ink); border-color: var(--line-strong); }
 .coinholder-analytics .coin-analysis-grid { scroll-margin-top: 100px; display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 24px; align-items: start; }
 .coinholder-analytics .coin-chart-stack { display: grid; gap: 24px; min-width: 0; }
-.coinholder-analytics .coin-shared-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; justify-content: space-between; }
-.coinholder-analytics .coin-shared-controls > label:first-child { display: grid; gap: 5px; flex: 1; min-width: 180px; }
+.coinholder-analytics .coin-shared-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding-block: 8px;
+  background: var(--bg);
+}
+.coinholder-analytics .coin-shared-controls > label:first-child { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+@media (min-height: 600px) {
+  /* Keep the shared proposal filter accessible beneath the workspace header. */
+  .coinholder-analytics .coin-shared-controls {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    z-index: 5;
+  }
+  .coinholder-analytics .coin-panel { scroll-margin-block-start: calc(128px + env(safe-area-inset-top, 0px)); }
+}
 .coinholder-analytics .coin-shared-controls > label > span { font-size: var(--type-label); color: var(--muted); }
-.coinholder-analytics .coin-shared-controls select { width: 100%; min-height: 40px; border: 0; border-radius: 6px; background: var(--surface); color: var(--ink); padding: 9px 28px 9px 12px; font-size: var(--type-field); text-overflow: ellipsis; }
+.coinholder-analytics .coin-shared-controls select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--ink); padding: 9px 26px 9px 12px; font-size: var(--type-field); text-overflow: ellipsis; }
 .coinholder-analytics .coin-shared-controls .coin-hour-picker { width: 100%; margin: 0; }
 .coinholder-analytics .coin-cast-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 20px; }
 .coinholder-analytics .coin-cast-controls .coin-hour-picker { flex: 1; min-width: 220px; margin: 0; }
-.coinholder-analytics .coin-series-heading { display: flex; align-items: start; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
-.coinholder-analytics .coin-series-heading > div:first-child { display: grid; grid-template-columns: 22px 1fr; gap: 2px 6px; align-items: center; }
+.coinholder-analytics .coin-series-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.coinholder-analytics .coin-series-heading > div:first-child { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 6px; min-width: 0; align-items: center; }
 .coinholder-analytics .coin-chart-index { color: var(--accent-ink); font-size: var(--type-caption); font-family: var(--font-geist); font-variant-numeric: tabular-nums; font-weight: 550; }
 .coinholder-analytics .coin-series-heading p { grid-column: 2; font-size: var(--type-caption); color: var(--muted); line-height: 1.5; }
 .coinholder-analytics .coin-series-metric { text-align: right; flex-shrink: 0; }
 .coinholder-analytics .coin-series-metric strong { display: block; font-size: 25px; line-height: 1.2; font-weight: 550; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .coinholder-analytics .coin-series-metric > span { display: block; font-size: var(--type-label); color: var(--muted); margin-top: 4px; }
-.coinholder-analytics .coin-panel { background: var(--surface); border-radius: 10px; padding: 24px; min-width: 0; }
+.coinholder-analytics .coin-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; min-width: 0; }
 .coinholder-analytics .coin-panel h2 { font-size: 17px; line-height: 1.4; letter-spacing: -.025em; }
 .coinholder-analytics .coin-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .coinholder-analytics .coin-panel-heading p { color: var(--muted); font-size: var(--type-caption); margin-top: 3px; }
-.coinholder-analytics .coin-segmented { display: inline-flex; gap: 3px; padding: 3px; background: var(--surface2); border-radius: 7px; flex-shrink: 0; }
+.coinholder-analytics .coin-segmented { display: inline-flex; max-width: 100%; gap: 3px; padding: 3px; background: var(--surface2); border-radius: 8px; border: 1px solid var(--line); }
 .coinholder-analytics .coin-segmented button { min-height: 34px; padding: 6px 11px; border-radius: 5px; font-size: var(--type-caption); color: var(--muted); cursor: pointer; }
 .coinholder-analytics .coin-segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px var(--coin-shadow); }
 .coinholder-analytics .coin-hour-picker select { min-height: 38px; width: 100%; padding: 7px 26px 7px 10px; border: 0; background: var(--surface2); border-radius: 5px; color: var(--muted); font-size: var(--type-field); text-overflow: ellipsis; }
 .coinholder-analytics .coin-hour-picker { display: flex; gap: 14px; align-items: center; font-size: var(--type-caption); color: var(--muted); margin-bottom: 16px; }
-.coinholder-analytics .coin-hour-picker select { width: auto; flex: 1; }
+.coinholder-analytics .coin-hour-picker select { width: auto; min-width: 0; flex: 1; }
 .coinholder-analytics .coin-chart { margin: 0; }
 .coinholder-analytics .coin-chart-plot { position: relative; }
 .coinholder-analytics .coin-axis-overlay { position: absolute; inset: 0; pointer-events: none; color: var(--muted); font-family: var(--font-geist); font-size: var(--type-detail); font-weight: 500; line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; }
@@ -86,7 +124,7 @@
 .coinholder-analytics .coin-data-scroll th, .coinholder-analytics .coin-data-scroll td { text-align: right; padding: 6px 10px; }
 .coinholder-analytics .coin-data-scroll th:first-child, .coinholder-analytics .coin-data-scroll td:first-child { text-align: left; }
 .coinholder-analytics .coin-microcopy { color: var(--muted); font-size: var(--type-label); line-height: 1.7; margin-top: 12px !important; }
-.coinholder-analytics .coin-chart-empty { display: grid; align-content: center; justify-items: center; text-align: center; gap: 8px; min-height: 260px; color: var(--muted); font-size: var(--type-detail); padding: 30px; }
+.coinholder-analytics .coin-chart-empty { display: grid; align-content: center; justify-items: center; text-align: center; gap: 8px; min-height: 128px; color: var(--muted); font-size: var(--type-detail); padding: 30px; }
 .coinholder-analytics .coin-chart-empty strong { font-size: var(--type-body); color: var(--muted); }
 .coinholder-analytics .coin-key-accept, .coinholder-analytics .coin-key-reject, .coinholder-analytics .coin-key-lower, .coinholder-analytics .coin-key-abstain { display: inline-flex; align-items: center; gap: 6px; }
 .coinholder-analytics .coin-key-accept::before, .coinholder-analytics .coin-key-reject::before, .coinholder-analytics .coin-key-lower::before, .coinholder-analytics .coin-key-abstain::before { content: ""; width: 5px; height: 5px; border-radius: 2px; background: var(--coin-key); flex-shrink: 0; }
@@ -115,7 +153,7 @@
 .coinholder-analytics .coin-chart-tooltip.coin-reveal-tooltip { width: 240px; max-width: calc(100% - 16px); gap: 5px; }
 .coinholder-analytics .coin-reveal-tooltip dl { display: grid; gap: 6px; margin: 5px 0; font-size: var(--type-label); }
 .coinholder-analytics .coin-reveal-tooltip dl > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.coinholder-analytics .coin-reveal-tooltip dt { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+.coinholder-analytics .coin-reveal-tooltip dt { display: flex; min-width: 0; overflow-wrap: anywhere; align-items: center; gap: 5px; color: var(--muted); }
 .coinholder-analytics .coin-reveal-tooltip dd { margin: 0; white-space: nowrap; }
 .coinholder-analytics .coin-reveal-tooltip strong small { font-size: var(--type-label); font-weight: 400; color: var(--muted); }
 .coinholder-analytics .coin-reveal-swatch { display: block; width: 5px; height: 5px; flex: none; background: currentColor; border-radius: 2px; }
@@ -128,13 +166,11 @@
 }
 @media (max-width: 600px) {
   .coinholder-analytics .coin-chart-stack { gap: 18px; }
-  .coinholder-analytics .coin-shared-controls > label:first-child { width: 100%; flex-basis: 100%; }
   .coinholder-analytics .coin-shared-controls select { font-size: var(--type-field); min-height: 44px; }
   .coinholder-analytics .coin-series-heading { gap: 10px; }.coinholder-analytics .coin-series-heading p { font-size: var(--type-label); }
   .coinholder-analytics .coin-series-metric strong { font-size: 21px; }.coinholder-analytics .coin-series-metric > span { font-size: var(--type-label); }
   .coinholder-analytics .coin-header { gap: 14px; padding: 0 0 22px; }.coinholder-analytics .coin-header h1 { font-size: 29px; }
   .coinholder-analytics .coin-header > div > p:last-child { max-width: 180px; font-size: var(--type-caption); }.coinholder-analytics .coin-header > div > p > span { margin: 0 3px; }
-  .coinholder-analytics .coin-source-control > small { font-size: var(--type-label); max-width: 120px; text-align: right; }
   .coinholder-analytics .coin-panel { padding: 18px; }
   .coinholder-analytics .coin-panel-heading { flex-wrap: wrap; gap: 12px; }.coinholder-analytics .coin-panel h2 { font-size: 16px; }
   .coinholder-analytics .coin-segmented button { min-height: 40px; }
@@ -145,9 +181,6 @@
   .coinholder-analytics .coin-hour-picker { display: block; }.coinholder-analytics .coin-hour-picker select { display: block; width: 100% !important; margin-top: 5px; }
   .coinholder-analytics .coin-provenance dl > div { grid-template-columns: 1fr; gap: 2px; }
 }
-@media (max-width: 400px) {
-}
-
 /* coinholder-share-weight */
 .coinholder-analytics .coin-share-weight-panel .coin-series-heading { margin-bottom: 16px; }
 .coinholder-analytics .coin-share-weight-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 14px; }
@@ -193,7 +226,7 @@
 .coinholder-analytics .coin-share-weight-details > div { display: flex; flex-wrap: wrap; gap: 12px 20px; }
 .coinholder-analytics .coin-share-weight-details a { color: var(--accent-ink); }
 .coinholder-analytics .coin-share-weight-unavailable { color: var(--muted); font-size: var(--type-detail); padding: 20px 0; }
-@media (max-width: 600px) {
+@container coinholder-analytics (max-width: 760px) {
   .coinholder-analytics .coin-share-weight-scroll--selected { max-height: none; }
   .coinholder-analytics .coin-share-weight-toolbar { align-items: flex-start; gap: 10px; }
   .coinholder-analytics .coin-share-weight-toolbar .coin-segmented { flex-wrap: wrap; }
@@ -255,7 +288,7 @@
 .coinholder-analytics .coin-margin-details dt { font-size: var(--type-caption); color: var(--muted); }
 .coinholder-analytics .coin-margin-details dd { margin: 3px 0 0; color: var(--ink); font-size: var(--type-detail); }
 .coinholder-analytics .coin-margin-empty { padding: 25px 0; color: var(--muted); font-size: var(--type-detail); }
-@media (max-width: 600px) {
+@container coinholder-analytics (max-width: 680px) {
   .coinholder-analytics .coin-margin-panel .coin-series-heading { gap: 10px; flex-wrap: wrap; }
   .coinholder-analytics .coin-margin-sort { margin-left: 28px; }
   .coinholder-analytics .coin-margin-scroll { max-width: 100%; overflow-x: hidden; }
@@ -308,7 +341,7 @@
 .coinholder-analytics .coin-heatmap-caption { color: var(--muted); font-size: var(--type-caption); line-height: 1.6; margin: 8px 0 0 !important; }
 .coinholder-analytics .coin-heatmap-unavailable { color: var(--muted); font-size: var(--type-detail); padding: 20px 0; }
 .coinholder-analytics .coin-heatmap-unavailable strong { display: block; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
-@media (max-width: 600px) {
+@container coinholder-analytics (max-width: 620px) {
   .coinholder-analytics .coin-heatmap-toolbar { align-items: flex-start; gap: 10px; }
   .coinholder-analytics .coin-heatmap-toolbar .coin-segmented { flex-wrap: wrap; }
   .coinholder-analytics .coin-heatmap-toolbar .coin-segmented button { padding-left: 9px; padding-right: 9px; }
@@ -339,15 +372,11 @@
 .coinholder-analytics .coin-header h1 { margin: 0; font-size: 28px; font-weight: 400; letter-spacing: -.01em; }
 .coinholder-analytics .coin-header { padding-top: 0; }
 .coinholder-analytics .coin-header > div > p:last-child { font-size: var(--type-body); line-height: 1.55; }
-.coinholder-analytics .coin-panel { border-radius: 12px; }
 .coinholder-analytics .coin-panel h2 { font-weight: 500; letter-spacing: -.01em; }
-.coinholder-analytics .coin-source-control > small { font-size: var(--type-detail); }
 .coinholder-analytics .coin-series-heading p { font-size: var(--type-detail); }
 .coinholder-analytics .coin-series-metric > span { font-size: var(--type-caption); }
 .coinholder-analytics .coin-chart-help-toggle { font-size: var(--type-detail); }
 .coinholder-analytics .coin-verify-link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; font-size: var(--type-detail); }
-.coinholder-analytics .coin-shared-controls { align-items: center; }
-.coinholder-analytics .coin-shared-controls > label:first-child { max-width: 640px; }
 .coinholder-analytics .coin-provenance { font-size: var(--type-detail); }
 .coinholder-analytics .coin-provenance summary { padding-bottom: 8px; }
 .coinholder-analytics .coin-provenance details p { margin-top: 12px; }
@@ -356,9 +385,16 @@
   .coinholder-analytics .coin-header { align-items: flex-start; gap: 14px; }
   .coinholder-analytics .coin-header h1 { font-size: 25px; }
   .coinholder-analytics .coin-header > div > p:last-child { font-size: var(--type-detail); }
-  .coinholder-analytics .coin-source-control > small { max-width: 122px; font-size: var(--type-caption); text-align: right; }
+  .coinholder-analytics .coin-header[data-embedded] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: 2px; }
+  .coinholder-analytics .coin-header[data-embedded] nav { width: 100%; }
+  .coinholder-analytics .coin-header[data-embedded] nav > a { flex: 1 1 0; }
+  .coinholder-analytics .coin-source-control { gap: 0 8px; }
+  .coinholder-analytics .coin-source-control > small { font-size: var(--type-caption); }
+  .coinholder-analytics .coin-source-control time { display: block; }
+  .coinholder-analytics .coin-source-control time::after { content: none; }
+  .coinholder-analytics .coin-verify-link { max-width: 112px; line-height: 1.3; text-align: right; }
   .coinholder-analytics .coin-panel { padding: 18px; }
-  .coinholder-analytics .coin-shared-controls { gap: 4px; }
+  .coinholder-analytics .coin-shared-controls { gap: 12px; }
   .coinholder-analytics .coin-verify-link { margin-left: auto; }
 }
 
@@ -430,6 +466,69 @@
   .coinholder-analytics .coin-match-bands text { font-size: 13px; }
 }
 
-.coinholder-analytics .coin-live-note { flex: 1 0 100%; line-height: 1.55; font-size: var(--type-detail); color: var(--muted); }
+.coinholder-analytics .coin-live-note { margin-top: -16px; line-height: 1.55; text-wrap: pretty; font-size: var(--type-detail); color: var(--muted); }
+.coinholder-analytics .coin-panel--pending {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+}
+.coinholder-analytics .coin-panel--pending .coin-series-heading { margin: 0; }
+.coinholder-analytics .coin-panel--pending .coin-chart-help { grid-column: 1 / -1; margin: 8px 0 0 28px; }
+.coinholder-analytics .coin-panel--pending .coin-pending {
+  grid-area: 1 / 2;
+  padding: 0;
+  text-align: right;
+  text-wrap: balance;
+}
+.coinholder-analytics .coin-panel--pending .coin-pending::before {
+  content: "";
+  display: inline-block;
+  margin-right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  vertical-align: 1px;
+}
+.coinholder-analytics :is(.coin-share-weight-scroll, .coin-margin-scroll, .coin-heatmap-scroll) { scroll-padding-block: 50px 8px; }
+.coinholder-analytics .coin-heatmap-scroll { scroll-padding-inline-start: 224px; }
+.coinholder-analytics :is(.coin-share-weight-proposal, .coin-heatmap-proposal, .coin-margin-row):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.coinholder-analytics .coin-panel :where(summary, button, select, a, [tabindex]):focus-visible { scroll-margin-bottom: calc(18px + var(--tabbar-space, 56px)); }
+.coinholder-analytics .coin-shared-controls select:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@container coinholder-analytics (max-width: 620px) {
+  .coinholder-analytics .coin-panel--pending { display: flex; flex-direction: column; align-items: stretch; }
+  .coinholder-analytics .coin-panel--pending .coin-pending { order: 1; margin: 10px 0 0 28px; text-align: left; }
+  .coinholder-analytics .coin-panel--pending .coin-chart-help { order: 2; margin-top: 4px; }
+  .coinholder-analytics .coin-series-heading { flex-wrap: wrap; gap: 8px; }
+  .coinholder-analytics .coin-series-metric { margin-left: auto; }
+  .coinholder-analytics .coin-share-weight-table td strong { white-space: normal; overflow-wrap: anywhere; }
+  .coinholder-analytics .coin-heatmap-scroll { scroll-padding-inline-start: 154px; }
+  .coinholder-analytics .coin-heatmap-legend { max-width: 100%; flex-wrap: wrap; }
+  .coinholder-analytics .coin-share-weight-proposal > span:last-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+}
+@container coinholder-analytics (max-width: 360px) {
+  .coinholder-analytics .coin-panel { padding: 16px 14px; }
+  .coinholder-analytics :is(.coin-share-weight-toolbar, .coin-heatmap-toolbar) .coin-segmented {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coinholder-analytics .coin-margin-grid { grid-template-columns: 1fr auto auto; column-gap: 8px; }
+  .coinholder-analytics .coin-margin-row { padding-inline: 3px; }
+  .coinholder-analytics .coin-reveal-tooltip dl > div { gap: 5px; }
+  .coinholder-analytics .coin-reveal-tooltip dd { white-space: normal; text-align: right; }
+  .coinholder-analytics .coin-shared-controls { gap: 8px; }
+  .coinholder-analytics .coin-shared-controls select { padding-inline: 8px 4px; }
+  .coinholder-analytics .coin-source-control time { display: none; }
+}
+@media (hover: hover) {
+  .coinholder-analytics .coin-segmented button:not([aria-pressed="true"], :disabled):hover { color: var(--ink); background: var(--surface); }
+}
+
 .coinholder-analytics .coin-pending { padding-block: 20px 8px; font-size: var(--type-detail); color: var(--muted); text-align: center; }
 .coinholder-analytics .coin-cast-controls button:disabled { cursor: default; opacity: .65; }

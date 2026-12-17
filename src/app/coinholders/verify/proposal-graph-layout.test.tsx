@@ -45,6 +45,30 @@ describe("proposal graph label placement", () => {
     expect(html).toContain(`y="${y(accept.start + accept.size)}" width="206" height="${560 * accept.size}"`);
   });
 
+  it("keeps the totals for proposal 33 readable outside the compact SVG", () => {
+    const row = verifyRound(q3).rows.find(r => r.id === "33")!;
+    const data = proposalDecision(q3, row)!;
+    const html = renderToStaticMarkup(<ProposalGraph data={data} digits={3} />);
+    const compact = html.split('id="mobile-graph-title"')[1];
+    const [plot, labels] = compact.split("</svg>");
+    expect(plot).not.toContain("Directional vote");
+    expect(labels).toContain("<strong>Directional vote</strong>");
+    expect(labels).toContain("2,178,829.63 ZEC");
+    expect(labels).toContain("474.25 ZEC");
+    expect(html).toContain("2,179,303.88 ZEC");
+    expect(labels).toContain("Accept + Rejects");
+  });
+
+  it("aligns both strokes of the threshold with the same value over a Reject segment", () => {
+    const row = verifyRound(q3).rows.find(r => r.id === "24")!;
+    const data = proposalDecision(q3, row)!;
+    const html = renderToStaticMarkup(<ProposalGraph data={data} digits={3} />);
+    const levels = [y(data.quorumPosition), 312 - 290 * data.quorumPosition];
+    for (const level of levels) {
+      expect(html.split(`y1="${level}" y2="${level}"`)).toHaveLength(3);
+    }
+  });
+
   it("never overlaps the label bounds or moves labels into another option across historical rounds", () => {
     for (const round of ROUNDS) for (const row of verifyRound(round).rows) {
       const data = proposalDecision(round, row);
