@@ -112,17 +112,20 @@ export function LiveBoard({ parts }: Props) {
 
 // The two source ballots restart at Q1. Keep the original pair as the key
 // even though the chart and proposal picker span the entire round.
-export function ActivityChart({ parts }: Props) {
-  const [selected, setSelected] = useState(q4Anchor(Q4_QUESTIONS[0]));
+export function ActivityChart({ parts, selectedBallot, onSelectBallot, open }: Props & {
+  selectedBallot: number | null;
+  onSelectBallot: (ballot: number | null) => void;
+  open: boolean;
+}) {
   const rows = Q4_QUESTIONS.map((q) => {
     const source = parts.find((p) => p.part === q.part)!;
     const counts = source.counts?.[q.id];
     return { q, source, key: q4Anchor(q), total: counts && sum(counts) };
   });
-  const current = rows.find((row) => row.key === selected)!;
+  const current = rows.find(({ q }) => (q.issue ?? 0) === selectedBallot);
   const known = rows.flatMap(({ total }) => total === undefined ? [] : [total]);
   const max = Math.max(0, ...known);
-  return <section className={base.card} aria-label="Proposal activity">
+  return <section className={styles.distribution} aria-label="Proposal activity">
     {known.length > 0 && <>
       <p className={base.voteMissing}>
         {shareLabel(sum(known))} across {known.length} proposals with data.
@@ -132,27 +135,22 @@ export function ActivityChart({ parts }: Props) {
         {rows.map(({ q, key, total, source }) => {
           const count = total === undefined ? "Shares unavailable" : shareLabel(total);
           const label = `${proposalId(q)} · ${q.title} · ${count}${source.status === "stale" ? " · stale" : ""}`;
-          return <button key={key} type="button" aria-pressed={key === selected}
+          return <button key={key} type="button" aria-pressed={key === current?.key}
             aria-label={label} data-empty={total === 0 || undefined} data-status={source.status}
-            title={label} onClick={() => setSelected(key)}>
+            title={label} onClick={() => onSelectBallot(key === current?.key ? null : (q.issue ?? 0))}>
             {total !== undefined && <span style={{ height: max ? `${total / max * 100}%` : "0%" }} />}
           </button>;
         })}
       </div>
     </>}
-    <label className={`${base.boardSort} ${styles.picker}`}>Proposal
-      <select value={selected} onChange={(event) => setSelected(event.target.value)}>
-        {rows.map(({ q, key }) => <option key={key} value={key}>{proposalId(q)} · {q.title}</option>)}
-      </select>
-    </label>
-    <div className={styles.breakdown} aria-live="polite">
+    {current && <div className={styles.breakdown} aria-live="polite">
       <div>
-        <p className={base.name}><Link href={q4ResultHref(current.q)} className={base.proposalLink}>
+        <p className={base.name}>{open ? <Link href={q4ResultHref(current.q)} className={base.proposalLink}>
           {proposalId(current.q)} · {current.q.title} →
-        </Link></p>
+        </Link> : <QuestionLink q={current.q} />}</p>
         <p className={base.applicant}>{current.q.applicant} · ${format(current.q.usd)} requested</p>
       </div>
       <Shares question={current.q} source={current.source} />
-    </div>
+    </div>}
   </section>;
 }

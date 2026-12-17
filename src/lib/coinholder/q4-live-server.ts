@@ -20,7 +20,7 @@ const ADMIN_OPTIONS = ["Accept", "Reject"];
 // counts and the index of the first option. Never infer a missing option.
 const summary = z.object({
   vote_round_id: z.string(),
-  status: z.literal(1), // ACTIVE
+  status: z.literal([1, 2, 3]), // ACTIVE, TALLYING, FINALIZED
   vote_end_time: z.literal(Date.parse(ACTIVE_CYCLE.voteClose) / 1000),
   proposals: z.array(z.object({
     id: z.int().positive(),
@@ -30,13 +30,20 @@ const summary = z.object({
       label: z.string(),
       index: z.int().nonnegative().default(0),
       ballot_count: z.int().nonnegative().default(0),
+      total_value: z.unknown().optional(), // Only the post-close reader can interpret weights.
     })).max(4),
   })).max(32),
 });
 
-function readCounts(raw: unknown, part: Part): Record<number, number[]> {
+export type Q4SummaryProposals = z.infer<typeof summary>["proposals"];
+type ReadWeights = (proposals: Q4SummaryProposals) => Record<number, number[]>;
+type Snapshot = Q4LivePart & { weights: ReturnType<ReadWeights> | null };
+
+function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights) {
   const body = summary.parse(raw);
-  if (body.vote_round_id !== Buffer.from(part.roundId, "hex").toString("base64") ||
+  const expectedPhase = readWeights ? body.status === 2 || body.status === 3 : body.status === 1;
+  if (!expectedPhase ||
+      body.vote_round_id !== Buffer.from(part.roundId, "hex").toString("base64") ||
       body.proposals.length !== part.questions.length) {
     throw new Error("Unexpected Q4 ballot");
   }
@@ -59,10 +66,11 @@ function readCounts(raw: unknown, part: Part): Record<number, number[]> {
     }
     counts[question.id] = proposal.options.map((option) => option.ballot_count);
   }
-  return counts;
+  const weights = body.status === 3 && readWeights ? readWeights(body.proposals) : null;
+  return { counts, weights };
 }
 
-async function refresh(part: Part): Promise<Q4LivePart | null> {
+async function refresh(part: Part, readWeights?: ReadWeights): Promise<Snapshot | null> {
   for (const host of VOTE_CHAIN_HOSTS) {
     const url = voteSummaryUrl(host.origin, part.roundId);
     const controller = new AbortController();
@@ -74,8 +82,8 @@ async function refresh(part: Part): Promise<Q4LivePart | null> {
       });
       if (!ok) continue;
       const raw = await readBoundedJson({ headers, body, signal }, MAX_BYTES, HOST_TIMEOUT_MS);
-      const counts = readCounts(raw, part);
-      return { part: part.part, status: "current", url, counts, fetchedAt: new Date().toISOString() };
+      const { counts, weights } = readCounts(raw, part, readWeights);
+      return { part: part.part, status: "current", url, counts, weights, fetchedAt: new Date().toISOString() };
     } catch {
       // A malformed or mismatched answer also warrants trying the mirror.
     } finally {
@@ -87,27 +95,33 @@ async function refresh(part: Part): Promise<Q4LivePart | null> {
 }
 
 // Each part has its own question IDs, provenance, cache and failure state.
-function createReader(part: Part) {
-  let snapshot: Q4LivePart = {
+export function createQ4Reader(part: Part, readWeights?: ReadWeights) {
+  const unavailable: Snapshot = {
     part: part.part, status: "unavailable", url: voteSummaryUrl(VOTE_CHAIN_HOSTS[0].origin, part.roundId),
-    counts: null, fetchedAt: null,
+    counts: null, weights: null, fetchedAt: null,
   };
+  let snapshot = unavailable;
   let nextAttempt = 0;
-  let pending: Promise<Q4LivePart> | null = null;
+  let pending: Promise<Snapshot> | null = null;
   return async () => {
+    // Don't request or return even cached tally data before the deadline.
+    if (readWeights && Date.now() < Date.parse(ACTIVE_CYCLE.voteClose)) return unavailable;
     if (pending) return pending;
     if (Date.now() < nextAttempt) return snapshot;
-    pending = refresh(part).then((fresh) => {
-      if (fresh) snapshot = fresh;
+    pending = refresh(part, readWeights).then((fresh) => {
+      // A lagging mirror cannot supersede an already finalized ballot.
+      if (fresh && (!snapshot.weights || fresh.weights)) snapshot = fresh;
       else if (snapshot.counts) snapshot = { ...snapshot, status: "stale" };
-      nextAttempt = Date.now() + (fresh ? FRESH_MS : RETRY_MS);
+      nextAttempt = Date.now() + (snapshot.status === "current" ? FRESH_MS : RETRY_MS);
       return snapshot;
     }).finally(() => { pending = null; });
     return pending;
   };
 }
 
-const readers = Q4_PARTS.map(createReader);
+const readers = Q4_PARTS.map((part) => createQ4Reader(part));
 export async function readQ4Live(): Promise<Q4LivePart[]> {
-  return Promise.all(readers.map((read) => read()));
+  const parts = await Promise.all(readers.map((read) => read()));
+  // Preserve the live API and never send tally fields while voting is open.
+  return parts.map(({ part, status, url, counts, fetchedAt }) => ({ part, status, url, counts, fetchedAt }));
 }

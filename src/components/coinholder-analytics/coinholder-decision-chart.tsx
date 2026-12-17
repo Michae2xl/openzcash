@@ -1,18 +1,19 @@
 "use client";
 
+import type { ChartTally } from "@/lib/coinholder/analytics/tally-patterns";
 import { CoinholderChartHelp } from "@/components/coinholder-analytics/coinholder-chart-help";
 
 import { useId, useRef, type KeyboardEvent } from "react";
-import type { CoinholderProposal } from "@/lib/coinholder/analytics/model";
 import { formatInsightZec, insightMargin, insightPercent } from "@/lib/coinholder/analytics/insights";
 
+const proposalLabel = (id: number) => id === 0 ? "FPF" : `#${id}`;
 const QUORUM_UNITS = 420_000n * 8n;
 const amount = (units: bigint) => formatInsightZec(`${units / 8n}.${((units % 8n) * 125n).toString().padStart(3, "0")}`);
 const percent = (value: number | null) => value === null ? "N/A" : `${value.toFixed(2)}%`;
 const marginLabel = (value: number | null) => value === null ? "N/A" : `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(2)} pp`;
 
-function decision(proposal: CoinholderProposal) {
-  const weight = (id: "accept" | "reject" | "lower" | "abstain") => BigInt(proposal.options.find(option => option.id === id)!.weightUnits);
+function decision(proposal: ChartTally) {
+  const weight = (id: "accept" | "reject" | "lower" | "abstain") => BigInt(proposal.options.find(option => option.id === id)?.weightUnits ?? "0");
   const accept = weight("accept"), reject = weight("reject"), lower = weight("lower"), abstain = weight("abstain");
   const eligible = accept + reject + lower;
   const total = eligible + abstain;
@@ -30,18 +31,25 @@ function rank(left: Decision, right: Decision) {
   return difference === 0n ? left.proposal.ballot - right.proposal.ballot : difference > 0n ? -1 : 1;
 }
 
+function ruleLabel(row: Decision) {
+  if (!row.proposal.publishedOutcome) return row.approved ? "Passes" : "Falls short";
+  return row.approved ? "Approved" : "Rejected";
+}
+
 function detailText(row: Decision) {
-  return `Accept ${percent(row.approval)}; margin ${marginLabel(row.margin)}; ${row.approved ? "Approved" : "Rejected"}. `
+  return `Accept ${percent(row.approval)}; margin ${marginLabel(row.margin)}; ${ruleLabel(row)}. `
     + `Quorum ${row.quorumMet ? "met" : "not met"}: ${amount(row.total)} ZEC of 420,000 ZEC required, including abstentions. `
-    + `Accept ${amount(row.accept)} ZEC; reject ${amount(row.reject)} ZEC; lower amount ${amount(row.lower)} ZEC; abstain ${amount(row.abstain)} ZEC. `
+    + `Accept ${amount(row.accept)} ZEC; reject ${amount(row.reject)} ZEC. `
+    + (row.proposal.options.length === 4 ? `Lower amount ${amount(row.lower)} ZEC; abstain ${amount(row.abstain)} ZEC. ` : "")
     + `Majority weight ${amount(row.eligible)} ZEC, excluding abstentions. Strictly more than 50% accept is required.`;
 }
 
 export function CoinholderDecisionChart({ proposals, selectedBallot, onSelectBallot }: {
-  proposals: CoinholderProposal[]; selectedBallot: number | null; onSelectBallot: (ballot: number | null) => void;
+  proposals: ChartTally[]; selectedBallot: number | null; onSelectBallot: (ballot: number | null) => void;
 }) {
   const id = useId();
   const list = useRef<HTMLOListElement>(null);
+  const computed = proposals.length > 0 && !proposals[0].publishedOutcome;
   const ranked = proposals.map(decision).sort(rank);
   const selected = selectedBallot === null ? null : ranked.find(row => row.proposal.ballot === selectedBallot);
   const rows = selectedBallot === null ? ranked : selected ? [selected] : [];
@@ -60,17 +68,17 @@ export function CoinholderDecisionChart({ proposals, selectedBallot, onSelectBal
     <CoinholderChartHelp chart="margin" />
     <p className="coin-sr-only" id={`${id}-help`}>Margins use ZEC weight excluding abstentions. A proposal needs strictly more than 50% accept and at least 420,000 ZEC including abstentions. Percentages display two decimals; outcomes use exact weights. Use arrow keys to move between proposals, Enter to select, or Escape to clear a selection.</p>
     {rows.length ? <div className="coin-margin-scroll" role="region" aria-label="Decision margin ranking" tabIndex={0} aria-describedby={`${id}-help`}>
-      <div className="coin-margin-grid coin-margin-columns" aria-hidden="true"><span>Proposal</span><span className="coin-margin-axis"><span>−50</span><span>0 pp</span><span>+50</span></span><span>Accept</span><span>Margin</span><span>Outcome</span></div>
+      <div className="coin-margin-grid coin-margin-columns" aria-hidden="true"><span>Proposal</span><span className="coin-margin-axis"><span>−50</span><span>0 pp</span><span>+50</span></span><span>Accept</span><span>Margin</span><span>{computed ? "Rule" : "Outcome"}</span></div>
       <ol ref={list} className="coin-margin-list" aria-label="Proposals ranked by decision margin">
         {rows.map((row, index) => <li key={row.proposal.ballot}>
           <button type="button" className="coin-margin-grid coin-margin-row" data-margin-ballot={row.proposal.ballot}
-            aria-label={`Select #${row.proposal.ballot} ${row.proposal.title}`} aria-pressed={selectedBallot === row.proposal.ballot}
-            aria-describedby={`${id}-${row.proposal.ballot}-detail`} title={`#${row.proposal.ballot} ${row.proposal.title}\n${detailText(row)}`}
+            aria-label={`Select ${proposalLabel(row.proposal.ballot)} ${row.proposal.title}`} aria-pressed={selectedBallot === row.proposal.ballot}
+            aria-describedby={`${id}-${row.proposal.ballot}-detail`} title={`${proposalLabel(row.proposal.ballot)} ${row.proposal.title}\n${detailText(row)}`}
             onClick={() => onSelectBallot(row.proposal.ballot)} onKeyDown={event => moveFocus(event, index)}>
-            <span className="coin-margin-proposal"><span>#{row.proposal.ballot}</span><strong>{row.proposal.title}</strong></span>
+            <span className="coin-margin-proposal"><span>{proposalLabel(row.proposal.ballot)}</span><strong>{row.proposal.title}</strong></span>
             <span className="coin-margin-track" aria-hidden="true"><span className="coin-margin-mobile-axis"><span>−50</span><span>0 pp</span><span>+50</span></span><i className="coin-margin-zero" />{row.margin !== null ? <i className={`coin-margin-bar coin-margin-bar--${row.margin > 0 ? "positive" : "negative"}`} style={{ left: `${row.margin < 0 ? 50 + row.margin : 50}%`, width: `${Math.abs(row.margin)}%` }} /> : null}</span>
             <span className="coin-margin-number"><small className="coin-margin-mobile-label" aria-hidden="true">Accept</small>{percent(row.approval)}</span><span className="coin-margin-number coin-margin-distance"><small className="coin-margin-mobile-label" aria-hidden="true">Margin</small>{marginLabel(row.margin)}</span>
-            <span className={`coin-margin-outcome coin-margin-outcome--${row.approved ? "approved" : "rejected"}`}><small className="coin-margin-mobile-label" aria-hidden="true">Outcome</small>{row.approved ? "Approved" : "Rejected"}</span>
+            <span className={`coin-margin-outcome coin-margin-outcome--${row.approved ? "approved" : "rejected"}`}><small className="coin-margin-mobile-label" aria-hidden="true">Outcome</small>{ruleLabel(row)}</span>
             <span className="coin-sr-only" id={`${id}-${row.proposal.ballot}-detail`}>{detailText(row)}</span>
           </button>
         </li>)}
@@ -81,10 +89,10 @@ export function CoinholderDecisionChart({ proposals, selectedBallot, onSelectBal
       <span>{amount(selected.total)} ZEC <small>/ 420,000 ZEC minimum</small></span>
       <details className="coin-margin-details"><summary>Exact weights</summary><dl>
         <div><dt>Accept</dt><dd>{amount(selected.accept)} ZEC</dd></div><div><dt>Reject</dt><dd>{amount(selected.reject)} ZEC</dd></div>
-        <div><dt>Lower amount</dt><dd>{amount(selected.lower)} ZEC</dd></div><div><dt>Abstain</dt><dd>{amount(selected.abstain)} ZEC</dd></div>
+        {selected.proposal.options.length === 4 && <><div><dt>Lower amount</dt><dd>{amount(selected.lower)} ZEC</dd></div><div><dt>Abstain</dt><dd>{amount(selected.abstain)} ZEC</dd></div></>}
         <div><dt>Majority weight</dt><dd>{amount(selected.eligible)} ZEC</dd></div>
       </dl></details>
     </div> : null}
-    <p className="coin-margin-note">Percentage points · Majority excludes abstentions.</p>
+    <p className="coin-margin-note">Percentage points · Majority excludes abstentions.{computed && " The rule uses final chain weights. FPF publishes funding decisions."}</p>
   </section>;
 }

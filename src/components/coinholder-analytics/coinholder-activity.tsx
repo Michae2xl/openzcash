@@ -41,6 +41,7 @@ function CastPlot({ buckets, interval, total }: {
   const highest = Math.max(1, ...values);
   const { max, ticks } = coinholderCountScale(highest, coinholderAxisIntervals(geometry));
   const step = plot.width / buckets.length;
+  const barWidth = Math.min(96, Math.max(.3, step - Math.min(12, step / 4)));
   const y = (value: number) => plot.top + plot.height - value / max * plot.height;
   const x = (index: number) => plot.left + (index + .5) * step;
   const peakIndex = values.indexOf(Math.max(...values));
@@ -60,7 +61,7 @@ function CastPlot({ buckets, interval, total }: {
     <svg ref={svg} viewBox="0 0 872 252" preserveAspectRatio="none" role="group" aria-label="Interactive voting activity chart">
       <g role="img" aria-label={`Casts per ${interval}, ${countFormat.format(total)} casts in the selected period. Times in UTC. A data table follows.`}>
         {ticks.map(value => <line key={value} x1={plot.left} x2={plot.left + plot.width} y1={y(value)} y2={y(value)} className="coin-chart-grid" />)}
-        {buckets.map((bucket, index) => <rect key={bucket.at} x={plot.left + index * step + Math.min(6, step / 8)} y={y(bucket.count)} width={Math.max(.3, step - Math.min(12, step / 4))} height={bucket.count / max * plot.height} rx={Math.min(3, step / 4)} className={`coin-chart-bar${inspection?.index === index ? " coin-chart-bar--active" : ""}`}><title>{`${chartDate.format(new Date(bucket.at))} UTC · ${countFormat.format(bucket.count)} casts`}</title></rect>)}
+        {buckets.map((bucket, index) => <rect key={bucket.at} x={x(index) - barWidth / 2} y={y(bucket.count)} width={barWidth} height={bucket.count / max * plot.height} rx={Math.min(3, step / 4)} className={`coin-chart-bar${inspection?.index === index ? " coin-chart-bar--active" : ""}`}><title>{`${chartDate.format(new Date(bucket.at))} UTC · ${countFormat.format(bucket.count)} casts`}</title></rect>)}
 
       </g>
       {inspection ? <g aria-hidden="true" className="coin-chart-marker"><line x1={x(currentIndex)} x2={x(currentIndex)} y1={plot.top} y2={plot.top + plot.height} /><ellipse cx={x(currentIndex)} cy={y(values[currentIndex])} rx={geometry ? 4 / geometry.scaleX : 4} ry={geometry ? 4 / geometry.scaleY : 4} /></g> : null}
@@ -121,16 +122,13 @@ export function groupCoinholderDays(hours: CoinholderHistoryBucket[]) {
   });
 }
 
-export function CoinholderActivityChart({ activity, revealHistory, proposals, selectedBallot, onSelectBallot }: {
-  revealHistory: CoinholderRevealHistory | null;
+export function CoinholderCastVolume({ activity, selectedBallot, live = false }: {
   activity: CoinholderActivitySeries | null;
-  proposals: CoinholderProposal[];
   selectedBallot: number | null;
-  onSelectBallot: (ballot: number | null) => void;
+  live?: boolean;
 }) {
   const [interval, setInterval] = useState<ChartInterval>("day");
   const [hour, setHour] = useState<{ at: string; ballot: number | null } | null>(null);
-  const selectedProposal = proposals.find(proposal => proposal.ballot === selectedBallot);
   const selected = selectedBallot === null ? activity : activity?.proposals.find(proposal => proposal.id === selectedBallot);
   const hours = useMemo(() => {
     if (!activity?.coverage.firstAt || !activity.coverage.lastAt || !selected) return [];
@@ -138,30 +136,44 @@ export function CoinholderActivityChart({ activity, revealHistory, proposals, se
   }, [activity, selected]);
   const peak = hours.reduce<CoinholderHistoryBucket | null>((largest, bucket) => !largest || bucket.count > largest.count ? bucket : largest, null);
   const selectedHour = (hour?.ballot === selectedBallot ? hours.find(bucket => bucket.at === hour.at)?.at : null) ?? peak?.at ?? null;
+  const minuteLimit = live && activity ? Math.floor(Date.parse(activity.fetchedAt) / MINUTE) * MINUTE : Infinity;
   const buckets = interval === "day" ? groupCoinholderDays(hours) : interval === "hour" ? hours : selectedHour && selected
-    ? fillCoinholderBuckets(selected.minutes, Date.parse(selectedHour), Date.parse(selectedHour) + HOUR - MINUTE, MINUTE) : [];
+    ? fillCoinholderBuckets(selected.minutes, Date.parse(selectedHour), Math.min(Date.parse(selectedHour) + HOUR - MINUTE, minuteLimit), MINUTE) : [];
   const shownTotal = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
   const peakCount = Math.max(0, ...buckets.map(bucket => bucket.count));
+  const dates = [...new Set([activity?.coverage.firstAt, activity?.coverage.lastAt]
+    .filter((at): at is string => Boolean(at)).map(at => dayDate.format(new Date(at))))];
   const range = interval === "minute" && selectedHour ? periodLabel(selectedHour, "hour") : activity?.coverage.firstAt && activity.coverage.lastAt
-    ? `${dayDate.format(new Date(activity.coverage.firstAt))}–${dayDate.format(new Date(activity.coverage.lastAt))}, 2026 · UTC` : "UTC";
+    ? `${dates.join("–")}, ${activity.coverage.lastAt.slice(0, 4)} · UTC` : "UTC";
   const complete = Boolean(activity?.complete && selected);
-  const selectionKey = `${selectedBallot}/${interval}/${selectedHour}`;
+  const selectionKey = `${selectedBallot}/${interval}/${selectedHour}/${buckets.length}`;
 
-  return <div className="coin-chart-stack">
-    <div className="coin-shared-controls">
-      <label><select aria-label="Activity proposal" value={selectedBallot ?? "all"} onChange={event => { onSelectBallot(event.target.value === "all" ? null : Number(event.target.value)); setHour(null); }}><option value="all">All {proposals.length} proposals</option>{proposals.map(proposal => <option key={proposal.ballot} value={proposal.ballot}>#{proposal.ballot} · {proposal.title}</option>)}</select></label>
-      <Link className="coin-verify-link" href={selectedProposal ? proposalVerifyHref("q3-2026", selectedProposal.id) : "/coinholders/verify?round=q3-2026"}>{selectedProposal ? "Verify this proposal" : "Verify results"}<span aria-hidden="true"> ↗</span></Link>
-    </div>
-    <section className="coin-panel coin-activity coin-series--volume" aria-label="Cast volume">
+  return <section className="coin-panel coin-activity coin-series--volume" aria-label="Cast volume">
       <header className="coin-series-heading"><div><span className="coin-chart-index">01</span><h2>Cast volume</h2><p>Recorded casts</p></div>{complete ? <div className="coin-series-metric"><strong>{countFormat.format(shownTotal)}</strong><span>Peak {countFormat.format(peakCount)} / {interval}</span></div> : null}</header>
       <CoinholderChartHelp chart="casts" />
       <div className="coin-cast-controls">
-      <div className="coin-segmented" role="group" aria-label="Cast interval">{([['day', 'Daily'], ['hour', 'Hourly'], ['minute', 'Per minute']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={interval === value} onClick={() => setInterval(value)}>{label}</button>)}</div>
+      <div className="coin-segmented" role="group" aria-label="Cast interval">{([['day', 'Daily'], ['hour', 'Hourly'], ['minute', 'Per minute']] as const).map(([value, label]) => <button key={value} type="button" disabled={live && !complete} aria-pressed={interval === value} onClick={() => setInterval(value)}>{label}</button>)}</div>
       {interval === "minute" && complete ? <label className="coin-hour-picker">Inspect hour <select aria-label="Inspect hour (UTC)" value={selectedHour ?? ""} onChange={event => setHour({ at: event.target.value, ballot: selectedBallot })}>{hours.map(bucket => <option key={bucket.at} value={bucket.at}>{chartDate.format(new Date(bucket.at))} UTC · {castCount(bucket.count)}</option>)}</select></label> : null}
       </div>
-      {!complete ? <div className="coin-chart-empty"><strong>{activity ? "Activity index incomplete" : "Activity index unavailable"}</strong><p>{activity?.coverage.reason ?? "A complete activity index is required. Final results are available below."}</p></div> : buckets.length ? <figure className="coin-chart"><CastPlot key={selectionKey} buckets={buckets} interval={interval} total={shownTotal} /><figcaption><span>{range}</span></figcaption></figure> : <div className="coin-chart-empty">No indexed casts in this selection.</div>}
+      {!complete && live ? <p className="coin-pending">Awaiting verified cast history</p> : !complete ? <div className="coin-chart-empty"><strong>{activity ? "Activity index incomplete" : "Activity index unavailable"}</strong><p>{activity?.coverage.reason ?? "A complete activity index is required. Final results are available below."}</p></div> : buckets.length ? <figure className="coin-chart"><CastPlot key={selectionKey} buckets={buckets} interval={interval} total={shownTotal} /><figcaption><span>{range}</span></figcaption></figure> : <div className="coin-chart-empty">No indexed casts in this selection.</div>}
       {complete ? <details className="coin-chart-data"><summary>Chart data</summary><div className="coin-data-scroll" tabIndex={0} role="region" aria-label="Scrollable chart data"><table><caption>{interval === "day" ? "Daily" : interval === "hour" ? "Hourly" : "Per-minute"} encrypted cast activity. All times UTC.</caption><thead><tr><th scope="col">Period starts</th><th scope="col">Casts</th><th scope="col">Cumulative</th></tr></thead><tbody>{buckets.map(bucket => <tr key={bucket.at}><td>{chartDate.format(new Date(bucket.at))}</td><td>{countFormat.format(bucket.count)}</td><td>{countFormat.format(bucket.cumulative)}</td></tr>)}</tbody></table></div></details> : null}
-    </section>
+  </section>;
+}
+
+export function CoinholderActivityChart({ activity, revealHistory, proposals, selectedBallot, onSelectBallot }: {
+  revealHistory: CoinholderRevealHistory | null;
+  activity: CoinholderActivitySeries | null;
+  proposals: CoinholderProposal[];
+  selectedBallot: number | null;
+  onSelectBallot: (ballot: number | null) => void;
+}) {
+  const selectedProposal = proposals.find(proposal => proposal.ballot === selectedBallot);
+  return <div className="coin-chart-stack">
+    <div className="coin-shared-controls">
+      <label><select aria-label="Activity proposal" value={selectedBallot ?? "all"} onChange={event => { onSelectBallot(event.target.value === "all" ? null : Number(event.target.value)); }}><option value="all">All {proposals.length} proposals</option>{proposals.map(proposal => <option key={proposal.ballot} value={proposal.ballot}>#{proposal.ballot} · {proposal.title}</option>)}</select></label>
+      <Link className="coin-verify-link" href={selectedProposal ? proposalVerifyHref("q3-2026", selectedProposal.id) : "/coinholders/verify?round=q3-2026"}>{selectedProposal ? "Verify this proposal" : "Verify results"}<span aria-hidden="true"> ↗</span></Link>
+    </div>
+    <CoinholderCastVolume activity={activity} selectedBallot={selectedBallot} />
     <CoinholderRevealsChart history={revealHistory} selectedBallot={selectedBallot} />
     <CoinholderShareWeightChart proposals={proposals} history={revealHistory} selectedBallot={selectedBallot} onSelectBallot={onSelectBallot} />
     <CoinholderDecisionChart proposals={proposals} selectedBallot={selectedBallot} onSelectBallot={onSelectBallot} />

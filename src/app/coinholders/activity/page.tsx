@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ACTIVE_CYCLE, cycleHref, q4VotingOpen, roundParam } from "@/lib/coinholder/cycles";
-import { LiveVoting } from "../live-voting";
+import { ACTIVE_CYCLE, cycleHref, Q4_ANNOUNCED_AT, roundParam } from "@/lib/coinholder/cycles";
+import { Q4Dashboard } from "./q4-dashboard";
 import { CycleTab, PendingCycle } from "../cycle-view";
 import { RoundTabsNav } from "../round-tabs";
 import styles from "../coinholders.module.css";
@@ -21,6 +21,12 @@ export const metadata = pageMetadata({
 // Activity archives only exist for Q3; other historical rounds remain in Results and Verify.
 const ARCHIVED_ROUND = { id: "q3-2026", label: "Q3 2026" };
 
+async function currentActivity() {
+  if (ACTIVE_CYCLE.id !== "q4-2026" || Date.now() < Date.parse(Q4_ANNOUNCED_AT)) return null;
+  const { readQ4Activity } = await import("@/lib/coinholder/q4-activity");
+  return readQ4Activity();
+}
+
 export default async function CoinholderActivityPage({ searchParams }: {
   searchParams: Promise<{ round?: string | string[] }>;
 }) {
@@ -31,13 +37,11 @@ export default async function CoinholderActivityPage({ searchParams }: {
       <CycleTab view="activity" current={current} />
       <Link href={cycleHref("activity", ARCHIVED_ROUND.id)} scroll={false} className={styles.tab} aria-current={archived ? "page" : undefined}>{ARCHIVED_ROUND.label}</Link>
     </RoundTabsNav>;
-  const live = !archived && q4VotingOpen()
-    ? await (await import("@/lib/coinholder/q4-live-server")).readQ4Live()
-    : null;
+  const live = archived ? null : await currentActivity();
   return <div className={styles.page}>
     <header className={styles.head}><h1 className={styles.title}>Voting activity</h1></header>
     {archived
       ? <CoinholderDashboardView initial={await readCoinholderDashboard()} embedded navigation={navigation} />
-      : <>{navigation}{live ? <LiveVoting parts={live} activity /> : <PendingCycle view="activity" />}</>}
+      : live ? <Q4Dashboard data={live} navigation={navigation} /> : <>{navigation}<PendingCycle view="activity" /></>}
   </div>;
 }

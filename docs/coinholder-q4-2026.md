@@ -65,10 +65,9 @@ bodies and credentials are not exposed by this endpoint.
 ## Voting and live data
 
 [FPF confirmed the opening](https://forum.zcashcommunity.com/t/60272) on
-December 17 at 19:16 UTC. This is the announcement time. The Q4 view switches
-off live counts on December 29 at 20:00 UTC. Results, Voting activity and Verify
-default to Q4. Select `?round=q3-2026` for the archived charts and final weights.
-Verify awaits a published tally. The clock cannot create a verdict.
+December 17 at 19:16 UTC. Voting closes on December 29 at 20:00 UTC.
+Results, Voting activity and Verify default to Q4. Select `?round=q3-2026`
+for the archived charts and final weights.
 
 The two public Valar summaries use independent question IDs and the same
 snapshot block (3,685,010). The checked-in `src/lib/coinholder/q4-ballots.json`
@@ -79,12 +78,12 @@ records question IDs, applicants, issue numbers and amounts in ballot order.
 
 Results lists all 55 proposals together, highest requested amount first.
 Search by title, applicant or issue number, or switch to name or ballot order.
-Voting activity displays all proposals in one chart in ballot order. Both
-views preserve the original ballot and question IDs for counts and direct
-links. The wallet still presents two separate ballots.
+[Voting activity](coinholder-analytics.md#q4-2026-live-activity) uses one
+proposal selector across seven charts. Both views preserve the source ballot
+and question IDs. The wallet still presents two separate ballots.
 
-During voting the Results board, activity chart and application details check
-the vote chain every minute while visible. The server validates each part
+During voting, Results, Voting activity and application details check the
+vote chain every 60 seconds while visible. The server validates each part
 independently against its round ID, active status, deadline, question list and
 option labels. Reads use the Valar primary and fall back to the Zcash Foundation
 mirror. Successful reads are cached for 55 seconds. Failures retry after 15
@@ -102,6 +101,20 @@ One vote can yield many shares. The live view cannot establish voter counts,
 ZEC weights, quorum or approvals. At final tally both rejection choices count
 against Accept. Explicit abstentions count toward the 420,000 ZEC quorum.
 Skipping a question records no abstention.
+
+## Chart availability
+
+The cast reader checks successful transactions against the two commitment
+indexes. The daily share reader uses current counts on December 17. From
+December 18 it also queries Valar’s archive at the last block before each
+UTC midnight, checking the adjacent headers and both round IDs before
+subtracting counters. Both readers work in bounded batches. Unavailable
+history leaves the affected chart empty.
+
+After voting closes, Voting activity can show share counts during tallying.
+Charts that compare ZEC weights require finalized vote-chain data. Verify
+stays pending until FPF publishes the official decisions and OpenZcash
+archives and checks them.
 
 ## Validation
 
