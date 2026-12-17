@@ -68,7 +68,7 @@ export default async function ProposalsPage() {
             <article className={styles.proposal}>
               <div className={styles.proposalContent}>
                 <div className={styles.meta}><span className={styles.proposalNumber}>Forum</span>
-                  {open && renewal && <Link className={styles.phase} href={q4ResultHref(renewal)}>Part {renewal.part} · Q{renewal.id} · Shares →</Link>}
+                  {open && renewal && <Link className={styles.phase} href={q4ResultHref(renewal)}>Revealed shares →</Link>}
                 </div>
                 <h3><a href={request.url} target="_blank" rel="noreferrer">{request.title}</a></h3>
                 <p className={styles.applicant}>

@@ -83,7 +83,7 @@ it("only confirms Q4 voting from FPF's announcement until the deadline", () => {
   expect(q4Phase(confirmed - 1).label).toBe("Scheduled voting period");
   expect(q4VotingOpen(confirmed)).toBe(true);
   expect(q4Phase(confirmed).label).toBe("Voting open");
-  expect(cycleNote(Q4, confirmed)).toContain("both parts");
+  expect(cycleNote(Q4, confirmed)).toContain("both ballots");
   expect(q4VotingOpen(closes - 1)).toBe(true);
   expect(q4VotingOpen(closes)).toBe(false);
   expect(q4Phase(closes).label).toBe("Awaiting published results");

@@ -80,7 +80,7 @@ export function cycleNote(cycle: AnnouncedCycle = ACTIVE_CYCLE, now = Date.now()
   const { step, passed } = cyclePhase(cycle, now);
   if (step === 0) return "Submissions are open for the next coinholder vote.";
   if (step === 1) return "Community review is underway before the vote.";
-  if (q4VotingOpen(now, cycle)) return `Vote on both parts in your wallet by ${cycleDay(cycle.voteClose)}, ${utcTime(cycle.voteClose)}.`;
+  if (q4VotingOpen(now, cycle)) return `Complete both ballots in your wallet by ${cycleDay(cycle.voteClose)}, ${utcTime(cycle.voteClose)}.`;
   if (step === 2) return "The scheduled voting window is here. Follow FPF for voting instructions.";
   if (passed === 1) return `Submissions are closed. Community review opens ${cycleDay(cycle.reviewOpen)}.`;
   if (passed === 2) return `Community review is closed. Voting is scheduled to open ${cycleDay(cycle.voteOpen)}.`;

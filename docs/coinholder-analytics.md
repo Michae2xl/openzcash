@@ -4,7 +4,7 @@ The **Voting activity** page at `/coinholders/activity` includes public, read-on
 
 ## Q4 2026 live activity
 
-The default page during [Q4 voting](coinholder-q4-2026.md#voting-and-live-data) shows revealed shares by ballot and question. Select a bar or use the question menu for exact counts. Each chart scales to its own largest count. The historical series below are available under `?round=q3-2026`.
+The default page during [Q4 voting](coinholder-q4-2026.md#voting-and-live-data) shows all 55 proposals on one scale in ballot order. Select a bar or use the proposal menu for exact counts. The tallest bar represents the largest observed share count. Missing data stays separate from zero. The historical series below are available under `?round=q3-2026`.
 
 ## Explore the Q3 2026 round
 

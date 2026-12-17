@@ -17,6 +17,8 @@ const options = [
 ];
 const format = (value: number) => value.toLocaleString("en-US");
 const sum = (values: number[]) => values.reduce((total, n) => total + n, 0);
+const shareLabel = (n: number) => `${format(n)} ${n === 1 ? "share" : "shares"}`;
+const proposalId = (q: Q4Question) => q.issue === null ? "FPF" : `#${q.issue}`;
 type Props = { parts: Q4LivePart[] };
 
 export function RefreshShares() {
@@ -30,7 +32,7 @@ export function RefreshShares() {
 export function PartSource({ source }: { source: Q4LivePart }) {
   const { part, url, status, fetchedAt } = source;
   return <div className={styles.source}>
-    <a href={url} target="_blank" rel="noreferrer">Part {part} · Vote chain ↗</a>
+    <a href={url} target="_blank" rel="noreferrer">Vote chain · {Q4_PARTS.find((p) => p.part === part)!.questions.length} proposals ↗</a>
     <span data-status={status}>
       {status === "unavailable" ? "Shares unavailable" : status === "stale" ? "Stale · last checked " : "Checked "}
       {fetchedAt && <time dateTime={fetchedAt}>{new Date(fetchedAt).toLocaleString("en-GB", {
@@ -44,18 +46,19 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
   const counts = source.counts?.[question.id];
   const total = counts && sum(counts);
   return <div className={base.vote}>
-    <div className={base.voteBar} aria-hidden>
-      {counts && total ? counts.map((n, i) => n > 0 &&
-        <span key={i} className={options[i].color} style={{ width: `${n / total * 100}%` }} />) : null}
+    <div className={styles.shareTotal}>
+      <div className={base.voteBar} aria-hidden>
+        {counts && total ? counts.map((n, i) => n > 0 &&
+          <span key={i} className={options[i].color} style={{ width: `${n / total * 100}%` }} />) : null}
+      </div>
+      <span>{total === undefined ? "Shares unavailable" : shareLabel(total)}</span>
     </div>
     <dl className={styles.options} aria-label="Revealed shares by option">
       {options.slice(0, question.issue === null ? 2 : 4).map(({ label, color }, i) =>
         <div key={label}><dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
           <dd>{counts ? format(counts[i]) : "—"}</dd></div>)}
     </dl>
-    {source.status !== "current" && <p className={base.voteMissing}>
-      {counts ? "Last known shares · stale" : "Shares unavailable"}
-    </p>}
+    {source.status === "stale" && <p className={base.voteMissing}>Last known shares · stale</p>}
   </div>;
 }
 
@@ -66,43 +69,39 @@ function QuestionLink({ q }: { q: Q4Question }) {
 }
 
 export function LiveBoard({ parts }: Props) {
-  const [filter, setFilter] = useState(0);
-  const [sort, setSort] = useState("ballot");
+  const [sort, setSort] = useState("amount");
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
-  const shown = Q4_QUESTIONS.filter((q) => (!filter || q.part === filter) &&
-    `${q.title} ${q.applicant} #${q.issue ?? "FPF"}`.toLowerCase().includes(search));
+  const shown = Q4_QUESTIONS.filter((q) =>
+    `${q.title} ${q.applicant} ${proposalId(q)}`.toLowerCase().includes(search));
   if (sort === "name") shown.sort((a, b) => a.title.localeCompare(b.title, "en"));
   if (sort === "amount") shown.sort((a, b) => b.usd - a.usd);
   return <>
     <div className={base.boardBar}>
       <div className={base.boardControls}>
-        <div className={base.segmented} role="group" aria-label="Filter by ballot">
-          {[{ part: 0, questions: Q4_QUESTIONS }, ...Q4_PARTS].map(({ part, questions }) =>
-            <button type="button" key={part} className={base.segment} aria-pressed={filter === part} onClick={() => setFilter(part)}>
-              {part ? `Part ${part}` : "All"} <span className={base.segmentCount}>{questions.length}</span>
-            </button>)}
-        </div>
         <label className={`ws-field ${base.boardSearch}`}>
+          <span aria-hidden>⌕</span>
           <input type="search" aria-label="Search proposals or applicants" placeholder="Search proposals or applicants"
             value={query} onChange={(event) => setQuery(event.target.value)} />
         </label>
         <label className={base.boardSort}>Sort
           <select value={sort} onChange={(event) => setSort(event.target.value)}>
-            <option value="ballot">Ballot order</option><option value="amount">Requested amount</option><option value="name">Name</option>
+            <option value="amount">Requested amount</option>
+            <option value="name">Name</option>
+            <option value="ballot">Ballot order</option>
           </select>
         </label>
       </div>
       <div className={base.boardFoot}>
-        {parts.filter((s) => !filter || s.part === filter).map((source) => <PartSource key={source.part} source={source} />)}
-        <span className={base.boardCount} role="status">{shown.length} of {Q4_QUESTIONS.length} proposals</span>
+        <span className={base.boardCount}>Bars show revealed shares. Approval depends on ZEC weight.</span>
+        <span className={base.boardCount} role="status">{search && `${shown.length} of `}{Q4_QUESTIONS.length} proposals</span>
       </div>
     </div>
-    {shown.length ? <ul className={base.list} aria-label="Ballot questions">
+    {shown.length ? <ul className={base.list} aria-label="Proposals">
       {shown.map((q) => <li key={q4Anchor(q)} id={q4Anchor(q)} className={`${base.row} ${styles.question}`}>
         <div className={base.rowText}>
-          <p className={base.name}><span className={base.qnum}>Part {q.part} · Q{q.id} · </span><QuestionLink q={q} /></p>
-          <p className={base.applicant}>{q.applicant}{q.issue && ` · #${q.issue}`}</p>
+          <p className={base.name}><span className={base.qnum}>{proposalId(q)} · </span><QuestionLink q={q} /></p>
+          <p className={base.applicant}>{q.applicant}</p>
         </div>
         <p className={base.amount}>${format(q.usd)}<small>requested</small></p>
         <Shares question={q} source={parts.find((p) => p.part === q.part)!} />
@@ -111,44 +110,49 @@ export function LiveBoard({ parts }: Props) {
   </>;
 }
 
-function PartChart({ source }: { source: Q4LivePart }) {
-  const questions = Q4_QUESTIONS.filter((q) => q.part === source.part);
-  const [selected, setSelected] = useState(1);
-  const current = questions.find((q) => q.id === selected)!;
-  const counts = source.counts;
-  const totals = counts && questions.map((q) => sum(counts[q.id]));
-  const max = totals && Math.max(...totals);
-  return <section className={base.card} aria-label={`Part ${source.part} activity`}>
-    <div className={styles.toolbar}>
-      <h3 className={base.cardTitle}>Part {source.part} · {questions.length} questions</h3>
-      <PartSource source={source} />
-    </div>
-    {totals && <>
+// The two source ballots restart at Q1. Keep the original pair as the key
+// even though the chart and proposal picker span the entire round.
+export function ActivityChart({ parts }: Props) {
+  const [selected, setSelected] = useState(q4Anchor(Q4_QUESTIONS[0]));
+  const rows = Q4_QUESTIONS.map((q) => {
+    const source = parts.find((p) => p.part === q.part)!;
+    const counts = source.counts?.[q.id];
+    return { q, source, key: q4Anchor(q), total: counts && sum(counts) };
+  });
+  const current = rows.find((row) => row.key === selected)!;
+  const known = rows.flatMap(({ total }) => total === undefined ? [] : [total]);
+  const max = Math.max(0, ...known);
+  return <section className={base.card} aria-label="Proposal activity">
+    {known.length > 0 && <>
       <p className={base.voteMissing}>
-        {format(sum(totals))} shares across {totals.filter(Boolean).length} of {questions.length} questions. Select a bar to see the breakdown.
+        {shareLabel(sum(known))} across {known.length} proposals with data.
+        {" "}Select a bar or choose a proposal to see the breakdown.
       </p>
-      <div className={styles.chart} role="group" aria-label="Revealed shares per question">
-        {questions.map((q, index) => {
-          const label = `Q${q.id} · ${q.title} · ${format(totals[index])} shares`;
-          return <button key={q.id} type="button" aria-pressed={q.id === selected}
-            aria-label={label} data-empty={totals[index] === 0 || undefined} title={label} onClick={() => setSelected(q.id)}>
-            <span style={{ height: max ? `${totals[index] / max * 100}%` : "0%" }} />
+      <div className={styles.chart} role="group" aria-label="Revealed shares per proposal">
+        {rows.map(({ q, key, total, source }) => {
+          const count = total === undefined ? "Shares unavailable" : shareLabel(total);
+          const label = `${proposalId(q)} · ${q.title} · ${count}${source.status === "stale" ? " · stale" : ""}`;
+          return <button key={key} type="button" aria-pressed={key === selected}
+            aria-label={label} data-empty={total === 0 || undefined} data-status={source.status}
+            title={label} onClick={() => setSelected(key)}>
+            {total !== undefined && <span style={{ height: max ? `${total / max * 100}%` : "0%" }} />}
           </button>;
         })}
       </div>
     </>}
-    <label className={`${base.boardSort} ${styles.picker}`}>Question
-      <select value={selected} onChange={(event) => setSelected(Number(event.target.value))}>
-        {questions.map((q) => <option key={q.id} value={q.id}>Q{q.id} · {q.title}</option>)}
+    <label className={`${base.boardSort} ${styles.picker}`}>Proposal
+      <select value={selected} onChange={(event) => setSelected(event.target.value)}>
+        {rows.map(({ q, key }) => <option key={key} value={key}>{proposalId(q)} · {q.title}</option>)}
       </select>
     </label>
     <div className={styles.breakdown} aria-live="polite">
-      <p className={base.name}><Link href={q4ResultHref(current)} className={base.proposalLink}>Q{current.id} · {current.title} →</Link></p>
-      <Shares question={current} source={source} />
+      <div>
+        <p className={base.name}><Link href={q4ResultHref(current.q)} className={base.proposalLink}>
+          {proposalId(current.q)} · {current.q.title} →
+        </Link></p>
+        <p className={base.applicant}>{current.q.applicant} · ${format(current.q.usd)} requested</p>
+      </div>
+      <Shares question={current.q} source={current.source} />
     </div>
   </section>;
-}
-
-export function ActivityCharts({ parts }: Props) {
-  return parts.map((source) => <PartChart key={source.part} source={source} />);
 }

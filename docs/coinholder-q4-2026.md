@@ -77,7 +77,13 @@ records question IDs, applicants, issue numbers and amounts in ballot order.
 - [Part 1](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/42e8b4755c261f22c627c10aa3271c6f6553b8af8f939dbbd6d330dc22fb7b2a) has 23 requests for $3,451,100.
 - [Part 2](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/079e624335f7f3f79f9ca7cff80453cbd93a8a3b19286bbd6cf7963db708af0f) has 32 requests for $2,416,255 including the $58,000 FPF renewal (question 32, no GitHub issue).
 
-During voting the Results board, activity charts and application details check
+Results lists all 55 proposals together, highest requested amount first.
+Search by title, applicant or issue number, or switch to name or ballot order.
+Voting activity displays all proposals in one chart in ballot order. Both
+views preserve the original ballot and question IDs for counts and direct
+links. The wallet still presents two separate ballots.
+
+During voting the Results board, activity chart and application details check
 the vote chain every minute while visible. The server validates each part
 independently against its round ID, active status, deadline, question list and
 option labels. Reads use the Valar primary and fall back to the Zcash Foundation
