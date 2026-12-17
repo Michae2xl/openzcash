@@ -58,7 +58,7 @@ export function Proposals({ proposals, open = false }: { proposals: Q4ProposalSu
           <div className={styles.proposalContent}>
             <div className={styles.meta}>
               <span className={styles.proposalNumber}>#{p.number}</span>
-              {p.question && <Link className={styles.phase} href={q4ResultHref(p.question)} prefetch={false}>Part {p.question.part} · Q{p.question.id} · Shares →</Link>}
+              {p.question && <Link className={styles.phase} href={q4ResultHref(p.question)} prefetch={false}>Revealed shares →</Link>}
               {p.reviewDecisionUrl ? <span className={styles.category}>Provisionally listed by FPF</span> : null}
               {p.topics.map((topic) => <span key={topic.id} className={styles.category} data-category={topic.label} data-tone={topic.tone} title={topic.note}>{topic.label}</span>)}
             </div>

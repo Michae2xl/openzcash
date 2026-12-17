@@ -46,7 +46,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ numbe
       </header>
       {question && source && <section className={base.card}>
         <SourceRefresh />
-        <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Part {question.part} · Q{question.id} · Revealed shares →</Link></h2>
+        <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Revealed shares →</Link></h2>
         <Shares question={question} source={source} />
         <p className={base.panelNote}>Each vote can produce multiple shares. Voting weights in ZEC remain private until the tally.</p>
         <PartSource source={source} />
