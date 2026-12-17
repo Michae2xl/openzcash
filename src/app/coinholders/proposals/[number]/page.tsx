@@ -127,7 +127,7 @@ export default async function ProposalPage({ params }: Props) {
         <h2 className={base.cardTitle} id="voting-activity">Voting activity</h2>
         <div className={detail.shortcuts}>
           {proposal && <a href="#application">Application ↓</a>}
-          <Link href={q4ResultHref(question)} aria-label="Revealed shares in results">Results</Link>
+          {voting.open && <Link href={q4ResultHref(question)} aria-label="Revealed shares in results">Results</Link>}
         </div>
       </div>
       <div className={base.card + " " + detail.shares}>

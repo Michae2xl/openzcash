@@ -294,7 +294,7 @@ export function ResultsBoard({
         Percentages include abstentions. Approval excludes them.
       </p>
       <div className={results.controls}>
-        <label className={results.search}>
+        <label className={"ws-field " + results.search}>
           <IconSearch />
           <input type="search" aria-label="Search proposals or applicants"
             placeholder="Proposal, number or applicant" value={query} onChange={e => setQuery(e.target.value)} />

@@ -445,6 +445,7 @@ describe("Q4 public shares", () => {
     vi.setSystemTime(new Date(ACTIVE_CYCLE.voteClose));
     render(await Detail({ params: Promise.resolve({ number: "107" }) }));
     expect(screen.getByText("Awaiting published results")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Revealed shares in results/ })).toBeNull();
     expect(screen.queryByText("Ready for vote")).toBeNull();
     expect(screen.getByText("Lower amount", { selector: "dt" })).toBeTruthy();
     expect(mocks.tally).toHaveBeenCalledOnce();

@@ -2,7 +2,8 @@
 .board {
   --proposal-col: 30%;
   --request-col: max(116px, 10.2%);
-  --total-col: max(94px, 8.25%);
+  /* The header spans the board, the nested total spans only the vote area. */
+  --total-col: max(94px, 8.25cqi);
   --columns: var(--proposal-col) var(--request-col) minmax(0, 1fr) var(--total-col);
   --option-cols: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--line);
@@ -11,7 +12,7 @@
   font-variant-numeric: tabular-nums;
 }
 .board[data-unit="ZEC"] {
-  --total-col: max(152px, 13%);
+  --total-col: max(152px, 13cqi);
   --proposal-col: 27%;
   --request-col: max(116px, 11%);
 }
@@ -121,7 +122,7 @@
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; color: var(--muted); font-size: 15px; }
 .controls label, .modes, .search, .modes button { display: flex; align-items: center; gap: 9px; }
 .search, .controls select {
-  min-height: 40px; border: 1px solid var(--line-strong); border-radius: 8px;
+  min-height: 36px; border: 1px solid var(--line-strong); border-radius: 8px;
   background: var(--surface); color: var(--ink); padding: 0 12px;
 }
 .search { width: min(31%, 340px); }
@@ -136,7 +137,7 @@
 .sort { margin-left: auto; font-size: 14px; }
 .sort select { font-size: 15px; }
 .modes { padding: 3px; gap: 2px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface2); }
-.modes button { padding: 0 13px; min-height: 32px; color: var(--muted); font-weight: 540; border-radius: 6px; }
+.modes button { padding: 0 13px; min-height: 28px; color: var(--muted); font-weight: 540; border-radius: 6px; }
 .modes button[aria-pressed="true"] {
   background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px #0001, 0 0 0 1px var(--line);
 }
@@ -211,6 +212,9 @@
   .sort > span { display: inline; }
   .modes { justify-self: end; }
   .search, .controls select { font-size: 16px; }
+}
+@media (max-width: 720px) {
+  .modes button { min-height: 32px; }
 }
 @container coinholders (max-width: 650px) {
   .sort > span, .modes svg, .value i { display: none; }

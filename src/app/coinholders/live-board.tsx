@@ -131,7 +131,7 @@ export function LiveBoard({ parts }: Props) {
   if (sort === "amount") shown.sort((a, b) => b.q.usd - a.q.usd);
   return <>
     <div className={results.controls}>
-      <div className={results.search}>
+      <div className={"ws-field " + results.search}>
         <label htmlFor={`${listId}-search`}><IconSearch className={styles.icon} /></label>
         <input ref={input} id={`${listId}-search`} type="search" aria-controls={listId} aria-label="Search proposals or applicants"
           placeholder="Proposal, number or applicant" value={query} onChange={(event) => setQuery(event.target.value)}
