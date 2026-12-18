@@ -6,6 +6,9 @@ import { Q4_QUESTIONS, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import Page, { generateMetadata } from "./page";
 
 const mocks = vi.hoisted(() => ({ live: vi.fn(), github: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/coinholder/q4-tally", () => ({ readQ4Tally: vi.fn() }));
+vi.mock("@/lib/coinholder/q4-casts", () => ({ readQ4Casts: async () => null }));
 vi.mock("@/lib/coinholder/q4-live-server", () => ({ readQ4Live: mocks.live }));
 vi.mock("@/lib/coinholder/q4-server", () => ({ readQ4: mocks.github }));
 vi.mock("next/navigation", () => ({
@@ -23,12 +26,14 @@ const live: Q4LivePart[] = [1, 2].map((part) => ({
 }));
 
 beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.spyOn(Date, "now").mockReturnValue(Date.parse(Q4_ANNOUNCED_AT));
   mocks.github.mockResolvedValue({ status: "unavailable", fetchedAt: null, proposals: null });
   mocks.live.mockResolvedValue(live);
 });
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
@@ -44,7 +49,8 @@ describe("Coinholder proposal reader", () => {
     expect(screen.getByText("4 shares")).toBeTruthy();
     expect(screen.getByRole("status").textContent).toContain("published ballot");
     expect(screen.getByRole("link", { name: /GitHub/ }).getAttribute("href")).toMatch(/issues\/107$/);
-    expect(screen.getByRole("link", { name: /Activity/ }).getAttribute("href")).toContain("proposal=107");
+    expect(screen.getByRole("region", { name: "Voting activity" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Activity/ })).toBeNull();
     expect(screen.getByText("24 of 55")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Previous proposal/ }).getAttribute("href")).toBe("/coinholders/proposals/85");
     expect(screen.getByRole("link", { name: /Next proposal/ }).getAttribute("href")).toBe("/coinholders/proposals/116");
@@ -73,7 +79,8 @@ describe("Coinholder proposal reader", () => {
     expect(screen.getByRole("link", { name: /forum/ }).getAttribute("href")).toMatch(/59063$/);
     expect(screen.getByRole("link", { name: /Previous proposal/ }).getAttribute("href")).toBe("/coinholders/proposals/86");
     expect(screen.queryByRole("link", { name: /Next proposal/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Activity/ }).getAttribute("href")).toContain("proposal=fpf");
+    expect(screen.getByRole("region", { name: "Voting activity" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Activity/ })).toBeNull();
     expect(screen.getByRole("link", { name: /Revealed shares/ }).getAttribute("href")).toContain("#part-2-q32");
   });
 

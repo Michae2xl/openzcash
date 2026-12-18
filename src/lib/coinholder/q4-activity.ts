@@ -21,7 +21,7 @@ async function readShares(open: boolean) {
   return { parts, history: await readQ4Reveals(parts) };
 }
 
-export async function readQ4Activity() {
+export async function readQ4Activity(ballot?: number) {
   const open = q4VotingOpen();
   const [{ parts, history }, casts] = await Promise.all([readShares(open), readQ4Casts()]);
   const rows = Q4_QUESTIONS.map(q => {
@@ -39,10 +39,18 @@ export async function readQ4Activity() {
       })),
     };
   });
+  // Ship just this proposal's time series on detail pages. Cross-proposal
+  // comparisons still need the final weights and cast counts from every row.
+  const series = casts && { ...casts, proposals: casts.proposals.map(publicId) };
+  const reveals = history && { ...history, proposals: history.proposals.map(publicId) };
+  if (ballot === undefined) return { open, parts, rows, history: reveals, activity: series };
   return {
     open, parts, rows,
-    history: history && { ...history, proposals: history.proposals.map(publicId) },
-    activity: casts && { ...casts, proposals: casts.proposals.map(publicId) },
+    history: reveals && { ...reveals, proposals: reveals.proposals.filter(p => p.id === ballot) },
+    activity: series && {
+      ...series, hours: [], minutes: [],
+      proposals: series.proposals.map(p => p.id === ballot ? p : { ...p, hours: [], minutes: [] }),
+    },
   };
 }
 

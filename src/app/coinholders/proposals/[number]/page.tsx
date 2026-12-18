@@ -4,13 +4,15 @@ import { ProposalMarkdown } from "@/components/participate/workspace/proposal-ma
 import { CopyPageLink } from "@/components/record-actions";
 import { SourceRefresh } from "@/components/source-refresh";
 import { cycleAdministration } from "@/lib/coinholder/administration";
-import { cyclePhase, Q4_ANNOUNCED_AT, q4VotingOpen } from "@/lib/coinholder/cycles";
+import { cyclePhase, Q4_ANNOUNCED_AT } from "@/lib/coinholder/cycles";
 import { displayProposalTopics } from "@/lib/coinholder/proposal-topics";
 import { COINHOLDER_REPOSITORY, Q4, q4Timestamp, q4Usd } from "@/lib/coinholder/q4";
-import { Q4_QUESTIONS, q4ActivityHref, q4ResultHref, type Q4Question } from "@/lib/coinholder/q4-live";
+import { Q4_QUESTIONS, q4ResultHref, type Q4Question } from "@/lib/coinholder/q4-live";
 import { readQ4 } from "@/lib/coinholder/q4-server";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { PartSource, Shares } from "../../live-board";
+import { Q4Charts } from "../../activity/q4-dashboard";
+import "../../analytics.css";
 import { SourceStatus } from "../source-status";
 import base from "../../coinholders.module.css";
 import styles from "../proposals.module.css";
@@ -22,7 +24,7 @@ type Props = { params: Promise<{ number: string }> };
 function ballotContext(slug: string, now = Date.now()) {
   const question = Q4.id === "q4-2026" && now >= Date.parse(Q4_ANNOUNCED_AT)
     ? Q4_QUESTIONS.find((q) => String(q.issue ?? "fpf") === slug) : undefined;
-  return { question, open: q4VotingOpen(now), phase: cyclePhase(Q4, now) };
+  return { question, phase: cyclePhase(Q4, now) };
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -62,12 +64,12 @@ export default async function ProposalPage({ params }: Props) {
   const { number } = await params;
   const request = number === "fpf" ? cycleAdministration(Q4.id).find((r) => r.id === "fpf-admin-2027") : undefined;
   if (!request && !/^[1-9]\d*$/.test(number)) notFound();
-  const { question, open, phase } = ballotContext(number);
+  const { question, phase } = ballotContext(number);
   // A GitHub listing can change without changing the ballot. The FPF renewal
   // is sourced entirely from the forum and never needs that listing.
-  const [snapshot, live] = await Promise.all([
+  const [snapshot, voting] = await Promise.all([
     request ? null : readQ4(),
-    question && open ? import("@/lib/coinholder/q4-live-server").then((m) => m.readQ4Live()) : null,
+    question ? import("@/lib/coinholder/q4-activity").then(m => m.readQ4Activity(question.issue ?? 0)) : null,
   ]);
   const proposal = snapshot?.proposals?.find((p) => p.number === Number(number));
   if (!proposal && !request && !question) {
@@ -78,7 +80,7 @@ export default async function ProposalPage({ params }: Props) {
     </div>;
   }
 
-  const source = question && live?.find((p) => p.part === question.part);
+  const source = question && voting?.parts.find((p) => p.part === question.part);
   const ballot = question && source?.details?.[question.id];
   // The text of a GitHub submission can change after the ballot is frozen.
   const title = question?.title ?? request?.title ?? proposal!.title;
@@ -119,19 +121,32 @@ export default async function ProposalPage({ params }: Props) {
 
     {showSummary && <p className={detail.summary}>{summary}</p>}
     {request && <p className={detail.disclosure}>{request.disclosure}</p>}
-    {question && source && <section className={`${base.card} ${detail.shares}`}>
+    {question && voting && source && <section className={detail.activity} aria-labelledby="voting-activity">
       <SourceRefresh />
       <div className={base.shareHeading}>
-        <h2 className={base.cardTitle}><Link href={q4ResultHref(question)}>Revealed shares →</Link></h2>
-        <Link href={q4ActivityHref(question)} prefetch={false}>Activity →</Link>
+        <h2 className={base.cardTitle} id="voting-activity">Voting activity</h2>
+        <div className={detail.shortcuts}>
+          {proposal && <a href="#application">Application ↓</a>}
+          {voting.open && <Link href={q4ResultHref(question)} aria-label="Revealed shares in results">Results</Link>}
+        </div>
       </div>
-      <Shares question={question} source={source} />
-      <p className={base.panelNote}>Each vote can produce multiple shares. Percentages use all shares revealed for this proposal. Voting weights in ZEC remain private until the tally.</p>
-      <PartSource source={source} />
+      <div className={base.card + " " + detail.shares}>
+        <Shares question={question} source={source} />
+        <p className={base.panelNote}>A vote can produce several shares. Percentages include all revealed shares for this proposal.{" "}
+          {voting.open ? "ZEC weights stay private until the final tally." : "The chain tally and FPF’s funding decision are separate."}</p>
+        <PartSource source={source} />
+      </div>
+      <div className="coinholder-analytics"><div className="coin-workspace">
+        <div className={"coin-chart-stack " + detail.charts}>
+          <Q4Charts selectedBallot={question.issue ?? 0} data={{
+            rows: voting.rows, history: voting.history, activity: voting.activity, open: voting.open,
+          }} />
+        </div>
+      </div></div>
     </section>}
 
     {snapshot && !missingApplication && <SourceStatus snapshot={snapshot} />}
-    <div className={styles.detailBar}>
+    <div className={styles.detailBar} id="application">
       <a href={url} target="_blank" rel="noreferrer">
         {request ? "Read the renewal on the forum" : proposal?.reviewDecisionUrl ? "Full application on the forum" : "Source & discussion on GitHub"} ↗
       </a>

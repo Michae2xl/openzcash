@@ -10,22 +10,23 @@
   /* One semantic scale for proposal bars, legends, activity and verification.
      The "on" colours are reserved for text printed directly on segments. */
   --vote-accept: #087862;
-  --vote-reject: #b94655;
-  --vote-lower: #c18324;
-  --vote-abstain: #728399;
+  --vote-reject: #b54253;
+  --vote-lower: #e5ab46;
+  --vote-abstain: #60738c;
   --vote-divider: var(--surface);
   --vote-on-accept: #fff;
   --vote-on-reject: #fff;
   --vote-on-lower: #101617;
-  --vote-on-abstain: #101617;
+  --vote-on-abstain: #fff;
 }
 :global(.rd-shell[data-theme="dark"]) .page {
   --vote-accept: #5bd4aa;
   --vote-reject: #ff8490;
   --vote-lower: #f3bf62;
-  --vote-abstain: #93a5bc;
+  --vote-abstain: #a8bad1;
   --vote-on-accept: #101617;
   --vote-on-reject: #101617;
+  --vote-on-abstain: #101617;
 }
 .proposalLink { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
 .proposalLink:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
@@ -819,10 +820,10 @@
   background: var(--vote-divider);
   pointer-events: none;
 }
-.v_approve { background-color: var(--vote-accept); }
-.v_reject { background-color: var(--vote-reject); }
-.v_rejectLower { background-color: var(--vote-lower); }
-.v_abstain { background-color: var(--vote-abstain); }
+.v_approve { background-color: var(--vote-accept); color: var(--vote-on-accept); }
+.v_reject { background-color: var(--vote-reject); color: var(--vote-on-reject); }
+.v_rejectLower { background-color: var(--vote-lower); color: var(--vote-on-lower); }
+.v_abstain { background-color: var(--vote-abstain); color: var(--vote-on-abstain); }
 .voteLine {
   display: flex;
   flex-wrap: wrap;

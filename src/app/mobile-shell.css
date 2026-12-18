@@ -574,10 +574,13 @@ html:has(.rd-sheet[open]) {
     padding: 6px 12px 12px;
     overscroll-behavior: contain;
   }
+  .rd-side-app-row,
+  .rd-side-item {
+    border-radius: 10px;
+  }
   .rd-side-item {
     min-height: 44px;
     padding: 6px 10px;
-    border-radius: 10px;
     font-size: var(--type-lead);
     line-height: 1.4;
     white-space: normal;
