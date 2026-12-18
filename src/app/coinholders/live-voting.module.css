@@ -45,43 +45,24 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.shareTotal > span:last-child { min-width: 10ch; text-align: right; font-weight: 500; }
+.totalCount { min-width: 10ch; text-align: right; font-weight: 500; }
 .shares[data-status="unavailable"] .shareTotal > div { background: none; border: 1px dashed var(--line-strong); }
-.shares[data-status="unavailable"] :is(dd, .shareTotal > span:last-child) { color: var(--muted); }
+.shares[data-status="unavailable"] :is(dd, .totalCount) { color: var(--muted); }
 .shares[data-status="stale"] > p { margin-top: 6px; color: var(--warn); }
-.options {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 10px 0 0;
-}
-.options[data-renewal] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.options > div { display: grid; gap: 4px; justify-items: center; min-width: 0; }
+/* Use the same grid column as the bar, excluding the share total. */
+.options { grid-column: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; min-width: 0; }
+.options > div { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; flex-basis: 0; }
+.options dt { display: flex; gap: 5px; align-items: center; font-size: var(--type-caption); color: var(--muted); white-space: nowrap; }
 .options dt > span { border-radius: 3px; width: 11px; height: 11px; }
-.options dt { display: flex; gap: 5px; align-items: center; font-size: var(--type-caption); color: var(--muted); }
-.options dd {
-  margin: 0;
-  font-size: var(--type-body);
-  font-weight: 500;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 2px 6px;
+.options dd { margin: 0; font-size: var(--type-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+@container shares (width > 36rem) {
+  .options[data-aligned] { display: flex; }
 }
-.options dd small { color: var(--muted); font-size: var(--type-detail); font-weight: 400; }
-@container shares (min-width: 361px) and (max-width: 519px) {
-  .options dd { flex-direction: column; align-items: center; }
-}
-@container shares (max-width: 480px) {
+@container shares (max-width: 36rem) {
   .shareTotal { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .options, .options[data-renewal] { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .options > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-block: 4px; }
+  .options { grid-auto-flow: row; }
+  .options > div { flex-direction: row; justify-content: space-between; gap: 8px; padding-block: 4px; }
   .options dt { font-size: var(--type-detail); }
-  .options dd { text-align: right; justify-content: end; }
-  .options dd small { min-width: 6ch; }
 }
 /* Interactive proposal distribution inside the shared Revealed shares panel. */
 .distribution { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); min-width: 0; }
