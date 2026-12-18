@@ -51,7 +51,7 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
         <div key={label}><dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
           <dd aria-label={counts ? undefined : "Unavailable"}>
             <span>{counts ? format(counts[i]) : "—"}</span>
-            {counts && total ? <small className="sr-only"> {sharePercent(counts[i], total)}</small> : null}
+            {counts && total ? <small> {sharePercent(counts[i], total)}</small> : null}
           </dd></div>)}
     </dl>
     {source.status === "stale" && <p className={base.voteMissing}>Last known shares · stale</p>}

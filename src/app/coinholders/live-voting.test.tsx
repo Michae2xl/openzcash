@@ -62,15 +62,17 @@ describe("Compact results", () => {
     expect(segments.map(el => el.textContent)).toEqual(["25.0%", "25.0%", "50.0%"]);
     expect(segments.every((el, i) => swatches[[0, 2, 3][i]].classList.contains(el.className))).toBe(true);
     fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.keyDown(document, { key: "Escape" });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.querySelector("[title]")).toBeNull();
     fireEvent.pointerLeave(trigger);
     act(() => trigger.focus());
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(trigger);
     fireEvent.pointerLeave(trigger);
     expect(document.getElementById(trigger.getAttribute("aria-controls")!)?.querySelectorAll("dt")).toHaveLength(4);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     act(() => trigger.blur());
@@ -91,6 +93,8 @@ describe("Compact results", () => {
     expect(document.querySelectorAll('a[href="/coinholders/verify/q3-2026/55"]')).toHaveLength(1);
     expect(screen.getByText("Result corrected.")).toBeTruthy();
     const bar = screen.getByRole("button", { name: /Connaugh Zcash Videos.*2,179,248.125 ZEC/ });
+    fireEvent.pointerEnter(bar, { pointerType: "mouse" });
+    expect(bar.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(bar);
     const panel = within(document.getElementById(bar.getAttribute("aria-controls")!)!);
     expect(panel.getByText("757,044.25")).toBeTruthy();
@@ -155,22 +159,37 @@ describe("Q4 public shares", () => {
     expect(document.querySelector("#part-2-q32 a")?.getAttribute("href")).toBe("/coinholders/proposals/fpf");
   });
 
-  it("keeps small segments proportional and moves their percentages below narrow bars", async () => {
+  it("keeps both 6.3% labels in their own segments without a second legend", async () => {
     vi.stubGlobal("ResizeObserver", class {
       constructor(private notify: (entries: { contentRect: { width: number } }[]) => void) {}
-      observe() { this.notify([{ contentRect: { width: 300 } }]); }
+      observe() { this.notify([{ contentRect: { width: 650 } }]); }
       disconnect() {}
     });
     mocks.read.mockResolvedValueOnce([{ ...snapshots[0], counts: { ...snapshots[0].counts,
-      1: [7, 0, 1, 5],
+      1: [8, 1, 1, 6],
+    } }, snapshots[1]]);
+    render(await ResultsPage(params()));
+    const bar = breakdown("#part-1-q1");
+    const track = bar.querySelector(`.${results.track}`)!;
+    const segments = [...track.querySelectorAll<HTMLElement>(":scope > span")];
+    expect(segments.map(el => el.style.width)).toEqual(["50%", "6.25%", "6.25%", "37.5%"]);
+    expect(segments.map(el => el.textContent)).toEqual(["50.0%", "6.3%", "6.3%", "37.5%"]);
+    expect(segments.map(el => el.querySelector("b")?.hasAttribute("data-short"))).toEqual([false, true, true, false]);
+    expect(track.parentElement?.childElementCount).toBe(1);
+  });
+
+  it("keeps even subpixel votes proportional and readable by tapping the bar", async () => {
+    mocks.read.mockResolvedValueOnce([{ ...snapshots[0], counts: { ...snapshots[0].counts,
+      1: [10000, 0, 1, 0],
     } }, snapshots[1]]);
     render(await ResultsPage(params()));
     const bar = breakdown("#part-1-q1");
     const segments = bar.querySelectorAll<HTMLElement>(`.${results.track} > span`);
-    expect(segments).toHaveLength(3);
-    expect(parseFloat(segments[1].style.width)).toBeCloseTo(100 / 13);
-    expect([...segments].map(el => el.textContent)).toEqual(["53.8%", "", "38.5%"]);
-    expect(bar.querySelector(`.${results.tiny}`)?.textContent).toBe("7.7%");
+    expect(segments).toHaveLength(2);
+    expect(parseFloat(segments[1].style.width)).toBeCloseTo(100 / 10001, 8);
+    expect(segments[1].textContent).toBe("<0.1%");
+    fireEvent.click(bar);
+    expect([...document.querySelectorAll("#part-1-q1 dd small")].map(el => el.textContent)).toEqual([">99.9%", "0.0%", "<0.1%", "0.0%"]);
   });
 
   it("keeps the selected breakdown current across refresh and dismisses it on filtering", async () => {

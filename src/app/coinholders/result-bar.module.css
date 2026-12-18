@@ -46,7 +46,7 @@
 }
 .legend, .cells { margin: 0; padding: 0; display: grid; grid-template-columns: var(--option-cols); list-style: none; }
 .legend li { display: flex; gap: 7px; justify-content: center; align-items: center; padding: 8px 4px; text-align: center; }
-.legend li span, .tiny i { width: 12px; height: 12px; flex: none; border-radius: 3px; }
+.legend li span { width: 12px; height: 12px; flex: none; border-radius: 3px; }
 .header > button:not(:first-child), .header > ul, .amount, .comparison, .inspector, .total,
 .compare .legend > li + li, .value + .value, .missing { border-left: 1px solid var(--line); }
 .row { min-height: 72px; overflow-wrap: anywhere; }
@@ -79,7 +79,7 @@
 .amount small { font-size: var(--type-caption); color: var(--muted); }
 .inspector, .comparison, .missing { grid-column: 3 / -1; min-width: 0; }
 .missing { margin: 0; font-size: var(--type-detail); color: var(--muted); }
-.inspector { position: relative; display: flex; flex-direction: column; }
+.inspector { display: flex; flex-direction: column; }
 .trigger, .comparison {
   display: grid; grid-template-columns: minmax(0, 1fr) var(--total-col);
   width: 100%; min-height: 48px; font-variant-numeric: tabular-nums;
@@ -88,18 +88,25 @@
 .total { font-size: 18px; font-weight: 650; white-space: nowrap; }
 .total[data-unit="ZEC"] { font-size: 15px; }
 .total small { font-size: var(--type-caption); color: var(--warn); }
-.distribution { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; align-self: center; padding: 10px clamp(10px, 1.35cqi, 18px); }
+.distribution { min-width: 0; align-self: center; padding: 10px clamp(10px, 1.35cqi, 18px); }
 .track.track {
   height: 30px; border-radius: 6px; display: flex; justify-content: center;
   font-size: 14px; font-variant-numeric: tabular-nums;
 }
-.track > span { display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.track > span { container: vote-segment / inline-size; display: grid; place-items: center; min-width: 0; overflow: hidden; }
 .track b { font-weight: 650; line-height: 1; white-space: nowrap; letter-spacing: -.01em; }
 .track > b { align-self: center; color: var(--muted); font-weight: 500; }
-.tiny, .tiny b { display: flex; justify-content: center; align-items: center; gap: 5px; }
-.tiny { flex-wrap: wrap; column-gap: 14px; }
-.tiny b { font-size: 13px; font-weight: 570; }
-.tiny i { height: 9px; width: 9px; border-radius: 2px; }
+/* Reserve space for the divider. A short label like 6.3% still fits in
+   36px. Smaller slices keep their exact values in the breakdown and Compare. */
+@container vote-segment (width < 52px) {
+  .track > span > b { font-size: 12px; }
+}
+@container vote-segment (width < 44px) {
+  .track > span > b:not([data-short]) { display: none; }
+}
+@container vote-segment (width < 36px) {
+  .track > span > b { display: none; }
+}
 .value { display: flex; gap: clamp(4px, .66cqi, 10px); align-items: center; justify-content: center; min-width: 0; padding: 9px 2px; }
 .value i { color: var(--dim); font-style: normal; }
 .value abbr { font-size: var(--type-detail); color: var(--muted); }
@@ -150,14 +157,6 @@
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
-.inspector:not([data-mode="expanded"]) .panel {
-  position: absolute;
-  inset-inline: 0;
-  z-index: 4;
-  box-shadow: 0 6px 22px rgb(0 0 0 / 12%);
-}
-.inspector[data-mode="above"] .panel { bottom: 100%; }
-.inspector[data-mode="below"] .panel { top: 100%; }
 .panel dl, .panel dd { margin: 0; }
 .panel dl > div, .panel dt, .panel dd {
   display: flex;
@@ -168,15 +167,6 @@
 .panel dd { text-align: right; font-weight: 500; }
 .panel small { min-width: 6.5ch; color: var(--muted); font-size: inherit; font-weight: 400; }
 .panel p { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line); color: var(--muted); }
-/* Keep the next bar reachable as the pointer moves down the column. */
-@container coinholders (min-width: 976px) {
-  .inspector:is([data-mode="above"], [data-mode="below"]) .panel {
-    inset-inline: auto 100%;
-    width: min(100%, 21rem);
-  }
-  .inspector[data-mode="above"] .panel { bottom: 0; }
-  .inspector[data-mode="below"] .panel { top: 0; }
-}
 @container coinholders (max-width: 1220px) {
   .header { font-size: 12px; letter-spacing: .015em; }
   .legend li { gap: 5px; }

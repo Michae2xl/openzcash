@@ -100,36 +100,20 @@ export function ResultComparison({ values, unit, stale, twoOptions }: Distributi
   </div>;
 }
 
-// Keep geometric widths exact. Below the label threshold the number moves
-// beneath the bar with its swatch, including subpixel positive results.
+// CSS fits the label to the segment. Its width is always the unrounded vote fraction.
 export function VoteDistribution({ values, options, unit }: { values: number[]; options: BallotOption[]; unit: Unit }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [width, setWidth] = useState<number | null>(null);
-  useEffect(() => {
-    if (!ref.current || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
   const total = values.reduce((a, b) => a + b, 0);
-  const pieces = options.flatMap(({ key, label }, i) => {
-    if (!values[i]) return [];
-    const part = values[i] / total;
-    const percent = sharePercent(values[i], total);
-    const outside = width !== null && part * width < 12 + 8 * percent.length;
-    return [{ key, label, part, percent, outside }];
-  });
-  const small = pieces.filter(p => p.outside);
   return <span className={styles.distribution} aria-hidden>
-    <span ref={ref} className={base.voteBar + " " + styles.track}>
-      {pieces.map(({ key, label, part, percent, outside }) =>
-        <span key={key} className={base["v_" + key]} title={label + " " + percent} style={{ width: (100 * part) + "%" }}>
-          {!outside && <b>{percent}</b>}
-        </span>)}
+    <span className={base.voteBar + " " + styles.track}>
+      {options.map(({ key }, i) => {
+        if (!values[i]) return null;
+        const percent = sharePercent(values[i], total);
+        return <span key={key} className={base["v_" + key]} style={{ width: (100 * values[i] / total) + "%" }}>
+          <b data-short={percent.length === 4 || undefined}>{percent}</b>
+        </span>;
+      })}
       {!total && <b>{unit === "ZEC" ? "No ZEC cast" : "No shares yet"}</b>}
     </span>
-    {small.length > 0 && <span className={styles.tiny}>{small.map(({ key, label, percent }) =>
-      <b key={key} title={label}><i className={base["v_" + key]} />{percent}</b>)}</span>}
   </span>;
 }
 
@@ -142,26 +126,20 @@ type Props = Distribution & {
 export function ResultBar({ proposal, options, values, unit, stale, children }: Props) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<"above" | "below" | "expanded" | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const total = values?.reduce((a, b) => a + b, 0) ?? 0;
   const unitLabel = unit === "shares" && total === 1 ? "share" : unit;
   const totalLabel = total.toLocaleString("en-US") + " " + unitLabel;
-  const preview = () => {
-    if (!root.current || mode) return;
-    // A preview must clear the pinned header and the treasury strip.
-    const { top, bottom } = root.current.getBoundingClientRect();
-    setMode(top - 125 > window.innerHeight - bottom - 80 ? "above" : "below");
-  };
 
   useEffect(() => {
-    if (!mode) return;
+    if (!expanded) return;
     const dismiss = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMode(null);
+      if (event.key === "Escape") setExpanded(false);
     };
     // Wait for click, so collapsing an expanded row cannot move the next
     // target out from under a finger between pointerdown and pointerup.
     const outside = (event: MouseEvent) => {
-      if (!root.current?.contains(event.target as Node)) setMode(null);
+      if (!root.current?.contains(event.target as Node)) setExpanded(false);
     };
     document.addEventListener("keydown", dismiss);
     document.addEventListener("click", outside);
@@ -169,23 +147,19 @@ export function ResultBar({ proposal, options, values, unit, stale, children }: 
       document.removeEventListener("keydown", dismiss);
       document.removeEventListener("click", outside);
     };
-  }, [mode]);
+  }, [expanded]);
 
   if (!values) return <p className={styles.missing}>{unit === "shares" ? "Shares unavailable" : "No tally published."}</p>;
 
-  return <div ref={root} className={styles.inspector} data-mode={mode}
-    onPointerEnter={event => { if (event.pointerType === "mouse") preview(); }}
-    onPointerLeave={() => { if (mode !== "expanded") setMode(null); }}>
-    <button type="button" className={styles.trigger} aria-expanded={!!mode}
-      aria-controls={mode ? id : undefined} aria-describedby={mode ? id : undefined}
+  return <div ref={root} className={styles.inspector}>
+    <button type="button" className={styles.trigger} aria-expanded={expanded}
+      aria-controls={expanded ? id : undefined} aria-describedby={expanded ? id : undefined}
       aria-label={`${proposal}, ${totalLabel}${stale ? ", stale" : ""}, vote breakdown`}
-      onFocus={event => { if (event.currentTarget.matches(":focus-visible")) preview(); }}
-      onBlur={() => { if (mode !== "expanded") setMode(null); }}
-      onClick={() => setMode(mode === "expanded" ? null : "expanded")}>
+      onClick={() => setExpanded(open => !open)}>
       <VoteDistribution values={values} options={options} unit={unit} />
       <Total total={total} unit={unit} stale={stale} />
     </button>
-    {mode && <div className={styles.panel} id={id}>
+    {expanded && <div className={styles.panel} id={id}>
       <dl aria-label={unit === "ZEC" ? "Final ZEC by option" : "Revealed shares by option"}>
         {options.map(({ key, label }, i) => <div key={key}>
           <dt><span className={`${base.dot} ${base[`v_${key}`]}`} aria-hidden />{label}</dt>
@@ -194,7 +168,7 @@ export function ResultBar({ proposal, options, values, unit, stale, children }: 
           </dd>
         </div>)}
       </dl>
-      {(unit === "ZEC" || mode === "expanded") && children}
+      {children}
     </div>}
   </div>;
 }
