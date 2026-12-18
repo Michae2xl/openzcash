@@ -105,37 +105,17 @@ export function ResultComparison({ values, unit, stale, twoOptions, options = vo
   </div>;
 }
 
-// Each colored cell can grow just enough to contain its label. If any cell
-// needs that space, the strip along the bottom preserves the exact scale.
+// One segment per nonzero choice. CSS reserves just enough room for its label.
 export function VoteDistribution({ values, options, unit }: { values: number[]; options: BallotOption[]; unit: Unit }) {
   const total = values.reduce((a, b) => a + b, 0);
-  const track = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const bar = track.current;
-    if (!bar || !total || typeof ResizeObserver === "undefined") return;
-    const segments = Array.from(bar.querySelectorAll<HTMLElement>(":scope > span"));
-    const measure = () => {
-      const width = bar.getBoundingClientRect().width;
-      bar.toggleAttribute("data-tight", segments.some(segment =>
-        segment.getBoundingClientRect().width > width * Number(segment.style.getPropertyValue("--fraction")) + 0.5
-      ));
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(bar);
-    segments.forEach(segment => observer.observe(segment));
-    return () => observer.disconnect();
-  }, [values, total]);
-
   return <span className={styles.distribution} aria-hidden>
-    <span key={total ? "votes" : "empty"} ref={track} className={base.voteBar + " " + styles.track}>
+    <span className={base.voteBar + " " + styles.track}>
       {options.map(({ key }, i) => {
         if (!values[i]) return null;
         const percent = sharePercent(values[i], total);
         const style = {
           width: (100 * values[i] / total) + "%",
           "--fraction": values[i] / total,
-          "--start": values.slice(0, i).reduce((a, b) => a + b, 0) / total,
         } as CSSProperties;
         return <span key={key} className={base["v_" + key]} style={style}>
           <b data-short={percent.length === 4 || undefined}>{percent}</b>
