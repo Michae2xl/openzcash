@@ -200,29 +200,22 @@ describe("Q4 public shares", () => {
     const original = segments.map(el => el.style.width);
     for (const width of [740, 320, 208, 1200]) {
       track.getBoundingClientRect = () => new DOMRect(0, 0, width, 36);
+      // Model min-content flex sizing. The strip uses the original fractions
+      // even when a percentage would otherwise cover a neighboring cell.
       let start = 0;
       for (const segment of segments) {
-        const left = start;
         const size = width * parseFloat(segment.style.width) / 100;
-        start += size;
-        segment.getBoundingClientRect = () => new DOMRect(left, 0, size, 36);
-        Object.defineProperty(segment.querySelector("b")!, "offsetWidth", { configurable: true, value: 34 });
+        segment.getBoundingClientRect = () => new DOMRect(0, 0, Math.max(34, size), 40);
+        expect(Number(segment.style.getPropertyValue("--start"))).toBeCloseTo(start);
+        expect(Number(segment.style.getPropertyValue("--fraction"))).toBeCloseTo(size / width);
+        start += size / width;
       }
       resize();
-      expect(track.querySelector("[data-outside]")).toBeNull();
-      expect(track.style.getPropertyValue("--label-scale")).toBe("1");
+      expect(track.hasAttribute("data-tight")).toBe(original.some(w => width * parseFloat(w) / 100 < 33.5));
       expect(segments.map(el => el.style.width)).toEqual(original);
-      let end = 0;
-      for (const segment of segments) {
-        const b = segment.querySelector("b")!;
-        const rect = segment.getBoundingClientRect();
-        const offset = parseFloat(b.style.getPropertyValue("--offset"));
-        const left = rect.left + rect.width / 2 + offset - b.offsetWidth / 2;
-        expect(left).toBeGreaterThanOrEqual(end);
-        end = left + b.offsetWidth;
-        expect(end).toBeLessThanOrEqual(width);
-        if (width === 1200) expect(offset).toBe(0);
-      }
+      expect(start).toBeCloseTo(1);
+      expect(track.querySelector("[data-outside]")).toBeNull();
+      expect(label.parentElement?.parentElement).toBe(track);
       expect(screen.getByText(percent)).toBe(label);
     }
   });

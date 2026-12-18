@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { IconSearch } from "@/components/icons";
+import results from "./result-bar.module.css";
 import { useMemo, useState } from "react";
 import { tableCsv } from "@/lib/table-csv";
 import type { Outcome } from "@/lib/coinholder/types";
@@ -59,7 +61,8 @@ export function VerdictsTable({
       (r) =>
         (round === "all" || r.roundId === round) &&
         (outcome === "all" || r.outcome === outcome) &&
-        (!q || `${r.title} ${r.applicant ?? ""}`.toLowerCase().includes(q)),
+        (!q || (/^#\d+$/.test(q) ? `#${r.question}` === q :
+          `${r.question ?? ""} ${r.title} ${r.applicant ?? ""}`.toLowerCase().includes(q))),
     );
     const key = (r: VerdictRow): [number, number | string] => {
       if (sort === "amount") return [0, -(r.requestedUsdCents ?? -1)];
@@ -114,20 +117,19 @@ export function VerdictsTable({
   return (
     <>
       <div className={styles.boardBar}>
-        <div className={styles.boardControls}>
-          <label className={`ws-field ${styles.boardSearch}`}>
-            <span aria-hidden>⌕</span>
+        <div className={results.controls}>
+          <label className={`ws-field ${results.search}`}>
+            <IconSearch />
             <input
               type="search"
               aria-label="Search proposals or applicants"
-              placeholder="Search proposals or applicants"
+              placeholder="Proposal, number or applicant"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <label className={styles.boardSort}>
-            <span>Round</span>
-            <select value={round} onChange={(e) => setRound(e.target.value)}>
+          <label className={results.filter}>
+            <select aria-label="Filter by round" value={round} onChange={(e) => setRound(e.target.value)}>
               <option value="all">All rounds</option>
               {rounds.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -136,9 +138,8 @@ export function VerdictsTable({
               ))}
             </select>
           </label>
-          <label className={styles.boardSort}>
-            <span>Outcome</span>
-            <select
+          <label className={results.filter}>
+            <select aria-label="Filter by outcome"
               value={outcome}
               onChange={(e) => setOutcome(e.target.value as Outcome | "all")}
             >
@@ -150,9 +151,9 @@ export function VerdictsTable({
               ))}
             </select>
           </label>
-          <label className={styles.boardSort}>
-            <span>Sort</span>
-            <select
+          <label className={results.sort}>
+            <span>Sort by</span>
+            <select aria-label="Sort by"
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
             >
@@ -175,11 +176,11 @@ export function VerdictsTable({
         </div>
       </div>
       <div className={styles.historyWrap}>
-        <table className={styles.history}>
+        <table className={styles.history} role="table">
           <caption className="sr-only">
             Every coinholder verdict, {shown.length} shown
           </caption>
-          <thead>
+          <thead role="rowgroup">
             <tr>
               <th scope="col">Proposal</th>
               <th scope="col">Round</th>
@@ -195,10 +196,10 @@ export function VerdictsTable({
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {shown.map((r) => (
-              <tr key={r.key}>
-                <th scope="row" className={styles.wrapCell}>
+              <tr key={r.key} role="row">
+                <th scope="row" role="rowheader" className={styles.wrapCell}>
                   {r.href ? (
                     <Link href={r.href}>
                       {r.title}
@@ -211,38 +212,37 @@ export function VerdictsTable({
                     {r.corrected ? " · result corrected" : ""}
                   </small>
                 </th>
-                <td>
+                <td role="cell" className={styles.roundCell}>
                   <Link href={r.roundHref} scroll={false}>
                     {r.roundLabel}
                   </Link>
                   {r.question ? <span> · #{r.question}</span> : null}
                 </td>
-                <td className={styles.num}>
+                <td role="cell" className={styles.num}>
+                  <span className={styles.mobileLabel} aria-hidden>Requested</span>
                   {r.requestedUsdCents === null ? (
-                    <span>·</span>
+                    <span>—</span>
                   ) : (
                     usd(r.requestedUsdCents)
                   )}
                 </td>
-                <td>
-                  <span className={styles.outcomeTag}>
-                    <span
-                      className={`${styles.swatch} ${styles[`o_${r.outcome}`]}`}
-                      aria-hidden
-                    />
+                <td role="cell" className={styles.verdictCell}>
+                  <span className={styles.outcomeTag} data-outcome={r.outcome}>
                     {OUTCOME_LABEL[r.outcome]}
                   </span>
                 </td>
-                <td className={styles.num}>
+                <td role="cell" className={styles.num}>
+                  <span className={styles.mobileLabel} aria-hidden>Approve</span>
                   {r.approvalShare === null ? (
-                    <span>·</span>
+                    <span>—</span>
                   ) : (
                     formatPct(r.approvalShare)
                   )}
                 </td>
-                <td className={styles.num}>
+                <td role="cell" className={styles.num}>
+                  <span className={styles.mobileLabel} aria-hidden>ZEC for or against</span>
                   {r.decidedZec === null ? (
-                    <span>·</span>
+                    <span>—</span>
                   ) : (
                     formatZec(r.decidedZec)
                   )}
@@ -250,8 +250,8 @@ export function VerdictsTable({
               </tr>
             ))}
             {shown.length === 0 ? (
-              <tr>
-                <td colSpan={6}>
+              <tr role="row">
+                <td role="cell" colSpan={6}>
                   <span>No proposal matches these filters.</span>
                 </td>
               </tr>

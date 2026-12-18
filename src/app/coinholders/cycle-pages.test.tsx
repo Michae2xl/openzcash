@@ -61,9 +61,19 @@ describe("active cycle across Coinholder pages", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 
+  it("keeps postponed submissions out of the vote totals and the completed state", async () => {
+    const html = renderToStaticMarkup(await ResultsPage(params("q2-2026")));
+    expect(html).toContain("Postponed");
+    expect(html).toContain("Moved to Q3 2026");
+    expect(html).not.toMatch(/data-complete|data-open|vote breakdown|Vote bar legend/);
+  });
+
   it("does not mix pending Q4 into historical aggregate results", async () => {
     const html = renderToStaticMarkup(await ResultsPage(params("all")));
     expect(html).toMatch(/aria-current="page"[^>]*>All rounds/);
+    expect(html).toContain("56 verdicts");
+    expect(html).toContain("Export CSV");
+    expect(html).toContain("Discarded");
     expect(html).not.toContain("Awaiting publication");
     expect(html).not.toContain("The decision is still ahead");
   });

@@ -23,13 +23,13 @@
   line-height: 1.4;
   text-wrap: balance;
 }
-.phase[data-open] { color: var(--pos); background: var(--pos-soft); white-space: nowrap; }
+.phase[data-open], .phase[data-complete] { color: var(--pos); background: var(--pos-soft); white-space: nowrap; }
 .phase > span { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 10%, transparent); }
 .pendingHero { display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: center; gap: 20px; padding: 20px; }
-.pendingCopy { max-width: 65ch; }
+.pendingCopy { min-width: 0; }
 .identity { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 0; font-size: var(--type-body); font-weight: 500; }
-.pendingCopy h2 { margin: 12px 0 8px; color: var(--ink); font-size: 24px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; text-wrap: balance; }
-.pendingCopy p { margin: 0; color: var(--muted); font-size: var(--type-control); line-height: 1.6; text-wrap: pretty; }
+.pendingCopy h2 { margin: 12px 0 8px; color: var(--ink); font-size: 24px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; text-wrap: wrap; }
+.pendingCopy p { margin: 0; color: var(--muted); font-size: var(--type-control); line-height: 1.6; text-wrap: wrap; }
 .action { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 36px; padding: 6px 12px; margin-top: 12px; border: 1px solid color-mix(in srgb, var(--accent-ink) 30%, var(--line)); border-radius: 8px; background: var(--surface); color: var(--accent-ink); font-size: var(--type-control); font-weight: 500; }
 .action:hover { background: var(--surface2); border-color: var(--accent-ink); }
 .sealClock svg { width: 14px; height: 14px; }
