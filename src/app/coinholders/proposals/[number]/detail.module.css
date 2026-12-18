@@ -53,13 +53,12 @@
 .eyebrow { gap: 6px 14px; }
 .title {
   margin: 10px 0 0;
-  max-inline-size: 52ch;
   color: var(--ink);
   font-size: clamp(1.375rem, 1.08rem + 1.1cqi, 1.875rem);
   font-weight: 600;
   line-height: 1.24;
   letter-spacing: -.025em;
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 .identity {
   margin-top: 12px;
@@ -91,12 +90,11 @@
   white-space: nowrap;
 }
 .summary, .disclosure {
-  max-inline-size: 74ch;
   margin: 0;
   font-size: var(--type-lead);
   line-height: 1.65;
   text-align: start;
-  text-wrap: pretty;
+  text-wrap: wrap;
   overflow-wrap: anywhere;
 }
 .disclosure {

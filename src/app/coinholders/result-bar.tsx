@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { BallotOption } from "@/lib/coinholder/types";
 import base from "./coinholders.module.css";
 import styles from "./result-bar.module.css";
-import { placeVoteLabels } from "./vote-labels";
+import { fitBarLabels } from "./vote-labels";
 
 export const voteOptions: BallotOption[] = [
   { key: "approve", label: "Accept" },
@@ -101,8 +101,8 @@ export function ResultComparison({ values, unit, stale, twoOptions }: Distributi
   </div>;
 }
 
-// Keep a single label for each unrounded segment. Move it just below the
-// bar in the same colour if its text and the divider no longer fit.
+// The segment and the count below it always use the unrounded share.
+// Only the percentage text can shift, and only within the bar.
 export function VoteDistribution({ values, options, unit }: { values: number[]; options: BallotOption[]; unit: Unit }) {
   const total = values.reduce((a, b) => a + b, 0);
   const track = useRef<HTMLSpanElement>(null);
@@ -114,21 +114,14 @@ export function VoteDistribution({ values, options, unit }: { values: number[]; 
     const fit = () => {
       const rect = bar.getBoundingClientRect();
       if (!rect.width) return;
-      const narrow = labels.map(label => {
+      const metrics = labels.map(label => {
         const segment = label.parentElement!.getBoundingClientRect();
-        const size = label.getBoundingClientRect().width;
-        return { label, size, center: segment.left - rect.left + segment.width / 2, width: segment.width };
-      }).filter(({ size, width }) => size + 2 > width);
-      const positions = placeVoteLabels(rect.width, narrow, 4);
-      labels.forEach(label => {
-        const index = narrow.findIndex(item => item.label === label);
-        const position = positions[index];
-        label.toggleAttribute("data-outside", !!position);
-        label.style.setProperty("--offset", `${position?.offset ?? 0}px`);
-        label.style.setProperty("--lane", String(position?.lane ?? 0));
+        // offsetWidth excludes the scale applied on exceptionally narrow bars.
+        return { center: segment.left - rect.left + segment.width / 2, size: label.offsetWidth };
       });
-      const lines = Math.max(0, ...positions.map(p => p.lane + 1));
-      bar.style.setProperty("--extra-lines", String(lines));
+      const { offsets, scale } = fitBarLabels(rect.width, metrics);
+      bar.style.setProperty("--label-scale", String(scale));
+      labels.forEach((label, i) => label.style.setProperty("--offset", `${offsets[i]}px`));
     };
     const observer = new ResizeObserver(fit);
     observer.observe(bar);
@@ -141,7 +134,8 @@ export function VoteDistribution({ values, options, unit }: { values: number[]; 
       {options.map(({ key }, i) => {
         if (!values[i]) return null;
         const percent = sharePercent(values[i], total);
-        return <span key={key} className={base["v_" + key]} style={{ width: (100 * values[i] / total) + "%" }}>
+        const style = { width: (100 * values[i] / total) + "%", "--fraction": values[i] / total } as CSSProperties;
+        return <span key={key} className={base["v_" + key]} style={style}>
           <b data-short={percent.length === 4 || undefined}>{percent}</b>
         </span>;
       })}

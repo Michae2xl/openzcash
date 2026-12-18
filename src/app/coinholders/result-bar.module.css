@@ -11,6 +11,12 @@
   background: var(--surface);
   font-variant-numeric: tabular-nums;
 }
+/* Leave more room for the percentages without moving the header out of sync. */
+.board[data-unit="shares"]:not(.compare) {
+  --proposal-col: 26.5%;
+  --request-col: max(110px, 9.4%);
+  --total-col: max(84px, 6.6cqi);
+}
 .board[data-unit="ZEC"] {
   --total-col: max(152px, 13cqi);
   --proposal-col: 27%;
@@ -88,40 +94,37 @@
 .total { font-size: 18px; font-weight: 650; white-space: nowrap; }
 .total[data-unit="ZEC"] { font-size: 15px; }
 .total small { font-size: var(--type-caption); color: var(--warn); }
-.distribution { min-width: 0; align-self: center; padding: 10px clamp(10px, 1.35cqi, 18px); }
+.distribution { min-width: 0; align-self: center; padding: 10px; }
 .track.track {
-  --line-step: 24px;
-  height: 30px;
-  margin-block-end: calc(var(--extra-lines, 0) * var(--line-step));
-  display: flex;
+  container-type: inline-size;
+  height: 36px;
   justify-content: center;
-  overflow: visible;
   border-radius: 6px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.track > span { container: vote-segment / inline-size; min-width: 0; }
-.track > span:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
-.track > span:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+.track > span { min-width: 0; }
 .track b { font-weight: 650; line-height: 1; white-space: nowrap; letter-spacing: -.01em; }
 .track > b { align-self: center; color: var(--muted); font-weight: 500; }
+/* The top and bottom edges always show the exact proportions. In the middle
+   the text can use a little extra room in its own color on small screens. */
 .track > span > b {
   position: absolute;
+  z-index: 1;
   width: max-content;
   top: 50%;
   left: 50%;
-  translate: -50% -50%;
-  padding: 3px 4px;
-}
-@container vote-segment (width < 54px) {
-  .track > span > b { font-size: 12px; }
-  .track > span > b[data-short] { padding-inline: 2px; }
-}
-.track > span > b[data-outside] {
-  top: calc(100% + 4px + var(--lane) * var(--line-step));
-  translate: calc(-50% + var(--offset)) 0;
+  translate: calc(-50% + var(--offset, 0px)) -50%;
+  scale: var(--label-scale, 1) 1;
+  font-size: clamp(12px, calc(var(--fraction) * 25cqi), 14px);
+  padding: 4px 2px;
   border-radius: 4px;
   background-color: inherit;
+}
+.track > span > b[data-short] {
+  font-size: clamp(11.5px, calc(var(--fraction) * 34cqi), 14px);
+  letter-spacing: -.025em;
+  padding-inline: 1px;
 }
 .value { display: flex; gap: clamp(4px, .66cqi, 10px); align-items: center; justify-content: center; min-width: 0; padding: 9px 2px; }
 .value i { color: var(--dim); font-style: normal; }
