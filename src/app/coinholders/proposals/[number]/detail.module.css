@@ -47,8 +47,18 @@
   text-wrap: pretty;
 }
 .disclosure { margin-top: -8px; font-size: var(--type-control); color: var(--muted); }
-.article :global(.dao-markdown) { max-width: 78ch; margin-inline: auto; }
 .article :global(.dao-markdown) > :last-child { margin-bottom: 0; }
+/* Use the existing list gutter so wrapped lines align with the task text. */
+.article :global(.task-list-item) { position: relative; list-style: none; }
+.article :global(.task-list-item) input[type="checkbox"] {
+  position: absolute;
+  inset-inline-start: -24px;
+  inset-block-start: calc((1lh - 1em) / 2);
+  margin: 0;
+  width: 1em;
+  height: 1em;
+  font: inherit;
+}
 .article :global(.dao-markdown-table) { overscroll-behavior-inline: contain; }
 .article table { width: 100%; }
 .article :is(td, th) { min-width: 7rem; vertical-align: top; text-align: left; }
