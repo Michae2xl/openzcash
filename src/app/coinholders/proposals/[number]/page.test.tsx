@@ -39,6 +39,50 @@ afterEach(() => {
 });
 
 describe("Coinholder proposal reader", () => {
+  it("pairs the #93 counts with the same colors and proportions as the bar, showing each percentage only there", async () => {
+    let resize!: () => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private notify: () => void) {}
+      observe(el: Element) { if (el.tagName === "DL") resize = this.notify; }
+      disconnect() {}
+    });
+    mocks.live.mockResolvedValue([{ ...live[0], counts: { 1: [8, 2, 1, 6] } }]);
+    render(await Page(params("93")));
+    const legend = screen.getByLabelText("Revealed shares by option");
+    const bar = legend.parentElement!.querySelector('[aria-hidden="true"]')!;
+    const segments = [...bar.querySelectorAll("b")];
+    expect(screen.getByText("17 shares")).toBeTruthy();
+    expect(segments.map(el => el.textContent)).toEqual(["47.1%", "11.8%", "5.9%", "35.3%"]);
+    expect([...legend.querySelectorAll("dt")].map(el => el.textContent)).toEqual(["Accept", "Reject", "Lower amount", "Abstain"]);
+    expect([...legend.querySelectorAll("dd")].map(el => el.textContent)).toEqual(["8", "2", "1", "6"]);
+    expect([...legend.querySelectorAll("dd")].map(el => el.getAttribute("aria-label"))).toEqual([
+      "8 shares, 47.1%", "2 shares, 11.8%", "1 share, 5.9%", "6 shares, 35.3%",
+    ]);
+    const keys = [...legend.querySelectorAll("dt span")];
+    expect(keys.every((key, i) => key.classList.contains(segments[i].parentElement!.className))).toBe(true);
+    expect([...legend.children].map(el => (el as HTMLElement).style.flexGrow)).toEqual(["8", "2", "1", "6"]);
+
+    let width = 1167;
+    Object.defineProperty(legend, "clientWidth", { get: () => width });
+    legend.querySelectorAll("dt").forEach((el, i) => {
+      el.getBoundingClientRect = () => new DOMRect(0, 0, [58, 55, 108, 63][i], 20);
+    });
+    resize();
+    expect(legend.hasAttribute("data-aligned")).toBe(true);
+    width = 740;
+    resize();
+    expect(legend.hasAttribute("data-aligned")).toBe(false);
+  });
+
+  it("keeps all counts when a choice has no shares and avoids percentages for an empty vote", async () => {
+    mocks.live.mockResolvedValue([{ ...live[0], counts: { 1: [0, 0, 0, 0] } }]);
+    render(await Page(params("93")));
+    const legend = screen.getByLabelText("Revealed shares by option");
+    expect([...legend.querySelectorAll("dd")].map(el => el.textContent)).toEqual(["0", "0", "0", "0"]);
+    expect(legend.querySelector('[aria-label*="%"]')).toBeNull();
+    expect(screen.getByText("No shares yet")).toBeTruthy();
+  });
+
   it("keeps a published question and its own live source when GitHub is down", async () => {
     render(await Page(params("107")));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Vizor");
@@ -74,6 +118,7 @@ describe("Coinholder proposal reader", () => {
     expect(screen.getByText("$58,000")).toBeTruthy();
     expect(screen.getByText(/FPF administers this program/)).toBeTruthy();
     expect(screen.getAllByRole("term")).toHaveLength(2);
+    expect(screen.getAllByRole("definition").map(el => el.textContent)).toEqual(["7", "3"]);
     expect(screen.queryByText(/Unlike the proposals above|Abstain/)).toBeNull();
     expect(screen.queryByRole("link", { name: /GitHub/ })).toBeNull();
     expect(screen.getByRole("link", { name: /forum/ }).getAttribute("href")).toMatch(/59063$/);

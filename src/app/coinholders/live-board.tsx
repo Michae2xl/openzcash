@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { IconClose, IconSearch } from "@/components/icons";
 import { Q4_PARTS, Q4_QUESTIONS, q4Anchor, q4ProposalHref, type Q4Question, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import base from "./coinholders.module.css";
@@ -41,19 +41,53 @@ export function PartSource({ source }: { source: Q4LivePart }) {
 export function Shares({ question, source }: { question: Q4Question; source: Q4LivePart }) {
   const counts = source.counts?.[question.id];
   const total = counts && sum(counts);
+  const choices = options.slice(0, question.issue === null ? 2 : 4);
+  const legend = useRef<HTMLDListElement>(null);
+
+  // Center each key on its color only when the labels clear each other.
+  // A missing segment or a tight pair needs the evenly spaced legend.
+  useEffect(() => {
+    const list = legend.current;
+    if (!list || !counts || !total || counts.includes(0) || typeof ResizeObserver === "undefined") return;
+    const items = Array.from(list.children);
+    const fit = () => {
+      const width = list.clientWidth;
+      let start = 0;
+      let right = 0;
+      const fits = items.every((item, i) => {
+        const center = (start + counts[i] / 2) * width / total;
+        start += counts[i];
+        const half = Math.max(...Array.from(item.children, el => el.getBoundingClientRect().width)) / 2;
+        if (center - half < right || center + half > width) return false;
+        right = center + half + 10;
+        return true;
+      });
+      list.toggleAttribute("data-aligned", fits);
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(list);
+    list.querySelectorAll("dt, dd").forEach(el => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      list.removeAttribute("data-aligned");
+    };
+  }, [counts, total]);
   return <div className={`${base.vote} ${styles.shares}`} data-status={source.status}>
     <div className={styles.shareTotal}>
       {counts ? <VoteDistribution values={counts} options={voteOptions} unit="shares" /> : <div aria-hidden />}
-      <span>{total === undefined ? "Shares unavailable" : shareLabel(total)}</span>
+      <span className={styles.totalCount}>{total === undefined ? "Shares unavailable" : shareLabel(total)}</span>
+      <dl ref={legend} className={styles.options} aria-label="Revealed shares by option">
+        {choices.map(({ label, color }, i) => {
+          const count = counts?.[i];
+          const value = count === undefined ? "Unavailable" : total
+            ? `${shareLabel(count)}, ${sharePercent(count, total)}` : shareLabel(count);
+          return <div key={label} style={{ flexGrow: count }}>
+            <dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
+            <dd aria-label={value}>{count === undefined ? "—" : format(count)}</dd>
+          </div>;
+        })}
+      </dl>
     </div>
-    <dl className={styles.options} aria-label="Revealed shares by option, count and percentage" data-renewal={question.issue === null || undefined}>
-      {options.slice(0, question.issue === null ? 2 : 4).map(({ label, color }, i) =>
-        <div key={label}><dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
-          <dd aria-label={counts ? undefined : "Unavailable"}>
-            <span>{counts ? format(counts[i]) : "—"}</span>
-            {counts && total ? <small> {sharePercent(counts[i], total)}</small> : null}
-          </dd></div>)}
-    </dl>
     {source.status === "stale" && <p className={base.voteMissing}>Last known shares · stale</p>}
   </div>;
 }
