@@ -90,22 +90,38 @@
 .total small { font-size: var(--type-caption); color: var(--warn); }
 .distribution { min-width: 0; align-self: center; padding: 10px clamp(10px, 1.35cqi, 18px); }
 .track.track {
-  height: 30px; border-radius: 6px; display: flex; justify-content: center;
-  font-size: 14px; font-variant-numeric: tabular-nums;
+  --line-step: 24px;
+  height: 30px;
+  margin-block-end: calc(var(--extra-lines, 0) * var(--line-step));
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+  border-radius: 6px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
-.track > span { container: vote-segment / inline-size; display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.track > span { container: vote-segment / inline-size; min-width: 0; }
+.track > span:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+.track > span:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
 .track b { font-weight: 650; line-height: 1; white-space: nowrap; letter-spacing: -.01em; }
 .track > b { align-self: center; color: var(--muted); font-weight: 500; }
-/* Reserve space for the divider. A short label like 6.3% still fits in
-   36px. Smaller slices keep their exact values in the breakdown and Compare. */
-@container vote-segment (width < 52px) {
+.track > span > b {
+  position: absolute;
+  width: max-content;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 3px 4px;
+}
+@container vote-segment (width < 54px) {
   .track > span > b { font-size: 12px; }
+  .track > span > b[data-short] { padding-inline: 2px; }
 }
-@container vote-segment (width < 44px) {
-  .track > span > b:not([data-short]) { display: none; }
-}
-@container vote-segment (width < 36px) {
-  .track > span > b { display: none; }
+.track > span > b[data-outside] {
+  top: calc(100% + 4px + var(--lane) * var(--line-step));
+  translate: calc(-50% + var(--offset)) 0;
+  border-radius: 4px;
+  background-color: inherit;
 }
 .value { display: flex; gap: clamp(4px, .66cqi, 10px); align-items: center; justify-content: center; min-width: 0; padding: 9px 2px; }
 .value i { color: var(--dim); font-style: normal; }

@@ -34,7 +34,7 @@ function Administration({ requests, open }: { requests: AdministrationRequest[];
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1.5a7 7 0 0 1 14 0V20" /></svg>
               <span>{request.applicant}</span>
             </p>
-            <p className={styles.adminSummary}>{request.summary.replace(/^Unlike the proposals above, this /, "This ")}</p>
+            <p className={styles.summary}>{request.summary}</p>
             <p className={styles.disclosure}>{request.disclosure}</p>
           </div>
           <div className={styles.request}>

@@ -24,7 +24,7 @@ export const ADMINISTRATION_REQUESTS: readonly AdministrationRequest[] = [
     requestedUsdCents: 5_800_000,
     url: "https://forum.zcashcommunity.com/t/proposal-funding-fpf-s-administrative-operational-role-for-the-coinholder-directed-retroactive-grants-program-2027-renewal/59063",
     filedAt: "2026-11-09T14:29:56Z",
-    summary: "Unlike the proposals above, this request funds future work: FPF’s administration of the program for calendar year 2027 (the Q1–Q4 2027 rounds), as a one-year pre-paid flat fee in shielded ZEC, unchanged from FPF’s first term. It covers quarterly calls for proposals, GitHub intake and triage, vetting and KYC, voting coordination, payout coordination and public reporting.",
+    summary: "FPF requests funding in advance to run all four grant rounds in 2027. The annual fee would stay the same as in its first term, paid in shielded ZEC. FPF would issue quarterly calls for proposals, review GitHub submissions, conduct vetting and KYC checks, coordinate voting and payouts, and publish reports.",
     disclosure: "Disclosure: FPF administers this program and authored this request.",
   },
 ];

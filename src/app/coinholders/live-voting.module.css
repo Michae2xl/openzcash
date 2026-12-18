@@ -1,3 +1,4 @@
+.roundTitle { display: flex; margin: 0; }
 .summary { padding-bottom: 16px; }
 .summary strong { color: var(--ink); font-weight: 500; }
 .stats.stats { border-top: 1px solid var(--line); }
@@ -49,21 +50,41 @@
 .shares[data-status="unavailable"] .shareTotal > div { background: none; border: 1px dashed var(--line-strong); }
 .shares[data-status="unavailable"] :is(dd, .totalCount) { color: var(--muted); }
 .shares[data-status="stale"] > p { margin-top: 6px; color: var(--warn); }
-/* Use the same grid column as the bar, excluding the share total. */
-.options { grid-column: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; min-width: 0; }
-.options > div { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; flex-basis: 0; }
-.options dt { display: flex; gap: 5px; align-items: center; font-size: var(--type-caption); color: var(--muted); white-space: nowrap; }
-.options dt > span { border-radius: 3px; width: 11px; height: 11px; }
-.options dd { margin: 0; font-size: var(--type-body); font-weight: 600; font-variant-numeric: tabular-nums; }
-@container shares (width > 36rem) {
-  .options[data-aligned] { display: flex; }
-  .options[data-aligned] dt { translate: var(--key-offset, 0) 0; }
+/* Positive choices use the very same fraction and grid column as the bar.
+   Only names can shift sideways. The counts always stay on their anchors. */
+.options, .zeros { grid-column: 1; margin: 0; min-width: 0; }
+.options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.options[data-aligned] { display: flex; align-items: flex-start; }
+.options > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex-basis: 0;
+  padding-block-start: calc(var(--lane, 0) * 3.5rem);
 }
+.options dt, .zeros dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--type-caption);
+  color: var(--muted);
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.options[data-aligned] dt { width: max-content; translate: var(--key-offset, 0) 0; }
+.options dt > span, .zeros dt > span { border-radius: 3px; width: 11px; height: 11px; }
+.options dd, .zeros dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.4; }
+.options dd { font-size: var(--type-body); }
+.zeros { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; padding-top: 10px; border-top: 1px solid var(--line); }
+.zeros > div { display: flex; align-items: baseline; gap: 6px; }
+.zeros dd { color: var(--muted); }
 @container shares (max-width: 36rem) {
-  .shareTotal { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .options { grid-auto-flow: row; }
-  .options > div { flex-direction: row; justify-content: space-between; gap: 8px; padding-block: 4px; }
-  .options dt { font-size: var(--type-detail); }
+  .shareTotal { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .totalCount { grid-row: 1; }
+  .options:not([data-aligned]) { grid-auto-flow: row; }
+  .options:not([data-aligned]) > div { flex-direction: row; justify-content: space-between; gap: 8px; padding-block: 4px; }
 }
 /* Interactive proposal distribution inside the shared Revealed shares panel. */
 .distribution { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); min-width: 0; }

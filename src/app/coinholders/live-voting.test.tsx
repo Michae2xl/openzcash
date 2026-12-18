@@ -5,6 +5,7 @@ import { ACTIVE_CYCLE, Q4_ANNOUNCED_AT } from "@/lib/coinholder/cycles";
 import { Q4_PARTS, Q4_QUESTIONS, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import ResultsPage from "./results/page";
 import results from "./result-bar.module.css";
+import { VoteDistribution, voteOptions } from "./result-bar";
 import ActivityPage from "./activity/page";
 import Detail from "./proposals/[number]/page";
 
@@ -176,6 +177,40 @@ describe("Q4 public shares", () => {
     expect(segments.map(el => el.textContent)).toEqual(["50.0%", "6.3%", "6.3%", "37.5%"]);
     expect(segments.map(el => el.querySelector("b")?.hasAttribute("data-short"))).toEqual([false, true, true, false]);
     expect(track.parentElement?.childElementCount).toBe(1);
+  });
+
+  it.each([
+    [[13, 4, 1, 6], "4.2%"],
+    [[8, 1, 2, 9], "5.0%"],
+  ] as const)("keeps a narrow percentage visible once as the bar resizes for %j", (values, percent) => {
+    let resize!: () => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(notify: () => void) { resize = notify; }
+      observe() {}
+      disconnect() {}
+    });
+    render(<VoteDistribution values={[...values]} options={voteOptions} unit="shares" />);
+    const label = screen.getByText(percent);
+    const track = label.parentElement!.parentElement!;
+    let width = 600;
+    track.getBoundingClientRect = () => new DOMRect(0, 0, width, 30);
+    const segments = Array.from(track.querySelectorAll<HTMLElement>(":scope > span"));
+    let start = 0;
+    for (const segment of segments) {
+      const left = start;
+      const fraction = parseFloat(segment.style.width) / 100;
+      start += fraction;
+      segment.getBoundingClientRect = () => new DOMRect(width * left, 0, width * fraction, 30);
+      segment.querySelector("b")!.getBoundingClientRect = () => new DOMRect(0, 0, 34, 18);
+    }
+    resize();
+    expect([...track.querySelectorAll("[data-outside]")]).toEqual([label]);
+    expect(track.style.getPropertyValue("--extra-lines")).toBe("1");
+    width = 1200;
+    resize();
+    expect(track.querySelector("[data-outside]")).toBeNull();
+    expect(track.style.getPropertyValue("--extra-lines")).toBe("0");
+    expect(screen.getByText(percent)).toBe(label);
   });
 
   it("keeps even subpixel votes proportional and readable by tapping the bar", async () => {

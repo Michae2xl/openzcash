@@ -65,6 +65,8 @@ publication policy, or persisted snapshots.
   PR number. One topic per branch (`fix/`, `docs/`, or `<name>/<topic>`).
 - New or substantially revised screens follow the
   [evidence-led design and credit standard](docs/design-and-credits.md).
+  Check heading hierarchy, text wrapping and data labels across records in
+  both themes and at mobile and desktop widths, including zero and tiny values.
 - Documentation must match the code: verify every command, path, and
   behavioral claim against the current tree before writing it, and label
   planned work as planned.
