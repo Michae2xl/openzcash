@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SourceRefresh } from "@/components/source-refresh";
 import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, cycleHref } from "@/lib/coinholder/cycles";
 import { Q4_QUESTIONS, type Q4LivePart } from "@/lib/coinholder/q4-live";
-import { CycleTimeline } from "./cycle-view";
+import { CycleStatus, CycleTimeline } from "./cycle-view";
 import { Stat } from "./stat";
 import { LiveBoard, PartSource, ProposalPicker, RefreshShares } from "./live-board";
 import base from "./coinholders.module.css";
@@ -16,7 +16,7 @@ export function LiveVoting({ parts }: { parts: Q4LivePart[] }) {
     <SourceRefresh pauseWhileTyping={false} />
     <section className={base.roundCard} aria-labelledby="live-round">
       <div className={base.roundTop}>
-        <h2 id="live-round" className={base.status} style={{ margin: 0 }}>Voting open</h2>
+        <h2 id="live-round" className={styles.roundTitle}><CycleStatus label="Voting open" /></h2>
       </div>
       <p className={`${base.roundSummary} ${styles.summary}`}>
         Complete both ballots in your wallet by <strong>December 29 at 20:00 UTC</strong>.

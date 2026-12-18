@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { BallotOption } from "@/lib/coinholder/types";
 import base from "./coinholders.module.css";
 import styles from "./result-bar.module.css";
+import { placeVoteLabels } from "./vote-labels";
 
 export const voteOptions: BallotOption[] = [
   { key: "approve", label: "Accept" },
@@ -100,11 +101,43 @@ export function ResultComparison({ values, unit, stale, twoOptions }: Distributi
   </div>;
 }
 
-// CSS fits the label to the segment. Its width is always the unrounded vote fraction.
+// Keep a single label for each unrounded segment. Move it just below the
+// bar in the same colour if its text and the divider no longer fit.
 export function VoteDistribution({ values, options, unit }: { values: number[]; options: BallotOption[]; unit: Unit }) {
   const total = values.reduce((a, b) => a + b, 0);
+  const track = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const bar = track.current;
+    if (!bar || !total || typeof ResizeObserver === "undefined") return;
+    const labels = Array.from(bar.querySelectorAll<HTMLElement>(":scope > span > b"));
+    const fit = () => {
+      const rect = bar.getBoundingClientRect();
+      if (!rect.width) return;
+      const narrow = labels.map(label => {
+        const segment = label.parentElement!.getBoundingClientRect();
+        const size = label.getBoundingClientRect().width;
+        return { label, size, center: segment.left - rect.left + segment.width / 2, width: segment.width };
+      }).filter(({ size, width }) => size + 2 > width);
+      const positions = placeVoteLabels(rect.width, narrow, 4);
+      labels.forEach(label => {
+        const index = narrow.findIndex(item => item.label === label);
+        const position = positions[index];
+        label.toggleAttribute("data-outside", !!position);
+        label.style.setProperty("--offset", `${position?.offset ?? 0}px`);
+        label.style.setProperty("--lane", String(position?.lane ?? 0));
+      });
+      const lines = Math.max(0, ...positions.map(p => p.lane + 1));
+      bar.style.setProperty("--extra-lines", String(lines));
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(bar);
+    labels.forEach(label => observer.observe(label));
+    return () => observer.disconnect();
+  }, [values, total]);
+
   return <span className={styles.distribution} aria-hidden>
-    <span className={base.voteBar + " " + styles.track}>
+    <span key={total ? "votes" : "empty"} ref={track} className={base.voteBar + " " + styles.track}>
       {options.map(({ key }, i) => {
         if (!values[i]) return null;
         const percent = sharePercent(values[i], total);

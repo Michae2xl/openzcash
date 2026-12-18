@@ -33,20 +33,102 @@
 }
 .boundary { color: var(--dim); font-weight: 400; }
 
-.header.header { grid-template-columns: minmax(0, 1fr) fit-content(15rem); overflow-wrap: anywhere; }
-.header strong { white-space: nowrap; }
-.identity { gap: 4px 12px; margin-top: 10px; font-size: var(--type-control); line-height: 1.55; }
-.identity span + span { color: var(--muted); }
-.summary,
-.disclosure {
-  margin: 0 0 20px;
-  max-width: 80ch;
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px clamp(24px, 4cqi, 56px);
+  margin-bottom: 18px;
   overflow-wrap: anywhere;
-  font-size: var(--type-body);
-  line-height: 1.65;
-  text-wrap: pretty;
+  text-align: start;
 }
-.disclosure { margin-top: -8px; font-size: var(--type-control); color: var(--muted); }
+.eyebrow, .topics { display: flex; align-items: center; flex-wrap: wrap; }
+.eyebrow, .amount dt {
+  color: var(--muted);
+  font-size: var(--type-detail);
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.eyebrow { gap: 6px 14px; }
+.title {
+  margin: 10px 0 0;
+  max-inline-size: 52ch;
+  color: var(--ink);
+  font-size: clamp(1.375rem, 1.08rem + 1.1cqi, 1.875rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.identity {
+  margin-top: 12px;
+  gap: 6px 12px;
+  font-size: var(--type-control);
+  line-height: 1.5;
+}
+.applicant { font-weight: 550; }
+.category { color: var(--muted); }
+.applicant + .category { padding-inline-start: 12px; border-inline-start: 1px solid var(--line-strong); }
+.topics { gap: 6px; margin-top: 10px; font-size: var(--type-caption); line-height: 1.5; }
+.amount {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-block: 3px;
+  padding-inline-start: clamp(18px, 2.5cqi, 36px);
+  border-inline-start: 1px solid var(--line);
+  text-align: end;
+}
+.amount dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.375rem, 1rem + 1.2cqi, 1.875rem);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.summary, .disclosure {
+  max-inline-size: 74ch;
+  margin: 0;
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.disclosure {
+  margin-top: 14px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--accent-muted);
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+.sectionTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.018em;
+}
+@container coinholders (max-width: 660px) {
+  .header { grid-template-columns: minmax(0, 1fr); }
+  .identity { flex-direction: column; align-items: start; gap: 3px; }
+  .applicant + .category { padding: 0; border: 0; }
+  .amount {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+  .summary { font-size: var(--type-body); }
+  .sectionTitle { font-size: var(--type-heading); }
+}
 .article :global(.dao-markdown) > :last-child { margin-bottom: 0; }
 /* Use the existing list gutter so wrapped lines align with the task text. */
 .article :global(.task-list-item) { position: relative; list-style: none; }
@@ -69,7 +151,6 @@
   .toolbar :is(a, button), .boundary { min-height: 44px; }
   .pager { order: 1; flex-basis: 100%; justify-content: space-between; }
   .position { padding-inline: 6px; border: 0; }
-  .header.header { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
   .shares.shares { padding: 12px 16px 16px; }
   .shares.shares a { min-height: 40px; }
 }
@@ -78,7 +159,7 @@
   .shares.shares { padding-inline: 12px; }
 }
 
-.activity { margin: 20px 0 28px; }
+.activity { margin: 28px 0; }
 .activity h2, .activity ~ [id="application"] { scroll-margin-top: 90px; }
 .shortcuts { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--accent-ink); font-size: var(--type-detail); }
 .shortcuts a:hover { text-decoration: underline; text-underline-offset: 3px; }

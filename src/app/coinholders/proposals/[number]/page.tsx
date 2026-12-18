@@ -11,6 +11,7 @@ import { Q4_QUESTIONS, q4ResultHref, type Q4Question } from "@/lib/coinholder/q4
 import { readQ4 } from "@/lib/coinholder/q4-server";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { PartSource, Shares } from "../../live-board";
+import { CycleStatus } from "../../cycle-view";
 import { Q4Charts } from "../../activity/q4-dashboard";
 import "../../analytics.css";
 import { SourceStatus } from "../source-status";
@@ -94,29 +95,30 @@ export default async function ProposalPage({ params }: Props) {
   const status = question ? phase.label : proposal?.reviewDecisionUrl ? "Provisionally listed by FPF" : "Ready for vote";
   const url = request?.url ?? proposal?.url ?? `https://github.com/${COINHOLDER_REPOSITORY}/issues/${number}`;
   const sourceDate = request?.filedAt ?? proposal?.updatedAt;
-  const summary = request ? request.summary.replace(/^Unlike the proposals above, this /, "This ")
-    : ballot?.summary || proposal?.summary;
+  const summary = request?.summary || ballot?.summary || proposal?.summary;
   const showSummary = summary && summary !== title && !proposal?.body?.trim().includes(summary);
 
   return <div className={`${base.page} ${styles.page}`}>
     <ProposalMenu question={question} />
-    <header className={`${styles.detailHead} ${detail.header}`}>
+    <header className={detail.header}>
       <div>
-        <p className={styles.eyebrow}>{Q4.label}{question && " ballot"} <span>·</span> {request ? "FPF renewal" : `#${number}`}</p>
-        <h1 className={`${base.title} ${styles.detailTitle}`}>{title}</h1>
-        <div className={detail.identity}>
-          {applicant && <span>{applicant}</span>}
-          {category && <span>{category}</span>}
+        <div className={detail.eyebrow}>
+          <span>{Q4.label}{question && " ballot"} · {request ? "FPF renewal" : `#${number}`}</span>
+          <CycleStatus label={status} />
         </div>
-        {topics.length > 0 && <div className={styles.detailTopics}>{topics.map((topic) =>
+        <h1 className={detail.title}>{title}</h1>
+        {(applicant || category) && <div className={detail.identity}>
+          {applicant && <span className={detail.applicant}>{applicant}</span>}
+          {category && <span className={detail.category}>{category}</span>}
+        </div>}
+        {topics.length > 0 && <div className={detail.topics}>{topics.map((topic) =>
           <span key={topic.id} className={styles.category} data-tone={topic.tone} title={topic.note}>{topic.label}</span>
         )}</div>}
       </div>
-      <div className={styles.detailAmount}>
-        <span>Requested · USD</span>
-        <strong>{amount === null ? "Not specified" : q4Usd(amount)}</strong>
-        <span className={styles.phase}>{status}</span>
-      </div>
+      <dl className={detail.amount}>
+        <dt>Requested · USD</dt>
+        <dd>{amount === null ? "Not specified" : q4Usd(amount)}</dd>
+      </dl>
     </header>
 
     {showSummary && <p className={detail.summary}>{summary}</p>}
@@ -124,7 +126,7 @@ export default async function ProposalPage({ params }: Props) {
     {question && voting && source && <section className={detail.activity} aria-labelledby="voting-activity">
       <SourceRefresh />
       <div className={base.shareHeading}>
-        <h2 className={base.cardTitle} id="voting-activity">Voting activity</h2>
+        <h2 className={detail.sectionTitle} id="voting-activity">Voting activity</h2>
         <div className={detail.shortcuts}>
           {proposal && <a href="#application">Application ↓</a>}
           {voting.open && <Link href={q4ResultHref(question)} aria-label="Revealed shares in results">Results</Link>}

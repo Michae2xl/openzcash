@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACTIVE_CYCLE, Q4_ANNOUNCED_AT } from "@/lib/coinholder/cycles";
 import { Q4_QUESTIONS, type Q4LivePart } from "@/lib/coinholder/q4-live";
@@ -7,7 +7,7 @@ import Page, { generateMetadata } from "./page";
 
 const mocks = vi.hoisted(() => ({ live: vi.fn(), github: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/coinholder/q4-tally", () => ({ readQ4Tally: vi.fn() }));
+vi.mock("@/lib/coinholder/q4-tally", () => ({ readQ4Tally: async () => live.map(part => ({ ...part, weights: null })) }));
 vi.mock("@/lib/coinholder/q4-casts", () => ({ readQ4Casts: async () => null }));
 vi.mock("@/lib/coinholder/q4-live-server", () => ({ readQ4Live: mocks.live }));
 vi.mock("@/lib/coinholder/q4-server", () => ({ readQ4: mocks.github }));
@@ -82,10 +82,56 @@ describe("Coinholder proposal reader", () => {
     expect(legend.querySelector("dd[style]")).toBeNull();
     width = 480;
     resize();
-    expect(legend.hasAttribute("data-aligned")).toBe(false);
+    expect(legend.hasAttribute("data-aligned")).toBe(true);
+    expect(legend.querySelectorAll("dt")[2].parentElement!.style.getPropertyValue("--lane")).toBe("1");
+    expect(legend.querySelector("dd[style]")).toBeNull();
     width = 1167;
     resize();
     expect(offsets()).toEqual([0, 0, 0, 0]);
+  });
+
+  it.each([
+    ["124", [9, 2, 2, 0]],
+    ["127", [12, 3, 0, 3]],
+    ["128", [12, 0, 0, 6]],
+    ["129", [1, 2, 2, 8]],
+  ] as const)("keeps the counts on the matching segments for #%s after a refresh", async (issue, counts) => {
+    const question = Q4_QUESTIONS.find(q => q.issue === Number(issue))!;
+    const page = (values: number[]) => {
+      mocks.live.mockResolvedValue([{ ...live[question.part - 1], counts: { [question.id]: values } }]);
+      return Page(params(issue));
+    };
+    const { rerender } = render(await page([1, 0, 0, 0]));
+    rerender(await page([...counts]));
+    const legend = screen.getByLabelText("Revealed shares by option");
+    const zeros = screen.queryByLabelText("Options with no revealed shares");
+    const labels = ["Accept", "Reject", "Lower amount", "Abstain"];
+    const segments = legend.parentElement!.querySelectorAll("b");
+    const total = counts.reduce<number>((a, b) => a + b, 0);
+    expect(legend.hasAttribute("data-aligned")).toBe(true);
+    expect(segments).toHaveLength(counts.filter(Boolean).length);
+    expect(legend.childElementCount).toBe(segments.length);
+    expect(zeros?.childElementCount ?? 0).toBe(counts.length - segments.length);
+    let segment = 0;
+    counts.forEach((count, i) => {
+      const item = within((count ? legend : zeros)!).getByText(labels[i]).parentElement!;
+      expect(item.querySelector("dd")!.textContent).toBe(String(count));
+      if (!count) return;
+      const bar = segments[segment].parentElement!;
+      expect(legend.children[segment++]).toBe(item);
+      expect(item.querySelector("dt span")!.classList.contains(bar.className)).toBe(true);
+      expect(Number(item.style.flexGrow)).toBe(count);
+      expect(parseFloat(bar.style.width)).toBeCloseTo(100 * count / total);
+    });
+  });
+
+  it("shows the open status only during voting", async () => {
+    const { rerender } = render(await Page(params("fpf")));
+    expect(screen.getByText("Voting open").hasAttribute("data-open")).toBe(true);
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(ACTIVE_CYCLE.voteClose));
+    rerender(await Page(params("fpf")));
+    expect(screen.queryByText("Voting open")).toBeNull();
+    expect(document.querySelector("[data-open]")).toBeNull();
   });
 
   it("keeps all counts when a choice has no shares and avoids percentages for an empty vote", async () => {
@@ -131,8 +177,9 @@ describe("Coinholder proposal reader", () => {
     expect(screen.getByText("55 of 55")).toBeTruthy();
     expect(screen.getByText("$58,000")).toBeTruthy();
     expect(screen.getByText(/FPF administers this program/)).toBeTruthy();
-    expect(screen.getAllByRole("term")).toHaveLength(2);
-    expect(screen.getAllByRole("definition").map(el => el.textContent)).toEqual(["7", "3"]);
+    const legend = within(screen.getByLabelText("Revealed shares by option"));
+    expect(legend.getAllByRole("term")).toHaveLength(2);
+    expect(legend.getAllByRole("definition").map(el => el.textContent)).toEqual(["7", "3"]);
     expect(screen.queryByText(/Unlike the proposals above|Abstain/)).toBeNull();
     expect(screen.queryByRole("link", { name: /GitHub/ })).toBeNull();
     expect(screen.getByRole("link", { name: /forum/ }).getAttribute("href")).toMatch(/59063$/);

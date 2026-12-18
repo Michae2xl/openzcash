@@ -9,6 +9,7 @@ import base from "./coinholders.module.css";
 import styles from "./live-voting.module.css";
 import { ResultBar, ResultComparison, ResultHeader, ResultMode, sharePercent, VoteDistribution, voteOptions } from "./result-bar";
 import results from "./result-bar.module.css";
+import { placeVoteLabels } from "./vote-labels";
 
 const options = voteOptions.map(({ label, key }) => ({ label, color: base[`v_${key}`] }));
 const format = (value: number) => value.toLocaleString("en-US");
@@ -41,69 +42,64 @@ export function PartSource({ source }: { source: Q4LivePart }) {
 export function Shares({ question, source }: { question: Q4Question; source: Q4LivePart }) {
   const counts = source.counts?.[question.id];
   const total = counts && sum(counts);
-  const choices = options.slice(0, question.issue === null ? 2 : 4);
+  const choices = options.slice(0, question.issue === null ? 2 : 4)
+    .map((choice, i) => ({ ...choice, count: counts?.[i] }));
+  // Zero shares have no segment. Keep them in the record without taking
+  // any space from the positive options. Empty and unavailable stay distinct.
+  const plotted = choices.filter(({ count }) => !total || count !== 0);
+  const zeros = total ? choices.filter(({ count }) => count === 0) : [];
   const legend = useRef<HTMLDListElement>(null);
 
-  // The counts stay on the segment centers. If two names nearly touch, move
-  // just those names apart while keeping each center inside its own color.
   useEffect(() => {
     const list = legend.current;
-    if (!list || !counts || !total || counts.includes(0) || typeof ResizeObserver === "undefined") return;
-    const labels = Array.from(list.querySelectorAll("dt"));
+    if (!list || !counts || !total || typeof ResizeObserver === "undefined") return;
+    const names = Array.from(list.querySelectorAll("dt"));
+    const positive = counts.filter(count => count > 0);
     const fit = () => {
       const width = list.clientWidth;
-      const gap = 10;
+      if (!width) return;
       let start = 0;
-      const keys = labels.map((label, i) => {
-        const segment = width * counts[i] / total;
+      const labels = names.map((name, i) => {
+        const segment = width * positive[i] / total;
         const center = start + segment / 2;
         start += segment;
-        const half = label.getBoundingClientRect().width / 2;
-        return { label, center, segment, half, offset: 0 };
+        return { center, size: name.getBoundingClientRect().width };
       });
-      for (let i = 1; i < keys.length; i++) {
-        const left = keys[i - 1];
-        const right = keys[i];
-        const overlap = left.center + left.half + gap - (right.center - right.half);
-        if (overlap > 0) {
-          left.offset -= overlap / 2;
-          right.offset += overlap / 2;
-        }
-      }
-      // Use the regular grid if the labels would still collide or cross the edges.
-      let end = -gap;
-      const fits = keys.every(({ center, offset, half, segment }) => {
-        if (Math.abs(offset) + gap / 2 > segment / 2 || center + offset - half < end + gap - 0.01) return false;
-        end = center + offset + half;
-        return end <= width;
+      placeVoteLabels(width, labels, 10).forEach(({ offset, lane }, i) => {
+        names[i].style.setProperty("--key-offset", `${offset}px`);
+        names[i].parentElement!.style.setProperty("--lane", String(lane));
       });
-      keys.forEach(({ label, offset }) => label.style.setProperty("--key-offset", `${offset}px`));
-      list.toggleAttribute("data-aligned", fits);
     };
     const observer = new ResizeObserver(fit);
     observer.observe(list);
-    labels.forEach(el => observer.observe(el));
+    names.forEach(name => observer.observe(name));
     return () => {
       observer.disconnect();
-      labels.forEach(label => label.style.removeProperty("--key-offset"));
-      list.removeAttribute("data-aligned");
+      names.forEach(name => {
+        name.style.removeProperty("--key-offset");
+        name.parentElement?.style.removeProperty("--lane");
+      });
     };
   }, [counts, total]);
+
+  function option({ label, color, count }: typeof choices[number]) {
+    const value = count === undefined ? "Unavailable" : total
+      ? `${shareLabel(count)}, ${sharePercent(count, total)}` : shareLabel(count);
+    return <div key={label} style={{ flexGrow: count }}>
+      <dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
+      <dd aria-label={value}>{count === undefined ? "—" : format(count)}</dd>
+    </div>;
+  }
   return <div className={`${base.vote} ${styles.shares}`} data-status={source.status}>
     <div className={styles.shareTotal}>
       {counts ? <VoteDistribution values={counts} options={voteOptions} unit="shares" /> : <div aria-hidden />}
       <span className={styles.totalCount}>{total === undefined ? "Shares unavailable" : shareLabel(total)}</span>
-      <dl ref={legend} className={styles.options} aria-label="Revealed shares by option">
-        {choices.map(({ label, color }, i) => {
-          const count = counts?.[i];
-          const value = count === undefined ? "Unavailable" : total
-            ? `${shareLabel(count)}, ${sharePercent(count, total)}` : shareLabel(count);
-          return <div key={label} style={{ flexGrow: count }}>
-            <dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
-            <dd aria-label={value}>{count === undefined ? "—" : format(count)}</dd>
-          </div>;
-        })}
+      <dl ref={legend} className={styles.options} data-aligned={total ? true : undefined} aria-label="Revealed shares by option">
+        {plotted.map(option)}
       </dl>
+      {zeros.length > 0 && <dl className={styles.zeros} aria-label="Options with no revealed shares">
+        {zeros.map(option)}
+      </dl>}
     </div>
     {source.status === "stale" && <p className={base.voteMissing}>Last known shares · stale</p>}
   </div>;
