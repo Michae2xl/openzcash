@@ -32,7 +32,7 @@
 .explainer { margin: -4px 0 16px; font-size: var(--type-detail); line-height: 1.55; color: var(--muted); }
 .explainer summary { width: fit-content; cursor: pointer; color: var(--ink); font-weight: 500; padding: 4px 0; }
 .explainer summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
-.explainer p { margin: 4px 0 0; max-width: 80ch; }
+.explainer p { margin: 4px 0 0; text-wrap: wrap; }
 .explainer a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
 /* Scope the distribution to the available space inside the proposal. */
 .shares { container: shares / inline-size; }
@@ -50,7 +50,7 @@
 .shares[data-status="unavailable"] .shareTotal > div { background: none; border: 1px dashed var(--line-strong); }
 .shares[data-status="unavailable"] :is(dd, .totalCount) { color: var(--muted); }
 .shares[data-status="stale"] > p { margin-top: 6px; color: var(--warn); }
-/* Positive choices use the very same fraction and grid column as the bar.
+/* Positive choices share the widths and grid column of the percentage cells.
    Only names can shift sideways. The counts always stay on their anchors. */
 .options, .zeros { grid-column: 1; margin: 0; min-width: 0; }
 .options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }

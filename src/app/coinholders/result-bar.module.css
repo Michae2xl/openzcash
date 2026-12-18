@@ -5,7 +5,7 @@
   /* The header spans the board, the nested total spans only the vote area. */
   --total-col: max(94px, 8.25cqi);
   --columns: var(--proposal-col) var(--request-col) minmax(0, 1fr) var(--total-col);
-  --option-cols: repeat(4, minmax(0, 1fr));
+  --option-cols: repeat(var(--choices, 4), minmax(0, 1fr));
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -18,10 +18,14 @@
   --total-col: max(84px, 6.6cqi);
 }
 .board[data-unit="ZEC"] {
-  --total-col: max(152px, 13cqi);
-  --proposal-col: 27%;
-  --request-col: max(116px, 11%);
+  --total-col: max(136px, 10.6cqi);
+  --proposal-col: 26.5%;
+  --request-col: max(110px, 9.4%);
 }
+.board[data-poll] {
+  --columns: 36% minmax(0, 1fr) var(--total-col);
+}
+.board[data-poll] :is(.inspector, .comparison, .missing) { grid-column: 2 / -1; }
 .board > ul { margin: 0; padding: 0; border: 0; border-radius: 0 0 12px 12px; list-style: none; }
 .header, .row { display: grid; grid-template-columns: var(--columns); }
 .header {
@@ -55,6 +59,11 @@
 .legend li span { width: 12px; height: 12px; flex: none; border-radius: 3px; }
 .header > button:not(:first-child), .header > ul, .amount, .comparison, .inspector, .total,
 .compare .legend > li + li, .value + .value, .missing { border-left: 1px solid var(--line); }
+.group {
+  margin: 0; padding: 9px 18px; background: var(--surface2); color: var(--ink);
+  font-size: var(--type-detail); font-weight: 600; border-block: 1px solid var(--line);
+}
+.notes { grid-column: 1 / -1; min-width: 0; padding: 0 clamp(12px, 1.4cqi, 18px) 12px; text-wrap: wrap; }
 .row { min-height: 72px; overflow-wrap: anywhere; }
 .row + .row { border-top: 1px solid var(--line); }
 .row:last-child { border-radius: 0 0 12px 12px; }
@@ -69,11 +78,12 @@
 }
 .proposal { min-width: 0; align-self: center; padding: 12px clamp(12px, 1.4cqi, 18px); }
 .identity { display: grid; grid-template-columns: 4ch minmax(0, 1fr); align-items: baseline; gap: 8px; }
+.description:only-child { grid-column: 1 / -1; }
 .number { color: var(--muted); font-size: 14px; white-space: nowrap; }
 .description { line-height: 1.3; }
 .description > a { color: var(--ink); font-size: 15.5px; font-weight: 600; letter-spacing: -.014em; text-decoration: none; }
 .meta {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; margin-top: 4px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px;
   color: var(--muted); font-size: 13.5px; line-height: 1.35;
 }
 .meta :is(a, button) { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; font-weight: 550; color: var(--accent-ink); }
@@ -82,7 +92,6 @@
   display: flex; align-items: center; justify-content: center; flex-direction: column;
   font-size: 16px; font-weight: 520; letter-spacing: -.012em; text-align: center;
 }
-.amount small { font-size: var(--type-caption); color: var(--muted); }
 .inspector, .comparison, .missing { grid-column: 3 / -1; min-width: 0; }
 .missing { margin: 0; font-size: var(--type-detail); color: var(--muted); }
 .inspector { display: flex; flex-direction: column; }
@@ -96,35 +105,53 @@
 .total small { font-size: var(--type-caption); color: var(--warn); }
 .distribution { min-width: 0; align-self: center; padding: 10px; }
 .track.track {
+  position: relative;
   container-type: inline-size;
-  height: 36px;
+  height: 40px;
   justify-content: center;
   border-radius: 6px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.track > span { min-width: 0; }
+/* Start at the real percentage. Flex only borrows space when a label
+   would otherwise cross a seam. Never place a label on a neighboring color. */
+.track.track > span {
+  position: static;
+  flex: 0 1 auto;
+  min-width: max-content;
+  display: grid;
+  place-items: center;
+}
+.track.track > span + span::before { content: none; }
+.track > span + span { box-shadow: inset 2px 0 var(--vote-divider); }
 .track b { font-weight: 650; line-height: 1; white-space: nowrap; letter-spacing: -.01em; }
 .track > b { align-self: center; color: var(--muted); font-weight: 500; }
-/* The top and bottom edges always show the exact proportions. In the middle
-   the text can use a little extra room in its own color on small screens. */
 .track > span > b {
-  position: absolute;
-  z-index: 1;
-  width: max-content;
-  top: 50%;
-  left: 50%;
-  translate: calc(-50% + var(--offset, 0px)) -50%;
-  scale: var(--label-scale, 1) 1;
+  padding-inline: 5px;
   font-size: clamp(12px, calc(var(--fraction) * 25cqi), 14px);
-  padding: 4px 2px;
-  border-radius: 4px;
-  background-color: inherit;
 }
 .track > span > b[data-short] {
-  font-size: clamp(11.5px, calc(var(--fraction) * 34cqi), 14px);
+  font-size: clamp(12px, calc(var(--fraction) * 34cqi), 14px);
   letter-spacing: -.025em;
-  padding-inline: 1px;
+  padding-inline: 4px;
+}
+/* Keep the measured boxes stable when the scale becomes visible. */
+.track[data-tight] > span > b { translate: 0 -4px; }
+.track[data-tight] > span::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--start) * 100%);
+  width: calc(var(--fraction) * 100%);
+  height: 9px;
+  border-top: 2px solid var(--vote-divider);
+  background-color: inherit;
+}
+@container (max-width: 240px) {
+  .track > span > b, .track > span > b[data-short] {
+    font-size: min(11.5px, 6cqi);
+    padding-inline: 1.5cqi;
+  }
 }
 .value { display: flex; gap: clamp(4px, .66cqi, 10px); align-items: center; justify-content: center; min-width: 0; padding: 9px 2px; }
 .value i { color: var(--dim); font-style: normal; }
@@ -208,7 +235,9 @@
   .row > *, .total { border: 0; }
   .proposal { padding: 12px 0 5px 14px; }
   .amount { align-self: start; padding: 14px 14px 5px 12px; max-width: 9rem; }
-  .inspector, .comparison, .missing { grid-column: 1 / -1; }
+  .board[data-poll] .row, .board[data-poll] .header { grid-template-columns: minmax(0, 1fr); }
+  .board[data-poll] .proposal { padding-right: 14px; }
+  .inspector, .comparison, .missing, .board[data-poll] :is(.inspector, .comparison, .missing) { grid-column: 1 / -1; }
   .missing { padding: 10px; }
   .trigger, .comparison { grid-template-columns: minmax(0, 1fr); }
   .distribution { padding: 6px 14px 9px; }
@@ -216,6 +245,7 @@
   .unit { position: static; clip-path: none; font-size: 13px; font-weight: 500; color: var(--muted); width: auto; height: auto; }
   .cells { border-block: 1px solid var(--line); margin-block: 4px 8px; }
   .controls { display: grid; grid-template-columns: minmax(0, 1fr) 40%; }
+  .controls:not(:has(.filter)) .search { grid-column: 1 / -1; }
   .search, .filter { width: 100%; }
   .sort { margin: 0; min-width: 0; }
   .sort > span { display: inline; }

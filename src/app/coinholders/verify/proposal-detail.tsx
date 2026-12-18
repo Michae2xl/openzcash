@@ -45,7 +45,7 @@ export function ProposalDetail({ round, proposal, row, chain, digits, poll }: {
         {proposal.question !== undefined && <span>Ballot #{proposal.question}</span>}
         <span>{round.label}</span>
         {proposal.requestedUsdCents !== null && <span>Requested <strong>USD {(proposal.requestedUsdCents / 100).toLocaleString("en-US", { maximumFractionDigits: proposal.requestedUsdCents % 100 ? 2 : 0 })}</strong></span>}
-        <span className={styles.outcome} aria-label={`Published outcome: ${OUTCOME_LABEL[proposal.outcome]}`}><i />{OUTCOME_LABEL[proposal.outcome]}</span>
+        <span className={shared.outcomeTag} data-outcome={proposal.outcome} aria-label={`Published outcome: ${OUTCOME_LABEL[proposal.outcome]}`}>{OUTCOME_LABEL[proposal.outcome]}</span>
         {proposal.correction && <a href="#proposal-context">Corrected after publication</a>}
       </div>
       <p className={styles.lede}>Participation, majority{hasAbstain ? ", Abstain" : ""} and the {poll ? "recorded response" : "published outcome"}, in one view. <a href="#verify-yourself">Verify it yourself ↓</a></p>

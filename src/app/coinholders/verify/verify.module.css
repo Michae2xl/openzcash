@@ -38,19 +38,18 @@
   letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 /* The count takes the positive colour only when every result checks out. */
 .verdictCount[data-positive] {
   color: var(--pos);
 }
 .verdictFail {
-  max-width: 72ch;
   margin: 10px auto 0;
   font-size: var(--type-control);
   line-height: 1.55;
   color: var(--neg);
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 .checks {
   display: grid;
@@ -82,7 +81,7 @@
   line-height: 1.45;
   font-weight: 500;
   color: var(--ink);
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 .checkLine a {
   color: inherit;
@@ -112,15 +111,14 @@
   line-height: 1.5;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 .verdictSummary {
-  max-width: 80ch;
   margin: 20px auto 0;
   font-size: var(--type-control);
   line-height: 1.6;
   color: var(--muted);
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 /* What was compared: the hash chip, host, size and time, dim and small. */
 .proof {
@@ -129,7 +127,6 @@
   align-items: center;
   justify-content: center;
   gap: 6px 10px;
-  max-width: 80ch;
   margin: 16px auto 0;
   font-size: var(--type-detail);
   line-height: 1.5;
@@ -137,7 +134,7 @@
   font-variant-numeric: tabular-nums;
 }
 .proof > span {
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 /* Host, size and time each stay whole on a line; a part wider than the line still wraps. */
 .proofPart {
@@ -293,7 +290,7 @@
 .dName {
   flex: 1 1 auto;
   min-width: 0;
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 /* A long name wraps under itself, never cut; its tag follows the last word. */
 .dTitle {
@@ -369,7 +366,7 @@
   font-size: var(--type-caption);
   line-height: 1.5;
   color: var(--muted);
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 .dNote[data-tone="bad"] {
   color: var(--neg);
@@ -510,7 +507,6 @@ details[open] > summary .chev {
   padding: 0 24px 18px 66px;
 }
 .stepCopy {
-  max-width: 96ch;
   margin: 0;
   font-size: var(--type-control);
   line-height: 1.6;

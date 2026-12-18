@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { castZec } from "@/lib/coinholder/derive";
 import { ROUNDS } from "@/lib/coinholder/rounds";
+import { sharePercent } from "./result-bar";
+import results from "./result-bar.module.css";
 import { ResultsBoard } from "./results-board";
 
 const q3 = ROUNDS.find(round => round.id === "q3-2026")!;
@@ -80,11 +82,55 @@ describe("Final Coinholder results", () => {
     expect(screen.getByRole("link", { name: zero.title }).closest("li")!.textContent).toContain("0.000");
   });
 
-  it("keeps the published groups and the original sort for earlier rounds", () => {
+  it.each(ROUNDS.filter(round => round.proposals.length))("uses the original $id ballot in Bars and Compare", round => {
+    show(round);
+    const poll = !round.proposals.some(p => p.requestedUsdCents !== null);
+    expect(screen.getByRole("option", { name: "Most ZEC", selected: true })).toBeTruthy();
+    expect(Boolean(screen.queryByRole("button", { name: "Requested" }))).toBe(!poll);
+    const legend = screen.getByRole("list", { name: "Vote bar legend" });
+    const labels = [...legend.children].map(el => el.textContent);
+    expect(labels).toEqual(round.ballot.map(o => o.key === "rejectLower" ? "Lower amount" : o.label.split(" · ")[0]));
+    const colors = [...legend.querySelectorAll("li span")].map(el => el.className);
+    const list = screen.getByRole("list", { name: poll ? "Questions" : "Proposals" });
+    expect(list.children).toHaveLength(round.proposals.length);
+    for (const p of round.proposals) {
+      const row = [...list.children].find(li => li.querySelector("a")?.textContent === p.title)!;
+      const bar = row.querySelector(`.${results.track}`);
+      if (!p.tally) {
+        expect(row.textContent).toContain("No tally published.");
+        expect(bar).toBeNull();
+        continue;
+      }
+      const total = castZec(p.tally);
+      const positive = round.ballot.filter(o => p.tally![o.key]);
+      expect(bar!.children).toHaveLength(positive.length);
+      let start = 0;
+      positive.forEach((o, index) => {
+        const cell = bar!.children[index] as HTMLElement;
+        const n = p.tally![o.key]!;
+        expect(cell.className).toBe(colors[round.ballot.indexOf(o)]);
+        expect(cell.querySelector("b")?.textContent).toBe(sharePercent(n, total));
+        expect(Number(cell.style.getPropertyValue("--start"))).toBeCloseTo(start / total, 8);
+        expect(Number(cell.style.getPropertyValue("--fraction"))).toBeCloseTo(n / total, 8);
+        start += n;
+      });
+      expect(start).toBeCloseTo(total);
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    expect(screen.getByRole("list", { name: "Vote bar legend" })).toBe(legend);
+    for (const row of list.children) {
+      expect(row.querySelectorAll(`.${results.value}`)).toHaveLength(round.ballot.length);
+    }
+  });
+
+  it("keeps outcome grouping and requested-amount ordering available", () => {
     show(ROUNDS.find(round => round.id === "q1-2026")!);
-    expect(screen.getByRole("option", { name: "Requested amount", selected: true })).toBeTruthy();
-    expect(screen.queryByRole("option", { name: "Most ZEC" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Compare" })).toBeNull();
+    pick("Sort by", "outcome");
     expect(screen.getByRole("heading", { name: "Funded" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Discarded" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    expect(screen.getByText("Discarded", { selector: "h3" })).toBeTruthy();
+    pick("Sort by", "amount");
+    expect(screen.getByRole("option", { name: "Requested amount", selected: true })).toBeTruthy();
   });
 });

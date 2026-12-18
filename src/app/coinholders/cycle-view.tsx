@@ -12,8 +12,10 @@ export function CycleCard({ labelledBy, children }: { labelledBy: string; childr
   return <section className={styles.card} aria-labelledby={labelledBy}>{children}</section>;
 }
 
-export function CycleStatus({ label }: { label: string }) {
-  return <span className={styles.phase} data-open={label === "Voting open" || undefined}><span aria-hidden />{label}</span>;
+export function CycleStatus({ label, complete }: { label: string; complete?: boolean }) {
+  return <span className={styles.phase} data-open={label === "Voting open" || undefined} data-complete={complete || undefined}>
+    <span aria-hidden />{label}
+  </span>;
 }
 
 export function CycleBrand({ id }: { id: string }) {

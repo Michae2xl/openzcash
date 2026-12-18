@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 import type { BallotOption } from "@/lib/coinholder/types";
 import base from "./coinholders.module.css";
 import styles from "./result-bar.module.css";
-import { fitBarLabels } from "./vote-labels";
 
 export const voteOptions: BallotOption[] = [
   { key: "approve", label: "Accept" },
@@ -32,7 +31,9 @@ export function ResultMode({ compare, onChange }: {
   </div>;
 }
 
-export function ResultHeader({ unit, compare, sort, onSort }: {
+export function ResultHeader({ unit, compare, sort, onSort, options = voteOptions, showAmount = true }: {
+  options?: BallotOption[];
+  showAmount?: boolean;
   unit: Unit;
   compare: boolean;
   sort: string;
@@ -44,10 +45,10 @@ export function ResultHeader({ unit, compare, sort, onSort }: {
     </button>;
   }
   return <div className={styles.header}>
-    {heading("name", "Proposal")}
-    {heading("amount", "Requested")}
+    {heading("name", showAmount ? "Proposal" : "Question")}
+    {showAmount && heading("amount", "Requested")}
     <ul className={styles.legend} aria-label="Vote bar legend">
-      {voteOptions.map(({ key, label }) =>
+      {options.map(({ key, label }) =>
         <li key={key}><span className={base['v_' + key]} aria-hidden />{label}</li>)}
     </ul>
     {heading("volume", unit === "shares" ? "Shares" : "Total ZEC")}
@@ -76,11 +77,14 @@ function Total({ total, unit, stale }: { total: number | null; unit: Unit; stale
 
 type Distribution = { values: number[] | null; unit: Unit; stale?: boolean };
 
-export function ResultComparison({ values, unit, stale, twoOptions }: Distribution & { twoOptions?: boolean }) {
+export function ResultComparison({ values, unit, stale, twoOptions, options = voteOptions }: Distribution & {
+  twoOptions?: boolean;
+  options?: BallotOption[];
+}) {
   const total = values?.reduce((a, b) => a + b, 0) ?? null;
   return <div className={styles.comparison}>
     <div className={styles.cells}>
-      {voteOptions.map(({ key, label }, i) => {
+      {options.map(({ key, label }, i) => {
         const n = values?.[i];
         const absent = twoOptions && i > 1;
         const amount = n == null ? null : unit === "ZEC" ? exactZec.format(n) : n.toLocaleString("en-US");
@@ -101,8 +105,8 @@ export function ResultComparison({ values, unit, stale, twoOptions }: Distributi
   </div>;
 }
 
-// The segment and the count below it always use the unrounded share.
-// Only the percentage text can shift, and only within the bar.
+// Each colored cell can grow just enough to contain its label. If any cell
+// needs that space, the strip along the bottom preserves the exact scale.
 export function VoteDistribution({ values, options, unit }: { values: number[]; options: BallotOption[]; unit: Unit }) {
   const total = values.reduce((a, b) => a + b, 0);
   const track = useRef<HTMLSpanElement>(null);
@@ -110,22 +114,16 @@ export function VoteDistribution({ values, options, unit }: { values: number[]; 
   useEffect(() => {
     const bar = track.current;
     if (!bar || !total || typeof ResizeObserver === "undefined") return;
-    const labels = Array.from(bar.querySelectorAll<HTMLElement>(":scope > span > b"));
-    const fit = () => {
-      const rect = bar.getBoundingClientRect();
-      if (!rect.width) return;
-      const metrics = labels.map(label => {
-        const segment = label.parentElement!.getBoundingClientRect();
-        // offsetWidth excludes the scale applied on exceptionally narrow bars.
-        return { center: segment.left - rect.left + segment.width / 2, size: label.offsetWidth };
-      });
-      const { offsets, scale } = fitBarLabels(rect.width, metrics);
-      bar.style.setProperty("--label-scale", String(scale));
-      labels.forEach((label, i) => label.style.setProperty("--offset", `${offsets[i]}px`));
+    const segments = Array.from(bar.querySelectorAll<HTMLElement>(":scope > span"));
+    const measure = () => {
+      const width = bar.getBoundingClientRect().width;
+      bar.toggleAttribute("data-tight", segments.some(segment =>
+        segment.getBoundingClientRect().width > width * Number(segment.style.getPropertyValue("--fraction")) + 0.5
+      ));
     };
-    const observer = new ResizeObserver(fit);
+    const observer = new ResizeObserver(measure);
     observer.observe(bar);
-    labels.forEach(label => observer.observe(label));
+    segments.forEach(segment => observer.observe(segment));
     return () => observer.disconnect();
   }, [values, total]);
 
@@ -134,7 +132,11 @@ export function VoteDistribution({ values, options, unit }: { values: number[]; 
       {options.map(({ key }, i) => {
         if (!values[i]) return null;
         const percent = sharePercent(values[i], total);
-        const style = { width: (100 * values[i] / total) + "%", "--fraction": values[i] / total } as CSSProperties;
+        const style = {
+          width: (100 * values[i] / total) + "%",
+          "--fraction": values[i] / total,
+          "--start": values.slice(0, i).reduce((a, b) => a + b, 0) / total,
+        } as CSSProperties;
         return <span key={key} className={base["v_" + key]} style={style}>
           <b data-short={percent.length === 4 || undefined}>{percent}</b>
         </span>;

@@ -54,30 +54,36 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
     const list = legend.current;
     if (!list || !counts || !total || typeof ResizeObserver === "undefined") return;
     const names = Array.from(list.querySelectorAll("dt"));
+    const segments = Array.from(list.parentElement!.querySelectorAll<HTMLElement>(`.${results.track} > span`));
     const positive = counts.filter(count => count > 0);
     const fit = () => {
       const width = list.clientWidth;
       if (!width) return;
+      // Follow the rendered cells when tiny percentages need extra room.
+      const widths = segments.map(segment => segment.getBoundingClientRect().width);
       let start = 0;
       const labels = names.map((name, i) => {
-        const segment = width * positive[i] / total;
+        const segment = widths[i] || width * positive[i] / total;
         const center = start + segment / 2;
         start += segment;
         return { center, size: name.getBoundingClientRect().width };
       });
       placeVoteLabels(width, labels, 10).forEach(({ offset, lane }, i) => {
+        names[i].parentElement!.style.flexBasis = widths[i] ? widths[i] + "px" : "";
         names[i].style.setProperty("--key-offset", `${offset}px`);
         names[i].parentElement!.style.setProperty("--lane", String(lane));
       });
     };
     const observer = new ResizeObserver(fit);
     observer.observe(list);
+    segments.forEach(segment => observer.observe(segment));
     names.forEach(name => observer.observe(name));
     return () => {
       observer.disconnect();
       names.forEach(name => {
         name.style.removeProperty("--key-offset");
         name.parentElement?.style.removeProperty("--lane");
+        name.parentElement?.style.removeProperty("flex-basis");
       });
     };
   }, [counts, total]);

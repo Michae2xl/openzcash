@@ -80,12 +80,26 @@ describe("Coinholder proposal reader", () => {
     expect(reject).toBeCloseTo(-lower);
     expect(3 * width / 34 + lower - reject).toBeGreaterThanOrEqual(55 / 2 + 108 / 2 + 9);
     expect(legend.querySelector("dd[style]")).toBeNull();
+
     width = 480;
     resize();
     expect(legend.hasAttribute("data-aligned")).toBe(true);
     expect(legend.querySelectorAll("dt")[2].parentElement!.style.getPropertyValue("--lane")).toBe("1");
     expect(legend.querySelector("dd[style]")).toBeNull();
+
+    // A narrow cell may reserve space for its percentage. The number
+    // follows that exact color even if its name has to move sideways.
+    const widths = [205, 52, 40, 183];
+    segments.forEach((label, i) => {
+      label.parentElement!.getBoundingClientRect = () => new DOMRect(0, 0, widths[i], 40);
+    });
+    resize();
+    expect([...legend.children].map(el => (el as HTMLElement).style.flexBasis)).toEqual(widths.map(w => w + "px"));
+
     width = 1167;
+    segments.forEach((label, i) => {
+      label.parentElement!.getBoundingClientRect = () => new DOMRect(0, 0, width * [8, 2, 1, 6][i] / 17, 40);
+    });
     resize();
     expect(offsets()).toEqual([0, 0, 0, 0]);
   });

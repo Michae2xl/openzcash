@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CommunityCredit } from "@/components/community-credit";
 import { PROGRAM } from "@/lib/coinholder/program";
 import { ACTIVE_CYCLE, cycleHref } from "@/lib/coinholder/cycles";
-import { CurrentCycle, CycleTab, PendingCycle } from "./cycle-view";
+import { CurrentCycle, CycleStatus, CycleTab, PendingCycle } from "./cycle-view";
 import { ROUNDS } from "@/lib/coinholder/rounds";
 import { proposalVerifyHref } from "@/lib/coinholder/proposal-decision";
 import {
@@ -414,9 +414,7 @@ function RoundResults({ round }: { round: Round }) {
       </h2>
       <div className={styles.roundCard}>
         <div className={styles.roundTop}>
-          <span className={styles.status} data-status={round.status}>
-            {ROUND_STATUS[round.status]}
-          </span>
+          <CycleStatus label={ROUND_STATUS[round.status]} complete={round.status !== "postponed"} />
           <p className={styles.roundLinks}>
             {round.talliesSource ? (
               <a
@@ -594,7 +592,7 @@ export function ResultsView({ selected, current }: { selected: Round | "all" | "
     <div className={styles.page}>
       <header className={styles.head}>
         <h1 className={styles.title}>Results</h1>
-        {selected !== "pending" && !q3 ? <p className={styles.lede}>
+        {selected === "all" ? <p className={styles.lede}>
           Every proposal coinholders voted on, round by round, with the ZEC behind each answer.
         </p> : null}
       </header>
@@ -607,9 +605,7 @@ export function ResultsView({ selected, current }: { selected: Round | "all" | "
           ZIP 1016 ↗
         </a>
       </p>
-      {(current || q3) && (
-        <CommunityCredit screen="coinholder-results" />
-      )}
+      <CommunityCredit screen="coinholder-results" />
     </div>
   );
 }
