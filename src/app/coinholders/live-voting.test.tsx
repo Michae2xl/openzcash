@@ -180,44 +180,31 @@ describe("Q4 public shares", () => {
   });
 
   it.each([
+    [[13, 4, 1, 9], "3.7%"],
+    [[14, 4, 1, 7], "3.8%"],
     [[12, 4, 1, 8], "4.0%"],
     [[14, 4, 1, 6], "4.0%"],
     [[1, 7, 0, 15], "4.3%"],
     [[10, 1, 2, 9], "4.5%"],
     [[13, 4, 1, 6], "4.2%"],
     [[8, 1, 2, 9], "5.0%"],
-  ] as const)("keeps every percentage inside the bar after resizing %j", (values, percent) => {
-    let resize!: () => void;
-    vi.stubGlobal("ResizeObserver", class {
-      constructor(notify: () => void) { resize = notify; }
-      observe() {}
-      disconnect() {}
+  ] as const)("keeps small percentages in a single row of colored cells after a refresh %j", (values, percent) => {
+    const { container, rerender } = render(<VoteDistribution values={[1, 0, 0, 0]} options={voteOptions} unit="shares" />);
+    rerender(<VoteDistribution values={[...values]} options={voteOptions} unit="shares" />);
+    const track = container.querySelector(`.${results.track}`)!;
+    expect(container.querySelectorAll(`.${results.track}`)).toHaveLength(1);
+    expect(track.parentElement!.childElementCount).toBe(1);
+    expect(track.hasAttribute("data-tight")).toBe(false);
+    const positive = values.filter(n => n > 0);
+    const total = positive.reduce<number>((a, b) => a + b, 0);
+    expect(track.children).toHaveLength(positive.length);
+    expect(screen.getByText(percent).parentElement?.parentElement).toBe(track);
+    positive.forEach((n, i) => {
+      const cell = track.children[i] as HTMLElement;
+      expect(cell.childElementCount).toBe(1);
+      expect(cell.querySelector("b")?.textContent).toBe((100 * n / total).toFixed(1) + "%");
+      expect(parseFloat(cell.style.width)).toBeCloseTo(100 * n / total);
     });
-    render(<VoteDistribution values={[...values]} options={voteOptions} unit="shares" />);
-    const label = screen.getByText(percent);
-    const track = label.parentElement!.parentElement!;
-    const segments = Array.from(track.querySelectorAll<HTMLElement>(":scope > span"));
-    const original = segments.map(el => el.style.width);
-    for (const width of [740, 320, 208, 1200]) {
-      track.getBoundingClientRect = () => new DOMRect(0, 0, width, 36);
-      // Model min-content flex sizing. The strip uses the original fractions
-      // even when a percentage would otherwise cover a neighboring cell.
-      let start = 0;
-      for (const segment of segments) {
-        const size = width * parseFloat(segment.style.width) / 100;
-        segment.getBoundingClientRect = () => new DOMRect(0, 0, Math.max(34, size), 40);
-        expect(Number(segment.style.getPropertyValue("--start"))).toBeCloseTo(start);
-        expect(Number(segment.style.getPropertyValue("--fraction"))).toBeCloseTo(size / width);
-        start += size / width;
-      }
-      resize();
-      expect(track.hasAttribute("data-tight")).toBe(original.some(w => width * parseFloat(w) / 100 < 33.5));
-      expect(segments.map(el => el.style.width)).toEqual(original);
-      expect(start).toBeCloseTo(1);
-      expect(track.querySelector("[data-outside]")).toBeNull();
-      expect(label.parentElement?.parentElement).toBe(track);
-      expect(screen.getByText(percent)).toBe(label);
-    }
   });
 
   it("keeps even subpixel votes proportional and readable by tapping the bar", async () => {

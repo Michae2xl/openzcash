@@ -105,7 +105,6 @@
 .total small { font-size: var(--type-caption); color: var(--warn); }
 .distribution { min-width: 0; align-self: center; padding: 10px; }
 .track.track {
-  position: relative;
   container-type: inline-size;
   height: 40px;
   justify-content: center;
@@ -116,14 +115,11 @@
 /* Start at the real percentage. Flex only borrows space when a label
    would otherwise cross a seam. Never place a label on a neighboring color. */
 .track.track > span {
-  position: static;
   flex: 0 1 auto;
   min-width: max-content;
   display: grid;
   place-items: center;
 }
-.track.track > span + span::before { content: none; }
-.track > span + span { box-shadow: inset 2px 0 var(--vote-divider); }
 .track b { font-weight: 650; line-height: 1; white-space: nowrap; letter-spacing: -.01em; }
 .track > b { align-self: center; color: var(--muted); font-weight: 500; }
 .track > span > b {
@@ -134,18 +130,6 @@
   font-size: clamp(12px, calc(var(--fraction) * 34cqi), 14px);
   letter-spacing: -.025em;
   padding-inline: 4px;
-}
-/* Keep the measured boxes stable when the scale becomes visible. */
-.track[data-tight] > span > b { translate: 0 -4px; }
-.track[data-tight] > span::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: calc(var(--start) * 100%);
-  width: calc(var(--fraction) * 100%);
-  height: 9px;
-  border-top: 2px solid var(--vote-divider);
-  background-color: inherit;
 }
 @container (max-width: 240px) {
   .track > span > b, .track > span > b[data-short] {

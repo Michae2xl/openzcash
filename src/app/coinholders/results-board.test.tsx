@@ -104,17 +104,19 @@ describe("Final Coinholder results", () => {
       const total = castZec(p.tally);
       const positive = round.ballot.filter(o => p.tally![o.key]);
       expect(bar!.children).toHaveLength(positive.length);
-      let start = 0;
+      expect(row.querySelectorAll(`.${results.track}`)).toHaveLength(1);
+      let sum = 0;
       positive.forEach((o, index) => {
         const cell = bar!.children[index] as HTMLElement;
         const n = p.tally![o.key]!;
         expect(cell.className).toBe(colors[round.ballot.indexOf(o)]);
         expect(cell.querySelector("b")?.textContent).toBe(sharePercent(n, total));
-        expect(Number(cell.style.getPropertyValue("--start"))).toBeCloseTo(start / total, 8);
+        // CSSOM serializes widths to six significant digits.
+        expect(parseFloat(cell.style.width)).toBeCloseTo(100 * n / total, 3);
         expect(Number(cell.style.getPropertyValue("--fraction"))).toBeCloseTo(n / total, 8);
-        start += n;
+        sum += n;
       });
-      expect(start).toBeCloseTo(total);
+      expect(sum).toBeCloseTo(total);
     }
     fireEvent.click(screen.getByRole("button", { name: "Compare" }));
     expect(screen.getByRole("list", { name: "Vote bar legend" })).toBe(legend);

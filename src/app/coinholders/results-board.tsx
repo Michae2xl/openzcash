@@ -190,8 +190,7 @@ export function ResultsBoard({
   return <>
     <p className={results.caption} role="status">
       <span>{shown !== proposals.length && `${shown} of `}{proposals.length} {noun}</span>
-      {abstentions && "Percentages include abstentions. Approval excludes them. "}
-      {!compare && "A thin strip shows exact proportions when labels need extra room."}
+      {abstentions && "Percentages include abstentions. Approval excludes them."}
     </p>
     <div className={results.controls}>
       <label className={"ws-field " + results.search}>
