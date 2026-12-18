@@ -6,8 +6,8 @@ Approved direction: Coinholder proposal verification. Apply this pattern to new 
 
 - Name the record first. Follow with one sentence explaining what the sources establish.
 - Use the OpenZcash theme tokens, readable sans-serif headings, tabular numerals, neutral surfaces, fine borders and restrained gold actions. Support both themes.
-- Distinguish titles, subheadings, metadata and body text with a consistent type scale, weight and spacing. Align prose to the start, limit line length and let long titles, subtitles and status labels wrap without clipping.
-- Anchor chart segments and counts to the same unrounded data on every refresh. Keep small percentages visible once, moving text outside a segment when needed. List zero values separately from a proportional bar and distinguish missing data.
+- Distinguish titles, subheadings, metadata and body text with a consistent type scale, weight and spacing. Align prose to the start. On desktop, let titles and subtitles fill their column and summaries and application text span the available width. Allow natural wrapping without fixed character limits or forced line balancing.
+- Anchor chart segments and counts to the same unrounded data on every refresh. Keep each percentage visible once inside the bar at all screen widths, including small and adjacent shares. List zero values separately from a proportional bar and distinguish missing data.
 - Keep related evidence together. Explain a conclusion next to its numbers and make the underlying records reachable in one action. Use a chart only when it adds understanding.
 - Keep requested amounts, decisions, payments, public work, accepted milestones and measured use distinct. Do not turn missing evidence into a verdict or a score. Never add overlapping awards into a portfolio total.
 - Label source dates and collection dates separately. Unavailable is not zero. A repository snapshot is not a live feed.

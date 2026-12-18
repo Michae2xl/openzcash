@@ -1,5 +1,31 @@
-/** Keep the geometry of the vote intact. Only the text can move. */
-export function placeVoteLabels(width: number, labels: { center: number; size: number }[], gap: number) {
+type Label = { center: number; size: number };
+
+/** Keep the percentages on one line inside the bar. Reserve room from the
+ * right, then push crowded labels away from the left edge and each other. */
+export function fitBarLabels(width: number, labels: Label[]) {
+  const gap = 2;
+  const room = Math.max(0, width - gap * (labels.length + 1));
+  const required = labels.reduce((sum, label) => sum + label.size, 0);
+  const scale = required > room ? room / required : 1;
+  const centers = labels.map(label => label.center);
+  let right = width - gap;
+  for (let i = labels.length - 1; i >= 0; i--) {
+    const half = labels[i].size * scale / 2;
+    centers[i] = Math.min(centers[i], right - half);
+    right = centers[i] - half - gap;
+  }
+  let left = gap;
+  const offsets = labels.map(({ center, size }, i) => {
+    const half = size * scale / 2;
+    const x = Math.max(centers[i], left + half);
+    left = x + half + gap;
+    return x - center;
+  });
+  return { offsets, scale };
+}
+
+/** Names below the bar may wrap to separate lines. Counts stay centered. */
+export function placeVoteLabels(width: number, labels: Label[], gap: number) {
   const items = labels.map(({ center, size }) => {
     const half = size / 2;
     const x = Math.max(half, Math.min(center, width - half));

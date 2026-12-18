@@ -180,9 +180,13 @@ describe("Q4 public shares", () => {
   });
 
   it.each([
+    [[12, 4, 1, 8], "4.0%"],
+    [[14, 4, 1, 6], "4.0%"],
+    [[1, 7, 0, 15], "4.3%"],
+    [[10, 1, 2, 9], "4.5%"],
     [[13, 4, 1, 6], "4.2%"],
     [[8, 1, 2, 9], "5.0%"],
-  ] as const)("keeps a narrow percentage visible once as the bar resizes for %j", (values, percent) => {
+  ] as const)("keeps every percentage inside the bar after resizing %j", (values, percent) => {
     let resize!: () => void;
     vi.stubGlobal("ResizeObserver", class {
       constructor(notify: () => void) { resize = notify; }
@@ -192,25 +196,35 @@ describe("Q4 public shares", () => {
     render(<VoteDistribution values={[...values]} options={voteOptions} unit="shares" />);
     const label = screen.getByText(percent);
     const track = label.parentElement!.parentElement!;
-    let width = 600;
-    track.getBoundingClientRect = () => new DOMRect(0, 0, width, 30);
     const segments = Array.from(track.querySelectorAll<HTMLElement>(":scope > span"));
-    let start = 0;
-    for (const segment of segments) {
-      const left = start;
-      const fraction = parseFloat(segment.style.width) / 100;
-      start += fraction;
-      segment.getBoundingClientRect = () => new DOMRect(width * left, 0, width * fraction, 30);
-      segment.querySelector("b")!.getBoundingClientRect = () => new DOMRect(0, 0, 34, 18);
+    const original = segments.map(el => el.style.width);
+    for (const width of [740, 320, 208, 1200]) {
+      track.getBoundingClientRect = () => new DOMRect(0, 0, width, 36);
+      let start = 0;
+      for (const segment of segments) {
+        const left = start;
+        const size = width * parseFloat(segment.style.width) / 100;
+        start += size;
+        segment.getBoundingClientRect = () => new DOMRect(left, 0, size, 36);
+        Object.defineProperty(segment.querySelector("b")!, "offsetWidth", { configurable: true, value: 34 });
+      }
+      resize();
+      expect(track.querySelector("[data-outside]")).toBeNull();
+      expect(track.style.getPropertyValue("--label-scale")).toBe("1");
+      expect(segments.map(el => el.style.width)).toEqual(original);
+      let end = 0;
+      for (const segment of segments) {
+        const b = segment.querySelector("b")!;
+        const rect = segment.getBoundingClientRect();
+        const offset = parseFloat(b.style.getPropertyValue("--offset"));
+        const left = rect.left + rect.width / 2 + offset - b.offsetWidth / 2;
+        expect(left).toBeGreaterThanOrEqual(end);
+        end = left + b.offsetWidth;
+        expect(end).toBeLessThanOrEqual(width);
+        if (width === 1200) expect(offset).toBe(0);
+      }
+      expect(screen.getByText(percent)).toBe(label);
     }
-    resize();
-    expect([...track.querySelectorAll("[data-outside]")]).toEqual([label]);
-    expect(track.style.getPropertyValue("--extra-lines")).toBe("1");
-    width = 1200;
-    resize();
-    expect(track.querySelector("[data-outside]")).toBeNull();
-    expect(track.style.getPropertyValue("--extra-lines")).toBe("0");
-    expect(screen.getByText(percent)).toBe(label);
   });
 
   it("keeps even subpixel votes proportional and readable by tapping the bar", async () => {
