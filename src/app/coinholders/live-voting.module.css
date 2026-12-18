@@ -57,6 +57,7 @@
 .options dd { margin: 0; font-size: var(--type-body); font-weight: 600; font-variant-numeric: tabular-nums; }
 @container shares (width > 36rem) {
   .options[data-aligned] { display: flex; }
+  .options[data-aligned] dt { translate: var(--key-offset, 0) 0; }
 }
 @container shares (max-width: 36rem) {
   .shareTotal { grid-template-columns: minmax(0, 1fr); gap: 6px; }

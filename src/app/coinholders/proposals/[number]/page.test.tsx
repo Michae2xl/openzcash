@@ -69,9 +69,23 @@ describe("Coinholder proposal reader", () => {
     });
     resize();
     expect(legend.hasAttribute("data-aligned")).toBe(true);
-    width = 740;
+    const offsets = () => [...legend.querySelectorAll("dt")].map(el => parseFloat(el.style.getPropertyValue("--key-offset")));
+    expect(offsets()).toEqual([0, 0, 0, 0]);
+    // Notebook: only the adjacent labels should move. Their counts stay put.
+    width = 773;
+    resize();
+    expect(legend.hasAttribute("data-aligned")).toBe(true);
+    const [accept, reject, lower, abstain] = offsets();
+    expect([accept, abstain]).toEqual([0, 0]);
+    expect(reject).toBeCloseTo(-lower);
+    expect(3 * width / 34 + lower - reject).toBeGreaterThanOrEqual(55 / 2 + 108 / 2 + 9);
+    expect(legend.querySelector("dd[style]")).toBeNull();
+    width = 480;
     resize();
     expect(legend.hasAttribute("data-aligned")).toBe(false);
+    width = 1167;
+    resize();
+    expect(offsets()).toEqual([0, 0, 0, 0]);
   });
 
   it("keeps all counts when a choice has no shares and avoids percentages for an empty vote", async () => {

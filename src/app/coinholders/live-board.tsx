@@ -44,31 +44,48 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
   const choices = options.slice(0, question.issue === null ? 2 : 4);
   const legend = useRef<HTMLDListElement>(null);
 
-  // Center each key on its color only when the labels clear each other.
-  // A missing segment or a tight pair needs the evenly spaced legend.
+  // The counts stay on the segment centers. If two names nearly touch, move
+  // just those names apart while keeping each center inside its own color.
   useEffect(() => {
     const list = legend.current;
     if (!list || !counts || !total || counts.includes(0) || typeof ResizeObserver === "undefined") return;
-    const items = Array.from(list.children);
+    const labels = Array.from(list.querySelectorAll("dt"));
     const fit = () => {
       const width = list.clientWidth;
+      const gap = 10;
       let start = 0;
-      let right = 0;
-      const fits = items.every((item, i) => {
-        const center = (start + counts[i] / 2) * width / total;
-        start += counts[i];
-        const half = Math.max(...Array.from(item.children, el => el.getBoundingClientRect().width)) / 2;
-        if (center - half < right || center + half > width) return false;
-        right = center + half + 10;
-        return true;
+      const keys = labels.map((label, i) => {
+        const segment = width * counts[i] / total;
+        const center = start + segment / 2;
+        start += segment;
+        const half = label.getBoundingClientRect().width / 2;
+        return { label, center, segment, half, offset: 0 };
       });
+      for (let i = 1; i < keys.length; i++) {
+        const left = keys[i - 1];
+        const right = keys[i];
+        const overlap = left.center + left.half + gap - (right.center - right.half);
+        if (overlap > 0) {
+          left.offset -= overlap / 2;
+          right.offset += overlap / 2;
+        }
+      }
+      // Use the regular grid if the labels would still collide or cross the edges.
+      let end = -gap;
+      const fits = keys.every(({ center, offset, half, segment }) => {
+        if (Math.abs(offset) + gap / 2 > segment / 2 || center + offset - half < end + gap - 0.01) return false;
+        end = center + offset + half;
+        return end <= width;
+      });
+      keys.forEach(({ label, offset }) => label.style.setProperty("--key-offset", `${offset}px`));
       list.toggleAttribute("data-aligned", fits);
     };
     const observer = new ResizeObserver(fit);
     observer.observe(list);
-    list.querySelectorAll("dt, dd").forEach(el => observer.observe(el));
+    labels.forEach(el => observer.observe(el));
     return () => {
       observer.disconnect();
+      labels.forEach(label => label.style.removeProperty("--key-offset"));
       list.removeAttribute("data-aligned");
     };
   }, [counts, total]);
