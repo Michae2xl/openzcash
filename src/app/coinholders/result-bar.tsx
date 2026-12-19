@@ -56,9 +56,12 @@ export function ResultHeader({ unit, compare, sort, onSort, options = voteOption
   </div>;
 }
 
+// The one share formula. Bar widths, their labels and sorting by share all use it.
+export const shareValue = (count: number, total: number) => 100 * count / total;
+
 export function sharePercent(count: number, total: number) {
   if (!total) return "—";
-  const percent = 100 * count / total;
+  const percent = shareValue(count, total);
   if (count > 0 && percent < 0.1) return "<0.1%";
   if (count < total && percent > 99.9) return ">99.9%";
   return percent.toFixed(1) + "%";
@@ -114,7 +117,7 @@ export function VoteDistribution({ values, options, unit }: { values: number[]; 
         if (!values[i]) return null;
         const percent = sharePercent(values[i], total);
         const style = {
-          width: (100 * values[i] / total) + "%",
+          width: shareValue(values[i], total) + "%",
           "--fraction": values[i] / total,
         } as CSSProperties;
         return <span key={key} className={base["v_" + key]} style={style}>

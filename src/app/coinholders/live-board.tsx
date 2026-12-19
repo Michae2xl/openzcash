@@ -7,7 +7,7 @@ import { IconClose, IconSearch } from "@/components/icons";
 import { Q4_PARTS, Q4_QUESTIONS, q4Anchor, q4ProposalHref, type Q4Question, type Q4LivePart } from "@/lib/coinholder/q4-live";
 import base from "./coinholders.module.css";
 import styles from "./live-voting.module.css";
-import { ResultBar, ResultComparison, ResultHeader, ResultMode, sharePercent, VoteDistribution, voteOptions } from "./result-bar";
+import { ResultBar, ResultComparison, ResultHeader, ResultMode, sharePercent, shareValue, VoteDistribution, voteOptions } from "./result-bar";
 import results from "./result-bar.module.css";
 import { placeVoteLabels } from "./vote-labels";
 
@@ -16,6 +16,9 @@ const format = (value: number) => value.toLocaleString("en-US");
 const sum = (values: number[]) => values.reduce((total, n) => total + n, 0);
 const shareLabel = (n: number) => `${format(n)} ${n === 1 ? "share" : "shares"}`;
 const proposalId = (q: Q4Question) => q.issue === null ? "FPF" : `#${q.issue}`;
+// A proposal with no revealed shares has no percentage and sorts after every real one.
+const optionShare = (counts: number[] | undefined, total: number, key: string) =>
+  counts && total > 0 ? shareValue(counts[voteOptions.findIndex(option => option.key === key)], total) : -1;
 type Props = { parts: Q4LivePart[] };
 
 export function RefreshShares() {
@@ -172,7 +175,9 @@ export function LiveBoard({ parts }: Props) {
   const entries = Q4_QUESTIONS.map(q => {
     const source = parts.find(p => p.part === q.part)!;
     const counts = source.counts?.[q.id];
-    return { q, source, topic: source.details?.[q.id]?.category, volume: counts ? sum(counts) : -1 };
+    const volume = counts ? sum(counts) : -1;
+    return { q, source, topic: source.details?.[q.id]?.category, volume,
+      accepted: optionShare(counts, volume, "approve"), rejected: optionShare(counts, volume, "reject") };
   });
   const categories = [...new Set(entries.flatMap(row => row.topic ? [row.topic] : []))].sort();
   if (category && !categories.includes(category)) categories.push(category);
@@ -180,6 +185,11 @@ export function LiveBoard({ parts }: Props) {
     (!category || topic === category) && (issue ? q.issue === Number(issue)
       : `${q.title} ${q.applicant} ${proposalId(q)} ${topic ?? ""}`.toLowerCase().includes(search)));
   if (sort === "volume") shown.sort((a, b) => b.volume - a.volume);
+  if (sort === "accepted" || sort === "rejected") {
+    // Equal shares fall back to more shares, then the lower proposal number (FPF has none and goes last).
+    const number = (q: Q4Question) => q.issue ?? Number.MAX_SAFE_INTEGER;
+    shown.sort((a, b) => b[sort] - a[sort] || b.volume - a.volume || number(a.q) - number(b.q));
+  }
   if (sort === "name") shown.sort((a, b) => a.q.title.localeCompare(b.q.title, "en"));
   if (sort === "amount") shown.sort((a, b) => b.q.usd - a.q.usd);
   return <>
@@ -207,6 +217,8 @@ export function LiveBoard({ parts }: Props) {
       <label className={results.sort}><span>Sort by</span>
         <select aria-label="Sort by" aria-controls={listId} value={sort} onChange={(event) => setSort(event.target.value)}>
           <option value="volume">Most shares</option>
+          <option value="accepted">Most accepted</option>
+          <option value="rejected">Most rejected</option>
           <option value="amount">Requested amount</option>
           <option value="name">Name</option>
           <option value="ballot">Ballot order</option>

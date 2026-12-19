@@ -144,6 +144,45 @@ describe("Q4 public shares", () => {
     expect(sort.selectedOptions[0].textContent).toBe("Most shares");
   });
 
+  it("ranks by Accept or Reject share, then total shares, then proposal number, in both views with filters", async () => {
+    // Issues: q1 #93, q2 #111, q3 #106, q4 #84, q5 #83, FPF has none. Ballot order is not issue order.
+    const wallets = { category: "Wallets", summary: "Self-custody wallet" };
+    mocks.read.mockResolvedValue([{ ...snapshots[0],
+      counts: { ...snapshots[0].counts, 1: [6, 2, 0, 2], 2: [3, 1, 0, 0], 3: [3, 3, 0, 0], 4: [1, 1, 0, 0], 5: [1, 1, 0, 0], 6: [0, 0, 0, 0] },
+      details: { 1: wallets, 2: wallets, 4: wallets },
+    }, { ...snapshots[1], counts: { ...snapshots[1].counts, 32: [4, 4] } }]);
+    render(await ResultsPage(params()));
+    const sort = screen.getByRole<HTMLSelectElement>("combobox", { name: /sort/i });
+    expect([...sort.options].map(option => option.textContent)).toEqual([
+      "Most shares", "Most accepted", "Most rejected", "Requested amount", "Name", "Ballot order",
+    ]);
+    const ids = () => [...document.querySelectorAll("li[id^='part-']")].map(row => row.id);
+
+    fireEvent.change(sort, { target: { value: "accepted" } });
+    expect(ids().slice(0, 6)).toEqual(["part-1-q2", "part-1-q1", "part-2-q32", "part-1-q3", "part-1-q5", "part-1-q4"]);
+    expect(ids().at(-1)).toBe("part-1-q6");
+    fireEvent.change(sort, { target: { value: "rejected" } });
+    expect(ids().slice(0, 6)).toEqual(["part-2-q32", "part-1-q3", "part-1-q5", "part-1-q4", "part-1-q2", "part-1-q1"]);
+    expect(ids().at(-1)).toBe("part-1-q6");
+
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    expect(ids().slice(0, 4)).toEqual(["part-2-q32", "part-1-q3", "part-1-q5", "part-1-q4"]);
+    fireEvent.change(sort, { target: { value: "accepted" } });
+    expect(ids().slice(0, 2)).toEqual(["part-1-q2", "part-1-q1"]);
+    expect([...document.querySelectorAll(`#part-1-q2 .${results.chip}`)].map(chip => chip.textContent))
+      .toEqual(["75.0%", "25.0%", "0.0%", "0.0%"]);
+
+    fireEvent.change(screen.getByRole("combobox", { name: /category/i }), { target: { value: "Wallets" } });
+    expect(ids()).toEqual(["part-1-q2", "part-1-q1", "part-1-q4"]);
+    fireEvent.change(sort, { target: { value: "rejected" } });
+    expect(ids()).toEqual(["part-1-q4", "part-1-q2", "part-1-q1"]);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "julian" } });
+    expect(ids()).toEqual(["part-1-q2", "part-1-q1"]);
+    fireEvent.change(sort, { target: { value: "accepted" } });
+    fireEvent.click(screen.getByRole("button", { name: "Bars" }));
+    expect(ids()).toEqual(["part-1-q2", "part-1-q1"]);
+  });
+
   it("shows percentages of one proposal's shares, including both reject options and abstentions", async () => {
     mocks.read.mockResolvedValue([{ ...snapshots[0], counts: { ...snapshots[0].counts,
       1: [3, 1, 1, 2], 2: [0, 0, 0, 0], 3: [10000, 1, 0, 0],
