@@ -1,5 +1,38 @@
 [
   {
+    "slug": "tokens-imobiliarios-registro-publico-privacidade",
+    "title": "Tokens imobiliários, registro público e privacidade",
+    "summary": "Miris Bensiman examines how Brazil’s PL 3.024/2026 could expose investors’ holdings in tokenized real estate and how Zcash viewing keys could help protect their privacy.",
+    "received": "2026-12-19",
+    "byline": "Open Zcash Brasil",
+    "portuguese": "real-estate-tokens-privacy.pt",
+    "english": "real-estate-tokens-privacy.en",
+    "englishTitle": "Real estate tokens, public registry and privacy",
+    "original": "/legal/brasil/real-estate-tokens-privacy.en.pdf",
+    "originalLanguage": "en",
+    "reference": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2631311",
+    "referenceLabel": "Câmara dos Deputados · PL 3.024/2026 · Tramitação e inteiro teor",
+    "topics": [
+      "Privacy",
+      "Regulation",
+      "Policy"
+    ],
+    "author": "Miris Bensiman",
+    "watermark": "/legal/brasil/report-watermark.webp",
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "url": "https://br.linkedin.com/in/miris-bensiman-digitalassetslawyer",
+        "icon": "/logos/social/linkedin.svg"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/miris_bensiman/",
+        "icon": "/logos/social/instagram.svg"
+      }
+    ]
+  },
+  {
     "slug": "stablecoins-regulacao-privacidade-camara",
     "title": "Stablecoins, regulação e privacidade",
     "summary": "Miris Bensiman covers the stablecoin debate in Brazil’s Chamber of Deputies and explains how viewing keys let users share transactions with auditors while keeping their financial records private.",

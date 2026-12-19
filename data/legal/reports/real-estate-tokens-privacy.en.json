@@ -1,0 +1,83 @@
+{
+  "title": "Real estate tokens, public registry and privacy: what is at stake in PL 3.024/2026",
+  "pdf": "/legal/brasil/real-estate-tokens-privacy.en.pdf",
+  "sections": [
+    {
+      "heading": "The bill and the vote in the Chamber",
+      "blocks": [
+        "PL 3.024/2026 was introduced in June by Deputy Leur Lomanto Júnior (União-BA). It amends the Public Registries Law, Law No. 6.015/1973, to include Art. 221-A and to regulate what the text calls the digital representation of real estate rights, what the market knows as real estate tokenization.",
+        "In the original version, the scope was broad. Any electronic unit, certificate, code or structure that represented a right in rem or an obligational right over a property would only produce effects after being registered or annotated in the property record. The acts would follow the layout, the technical standards and the interoperability rules defined by the National Operator of the Electronic Real Estate Registry System, the ONR. In other words, the standard we are already used to seeing (and tired of).",
+        "On December 2, the Chamber approved the urgency regime, and the bill went straight to the Plenary, without going through the committees, demonstrating the extent of the urgency to regulate the sector. In the week of the vote, the rapporteur, Deputy Rodrigo de Castro (União-MG), presented a substitute text that adopted two proposals from the National Real Estate Development Forum (FNDI).",
+        "The first change restricted the registration requirement to rights in rem or rights with in rem effect, leaving out obligational rights, such as credits under contracts. The second removed the cap of 0.5% of the transaction value for registry fees and referred their collection to each state's fee schedules. The text also preserves the formalities of Art. 108 of the Civil Code, including the public deed when required, assigns the technical standards to the ONR and to the Notarial College of Brazil, and takes effect on the date of publication, with no adaptation period.",
+        "In the early hours (yes, in the early hours) of December 17, the Plenary approved the base text. The vote, however, did not end: the separate vote (destaque) on the collection of registry fees was interrupted for lack of quorum."
+      ]
+    },
+    {
+      "heading": "What the sector's associations say",
+      "blocks": [
+        "On December 17, with the base text already approved, five entities signed a joint manifesto: ABToken, ABcripto, the Cofeci-Creci System, the Brazilian Real Estate Market Association (ABMI) and Livre Mercado. The request is to postpone the conclusion of the vote until a public hearing is held with the real estate market, technology companies, digital asset entities and regulatory bodies, including the Central Bank, Cade, CNJ and the Ministries of Finance and of Cities.",
+        "The manifesto brings together four concerns.",
+        "The removal of the 0.5% cap, combined with the notarial requirements, may make tokenization more expensive than the traditional transaction.",
+        "The concentration of the definition of technical standards in the ONR and the Notarial College may create a market reserve and barriers for startups and fintechs, and for this reason the entities advocate open and neutral standards.",
+        "There is a lack of clarity about the boundary between registration, the Central Bank and the CVM, since some tokens may be securities.",
+        "Finally, the urgency procedure left out the regulators and a large part of the segments involved.",
+        "On the other side, the FNDI (National Real Estate Development Forum) supports the bill and maintains that digital representation cannot be confused with the transfer of ownership, which continues to depend on the property record. The rapporteur defended the removal of the cap as a way of preserving the states' autonomy over registry fees.",
+        "The cost, the concentration of standards and the lack of debate, however, remain in the approved text. The critical entities themselves acknowledge that tokenization can broaden access to real estate, allow fractionalization and reduce transaction costs. The disagreement is not about the technology, but about who controls its infrastructure."
+      ]
+    },
+    {
+      "heading": "Public registry and the privacy of those who invest",
+      "blocks": [
+        "The public debate was concentrated on cost and competition, but the bill has a consequence that almost no one mentioned: the privacy of those who invest. The Brazilian real estate registry is public by nature. Under Art. 17 of Law No. 6.015/1973, any person may request a certificate of a registration without stating the reason or the interest.",
+        "This rule makes sense for the traditional logic of real estate, in which the property record registers few owners and few transfers over decades. Tokenization changes this scale. Under the approved text, whoever buys a fraction of the property only becomes a co-owner after the title is registered in the property record. In a property divided into thousands of fractions, this means thousands of names and a continuous history of purchases and sales gathered in a document that anyone can consult.",
+        "In practice, the property record ceases to be the portrait of an asset and starts to function as the statement of an investment portfolio. Who invested, how much they hold, when they entered and when they exited are exposed to competitors, scammers and anyone curious. In the securities market, no one would accept that each investor's position in a fund be open for consultation. In tokenized real estate, the bill moves in that direction without the topic having been discussed.",
+        "There is also the issue of data concentration. If the layout, the technical standards and the interoperability are in the hands of the ONR, a single operator starts to receive the information from all the platforms integrated into the Electronic Real Estate Registry System. A database of this size is a single point of failure and a valuable target.",
+        "The General Data Protection Law (LGPD) covers this processing: Art. 23, § 4, gives notarial and registry services the same treatment as legal entities governed by public law, and Art. 6 requires a specific purpose, limitation to the minimum necessary and security measures. The question is whether the technical standards will be born with data minimization. If they are closed, the market will not even have a way to verify.",
+        "The effect on the market may be the opposite of what was intended. Since the substitute text removed obligational rights from the registration requirement, platforms are likely to prefer credit-based structures, such as participation in rents, receivables or quotas in companies, instead of fractions of ownership.",
+        "The investor is then faced with a bad choice: to hold a right in rem, safer, but expensive and exposed, or a credit, more discreet and cheaper, but with a lesser guarantee. A rule that was born to provide legal certainty may end up driving the investor away precisely from the safest form.",
+        "It does not have to be this way. Selective disclosure technologies already exist, such as cryptographic proofs and viewing keys, which allow the registrar, the supervisor and the judge to verify what they need without making each investor's position public.",
+        "Zcash has used this model for years: the shielded transaction protects the data of those who participate, and the viewing key allows it to be opened to those with a legitimate interest. For this reason, the call for open and neutral standards is not just a competition issue. It is also the condition for privacy to be designed from the start, and not patched afterwards."
+      ]
+    },
+    {
+      "heading": "My opinion",
+      "blocks": [
+        "PL 3.024/2026 deals with an important topic and arrives at a time when the market needs rules. The flaw is not in regulating. It is in how the text was built. It advanced under the urgency regime, without a public hearing and without discussion with the tokenization market. It heard the registrars and the construction sector, but left out the companies that operate the technology day to day.",
+        "Those who regulate without knowing closely, with technical command, the operations this market carries out end up producing rules that do not connect with reality. The result harms those who are already building and limits the very technology it was intended to organize. The promise of tokenization is to reduce intermediaries, provide liquidity and make access cheaper. A text that lifts the cap on registry fees and hands the technical standards to those who make their living from registration goes in the opposite direction.",
+        "Registry security is indispensable, and no serious person defends loose tokens, with no link to the property record. Market reserve, however, is something else. Technical standards for an infrastructure that intends to be open need to be defined openly, with the participation of those who develop, those who invest and the regulators.",
+        "And there is an absence that concerns me even more. Neither the bill nor the entities that criticize it have placed data protection at the center of the conversation. The manifesto asks that the Central Bank, Cade, CNJ and ministries be heard, but does not mention the National Data Protection Authority.",
+        "Registry publicity was designed for the whole property, not for an investment portfolio fractionalized among thousands of people. If the public hearing takes place, the privacy of those who invest needs to be on the agenda.",
+        "The technology to reconcile transparency and confidentiality already exists. What is missing is the willingness to design the rule based on it. There is still a pending separate vote and a vote to conclude. There is time to listen to the market and to correct course."
+      ]
+    },
+    {
+      "heading": "References",
+      "blocks": [
+        {
+          "markdown": "[Law No. 6.015/1973, Public Registries Law (Planalto)](https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm)"
+        },
+        {
+          "markdown": "[Law No. 13.709/2018, LGPD (Planalto)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)"
+        },
+        {
+          "markdown": "[Initial text of PL 3.024/2026 (IRIB)](https://www.irib.org.br/pl-dispoe-sobre-o-registro-da-representacao-digital-de-direitos-relativos-a-imoveis-no-srei/)"
+        },
+        {
+          "markdown": "[Technical note from the Cofeci-Creci System](https://www.cofeci.gov.br/post/sistema-cofeci-creci-defende-a-rejei%C3%A7%C3%A3o-integral-do-pl-3-024-2026-que-regulamenta-a-tokeniza%C3%A7%C3%A3o-de)"
+        },
+        {
+          "markdown": "[Substitute text adopts FNDI proposals (CBIC)](https://cbic.org.br/substitutivo-ao-pl-da-tokenizacao-imobiliaria-acolhe-propostas-defendidas-pela-fndi-cbic/)"
+        },
+        {
+          "markdown": "[Real estate tokenization bill enters the agenda surrounded by controversy (Exame)](https://exame.com/future-of-money/projeto-de-lei-de-tokenizacao-imobiliaria-entra-na-pauta-da-camara-cercado-de-polemicas/)"
+        },
+        {
+          "markdown": "[Entities call for more debate on tokenization (Condomínio Interativo)](https://condominiointerativo.com.br/juridico/entidades-pedem-mais-debate-sobre-regras-para-tokenizacao-de-direitos-imobiliarios)"
+        },
+        {
+          "markdown": "[Criticism of the real estate tokens bill (BitNotícias)](https://bitnoticias.com.br/regulacao/cartorios-criticas-pl-tokens-imobiliarios/)"
+        }
+      ]
+    }
+  ]
+}

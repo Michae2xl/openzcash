@@ -1,0 +1,83 @@
+{
+  "title": "Tokens imobiliários, registro público e privacidade: o que está em jogo no PL 3.024/2026",
+  "pdf": "/legal/brasil/real-estate-tokens-privacy.pt.pdf",
+  "sections": [
+    {
+      "heading": "O projeto e a votação na Câmara",
+      "blocks": [
+        "O PL 3.024/2026 foi apresentado em junho pelo deputado Leur Lomanto Júnior (União-BA). Ele altera a Lei de Registros Públicos, a Lei nº 6.015/1973, para incluir o art. 221-A e disciplinar o que o texto chama de representação digital de direitos imobiliários, aquilo que o mercado conhece como tokenização de imóveis.",
+        "Na versão original, o alcance era amplo. Qualquer unidade, certificado, código ou estrutura eletrônica que representasse um direito real ou obrigacional sobre um imóvel só produziria efeitos depois de registrada ou averbada na matrícula. Os atos seguiriam o layout, os padrões técnicos e as regras de interoperabilidade definidos pelo Operador Nacional do Sistema de Registro Eletrônico de Imóveis, o ONR. Ou seja, o padrão com a qual já estamos acostumados a ver (e cansados).",
+        "Em 2 de dezembro, a Câmara aprovou o regime de urgência, e o projeto seguiu direto ao Plenário, sem passar pelas comissões, demonstrando o tamanho da urgência em regular o setor. Na semana da votação, o relator, deputado Rodrigo de Castro (União-MG), apresentou um substitutivo que acolheu duas propostas do Fórum Nacional de Desenvolvimento Imobiliário (FNDI).",
+        "A primeira mudança restringiu a exigência de registro aos direitos reais ou com eficácia real, deixando de fora os direitos obrigacionais, como créditos de contratos. A segunda retirou o teto de 0,5% do valor da operação para os emolumentos e remeteu a cobrança às tabelas de cada estado. O texto também preserva as formalidades do art. 108 do Código Civil, inclusive a escritura pública quando exigida, atribui os padrões técnicos ao ONR e ao Colégio Notarial do Brasil e entra em vigor na data da publicação, sem período de adaptação.",
+        "Na madrugada (sim, na madrugada) de 17 de dezembro, o Plenário aprovou o texto-base. A votação, porém, não terminou: o destaque sobre a cobrança de emolumentos foi interrompido por falta de quórum."
+      ]
+    },
+    {
+      "heading": "O que dizem as associações do setor",
+      "blocks": [
+        "Em 17 de dezembro, já com o texto-base aprovado, cinco entidades assinaram um manifesto conjunto: ABToken, ABcripto, Sistema Cofeci-Creci, Associação Brasileira do Mercado Imobiliário (ABMI) e Livre Mercado. O pedido é adiar a conclusão da votação até a realização de uma audiência pública com o mercado imobiliário, as empresas de tecnologia, as entidades de ativos digitais e os órgãos reguladores, incluindo Banco Central, Cade, CNJ e os ministérios da Fazenda e das Cidades.",
+        "O manifesto reúne quatro preocupações.",
+        "A retirada do teto de 0,5%, somada às exigências notariais, pode tornar a tokenização mais cara que a operação tradicional.",
+        "A concentração da definição dos padrões técnicos no ONR e no Colégio Notarial pode criar reserva de mercado e barreiras para startups e fintechs, e por isso as entidades defendem padrões abertos e neutros.",
+        "Falta clareza sobre a fronteira entre registro, Banco Central e CVM, já que alguns tokens podem ser valores mobiliários.",
+        "Por fim, a tramitação em urgência deixou de fora os reguladores e boa parte dos segmentos envolvidos.",
+        "Do outro lado, o FNDI (Fórum Nacional de Desenvolvimento Imobiliário) apoia o projeto e sustenta que a representação digital não pode ser confundida com a transferência da propriedade, que continua a depender da matrícula. O relator defendeu a retirada do teto como forma de preservar a autonomia dos estados sobre os emolumentos.",
+        "O custo, a concentração dos padrões e a falta de debate, porém, continuam no texto aprovado. As próprias entidades críticas reconhecem que a tokenização pode ampliar o acesso a imóveis, permitir o fracionamento e reduzir custos de transação. A divergência não é sobre a tecnologia, mas sobre quem controla a infraestrutura dela."
+      ]
+    },
+    {
+      "heading": "Registro público e a privacidade de quem investe",
+      "blocks": [
+        "O debate público ficou concentrado em custo e concorrência, mas o projeto tem uma consequência que quase ninguém mencionou: a privacidade de quem investe. O registro de imóveis brasileiro é público por natureza. Pelo art. 17 da Lei nº 6.015/1973, qualquer pessoa pode pedir certidão de um registro sem dizer o motivo ou o interesse.",
+        "Essa regra faz sentido para a lógica tradicional do imóvel, em que a matrícula registra poucos proprietários e poucas transferências ao longo de décadas. A tokenização muda essa escala. Pelo texto aprovado, quem compra uma fração da propriedade só se torna coproprietário depois que o título é registrado na matrícula. Num imóvel dividido em milhares de frações, isso significa milhares de nomes e um histórico contínuo de compras e vendas reunidos num documento que qualquer pessoa pode consultar.",
+        "Na prática, a matrícula deixa de ser o retrato de um bem e passa a funcionar como o extrato de uma carteira de investimentos. Quem investiu, quanto detém, quando entrou e quando saiu ficam expostos a concorrentes, golpistas e qualquer curioso. No mercado de valores mobiliários, ninguém aceitaria que a posição de cada investidor em um fundo ficasse aberta para consulta. No imobiliário tokenizado, o projeto caminha nessa direção sem que o tema tenha sido discutido.",
+        "Há também a questão da concentração dos dados. Se o layout, os padrões técnicos e a interoperabilidade ficam nas mãos do ONR, um único operador passa a receber as informações de todas as plataformas integradas ao Sistema de Registro Eletrônico de Imóveis. Uma base desse tamanho é um ponto único de falha e um alvo valioso.",
+        "A Lei Geral de Proteção de Dados (LGPD) alcança esse tratamento: o art. 23, § 4º, dá aos serviços notariais e de registro o mesmo tratamento das pessoas jurídicas de direito público, e o art. 6º exige finalidade específica, limitação ao mínimo necessário e medidas de segurança. A pergunta é se os padrões técnicos vão nascer com minimização de dados. Se forem fechados, o mercado nem terá como verificar.",
+        "O efeito sobre o mercado pode ser o oposto do pretendido. Como o substitutivo tirou os direitos obrigacionais da exigência de registro, é provável que as plataformas prefiram estruturas baseadas em créditos, como participação em aluguéis, recebíveis ou cotas de sociedades, em vez de frações de propriedade.",
+        "O investidor fica, então, diante de uma escolha ruim: ter um direito real, mais seguro, mas caro e exposto, ou um crédito, mais discreto e barato, mas com garantia menor. Uma regra que nasceu para dar segurança jurídica pode acabar afastando o investidor justamente da forma mais segura.",
+        "Não precisa ser assim. Já existem tecnologias de divulgação seletiva, como provas criptográficas e chaves de visualização, que permitem ao registrador, ao supervisor e ao juiz verificar o que precisam sem tornar pública a posição de cada investidor.",
+        "A Zcash usa esse modelo há anos: a transação blindada protege os dados de quem participa, e a chave de visualização permite abri-la a quem tem legítimo interesse. Por isso, o pedido por padrões abertos e neutros não é só uma pauta de concorrência. É também a condição para que a privacidade seja desenhada desde o início, e não remendada depois."
+      ]
+    },
+    {
+      "heading": "Minha opinião",
+      "blocks": [
+        "O PL 3.024/2026 trata de um tema importante e chega num momento em que o mercado precisa de regras. A falha não está em regular. Está em como o texto foi construído. Ele avançou em regime de urgência, sem audiência pública e sem discussão com o mercado de tokenização. Ouviu os registradores e o setor da construção, mas deixou de fora as empresas que operam a tecnologia no dia a dia.",
+        "Quem regula sem conhecer de perto, com propriedade técnica, as operações que esse mercado realiza acaba produzindo regras que não conversam com a realidade. O resultado prejudica quem já está construindo e limita a própria tecnologia que se pretendia organizar. A promessa da tokenização é reduzir intermediários, dar liquidez e baratear o acesso. Um texto que solta o teto dos emolumentos e entrega os padrões técnicos a quem vive do registro vai no sentido oposto.",
+        "Segurança registral é indispensável, e ninguém sério defende tokens soltos, sem vínculo com a matrícula. Reserva de mercado, porém, é outra coisa. Padrões técnicos de uma infraestrutura que pretende ser aberta precisam ser definidos de forma aberta, com participação de quem desenvolve, de quem investe e dos reguladores.",
+        "E há uma ausência que me preocupa ainda mais. Nem o projeto nem as entidades que o criticam colocaram a proteção de dados no centro da conversa. O manifesto pede que Banco Central, Cade, CNJ e ministérios sejam ouvidos, mas não menciona a Autoridade Nacional de Proteção de Dados.",
+        "A publicidade registral foi pensada para o imóvel inteiro, não para uma carteira de investimentos fracionada em milhares de pessoas. Se a audiência pública acontecer, a privacidade de quem investe precisa estar na pauta.",
+        "A tecnologia para conciliar transparência e confidencialidade já existe. O que falta é disposição para desenhar a regra a partir dela. Ainda há um destaque pendente e uma votação a concluir. Há tempo de ouvir o mercado e de corrigir o rumo."
+      ]
+    },
+    {
+      "heading": "Referências",
+      "blocks": [
+        {
+          "markdown": "[Lei nº 6.015/1973, Lei de Registros Públicos (Planalto)](https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm)"
+        },
+        {
+          "markdown": "[Lei nº 13.709/2018, LGPD (Planalto)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)"
+        },
+        {
+          "markdown": "[Texto inicial do PL 3.024/2026 (IRIB)](https://www.irib.org.br/pl-dispoe-sobre-o-registro-da-representacao-digital-de-direitos-relativos-a-imoveis-no-srei/)"
+        },
+        {
+          "markdown": "[Nota técnica do Sistema Cofeci-Creci](https://www.cofeci.gov.br/post/sistema-cofeci-creci-defende-a-rejei%C3%A7%C3%A3o-integral-do-pl-3-024-2026-que-regulamenta-a-tokeniza%C3%A7%C3%A3o-de)"
+        },
+        {
+          "markdown": "[Substitutivo acolhe propostas do FNDI (CBIC)](https://cbic.org.br/substitutivo-ao-pl-da-tokenizacao-imobiliaria-acolhe-propostas-defendidas-pela-fndi-cbic/)"
+        },
+        {
+          "markdown": "[Projeto de tokenização imobiliária entra na pauta cercado de polêmicas (Exame)](https://exame.com/future-of-money/projeto-de-lei-de-tokenizacao-imobiliaria-entra-na-pauta-da-camara-cercado-de-polemicas/)"
+        },
+        {
+          "markdown": "[Entidades pedem mais debate sobre tokenização (Condomínio Interativo)](https://condominiointerativo.com.br/juridico/entidades-pedem-mais-debate-sobre-regras-para-tokenizacao-de-direitos-imobiliarios)"
+        },
+        {
+          "markdown": "[Críticas ao PL dos tokens imobiliários (BitNotícias)](https://bitnoticias.com.br/regulacao/cartorios-criticas-pl-tokens-imobiliarios/)"
+        }
+      ]
+    }
+  ]
+}
