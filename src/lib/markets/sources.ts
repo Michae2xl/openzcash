@@ -16,7 +16,7 @@ import {
   parseKaminoMetrics,
   LEGACY_SOLANA_ZEC,
   WRAPPED_ASSETS,
-  parseWrappedPools,
+  dexPoolCoverage,
   wrappedUrl,
   aggregateWrappedPools,
   resolveWrappedCoverage,
@@ -30,6 +30,7 @@ import {
 import {
   spotBenchmark,
   groupHolders,
+  mainnetData,
   parseCustodyRegistry,
   parseAddressDetail,
   parseCypherpunk,
@@ -62,7 +63,10 @@ import {
   thorWindowUrl,
 } from "./thorchain";
 
-export const CIPHER = "https://api.mainnet.cipherscan.app";
+const ZECBLOCK = "https://api.zecblock.com/v1";
+async function explorer(path: string, timeoutMs?: number) {
+  return mainnetData(await json(ZECBLOCK + path, undefined, timeoutMs));
+}
 export const NEAR_VOLUME =
   "https://explorer.near-intents.org/?toTokenId=nep141%3Azec.omft.near";
 const PAPRIKA = "https://api.coinpaprika.com/v1";
@@ -106,14 +110,14 @@ const directExchanges = DIRECT_EXCHANGES.map((exchange) => {
   return async () => ({ exchange, feed: await read() });
 });
 const supply = cachedFeed(async () =>
-  parseSupply(await json(`${CIPHER}/api/blockchain-info`)),
+  parseSupply(await explorer("/network/blockchain-info")),
 );
 /** The reconciled node supply on its own, for readers that need pools and height without the whole dashboard. */
 export const chainSupplyFeed = () => supply();
 const holdings = cachedFeed(async () => {
   const [labelRaw, richRaw] = await Promise.all([
-    json(`${CIPHER}/api/labels`),
-    json(`${CIPHER}/api/rich-list?limit=500`),
+    explorer("/labels"),
+    explorer("/addresses/rich-list?limit=500"),
   ]);
   const registry = parseCustodyRegistry(labelRaw, richRaw, PUBLIC_ADDRESS_ATTRIBUTIONS);
   const { labels, balances } = registry;
@@ -128,9 +132,8 @@ const holdings = cachedFeed(async () => {
           balances.set(
             a.address,
             parseAddressDetail(
-              await json(
-                `${CIPHER}/api/address/${a.address}?limit=1`,
-                undefined,
+              await explorer(
+                `/addresses/${a.address}?limit=1`,
                 Math.max(1, deadline - Date.now()),
               ),
               a.address,
@@ -144,7 +147,7 @@ const holdings = cachedFeed(async () => {
   const addresses: AddressBalance[] = labels.map((a) => ({
     ...a,
     zec: balances.get(a.address) ?? null,
-    source: `https://cipherscan.app/address/${a.address}`,
+    source: `https://zecblock.com/address/${a.address}`,
   }));
   return {
     holders: groupHolders(addresses),
@@ -220,16 +223,7 @@ const wrappedFeeds = WRAPPED_ASSETS.map((asset) => ({
     async () => {
       const asOf = iso();
       const reads = await Promise.allSettled([
-        json(wrappedUrl(asset)).then((raw) => {
-          const pools = parseWrappedPools(raw, asset, asOf);
-          // The endpoint returns at most 30 pools; a full page may be truncated.
-          return {
-            pools,
-            partial: Array.isArray(raw) && raw.length >= 30,
-            limited: Array.isArray(raw) && raw.length >= 30,
-            failedSources: 0,
-          };
-        }),
+        json(wrappedUrl(asset)).then(raw => dexPoolCoverage(raw, asset, asOf)),
         ...(["solana", "base", "bsc"].includes(asset.chain)
           ? [
               readGeckoPoolCoverage(
@@ -647,16 +641,16 @@ async function collectMarketDashboard() {
       "Direct ZEC pool execution on NEAR; counted once in spot volume. NEAR Intents routing is a separate layer.",
     ),
     status(
-      "CipherScan supply",
-      `${CIPHER}/api/blockchain-info`,
+      "ZecBlock supply",
+      `${ZECBLOCK}/network/blockchain-info`,
       s,
       "Mainnet node supply reconciled exactly against all value pools, including Ironwood and both lockboxes.",
     ),
     status(
-      "CipherScan addresses",
-      `${CIPHER}/api/labels`,
+      "ZecBlock addresses",
+      `${ZECBLOCK}/labels`,
       h,
-      "Every CipherScan label is retained, including addresses outside the rich list. Sourced public attributions are marked separately and never treated as CipherScan-verified ownership.",
+      "Every mainnet ZecBlock label is retained, including addresses outside the rich list. Sourced public attributions are marked separately and never treated as ZecBlock-verified ownership.",
     ),
     status(
       "Cypherpunk",

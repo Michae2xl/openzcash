@@ -4,6 +4,7 @@ import {
   groupHolders,
   holderIdentity,
   parse21Shares,
+  mainnetData,
   parseAddressDetail,
   parseAddressZec,
   parseCustodyRegistry,
@@ -500,6 +501,23 @@ describe("on-chain denominator and labeled custody", () => {
     expect(groups[0]).toMatchObject({ zec: 10, missing: 1 });
     expect(groups[0].addresses).toHaveLength(2);
     expect(groupHolders([{ ...a, zec: null }])[0].zec).toBeNull();
+  });
+  it("checks the v1 envelope and counts before excluding a tagged testnet label", () => {
+    const tu = "tu1qjmrqq46saqcxh8rup6z2lcrjv5wv8jx7jpy0fzl3mmvu2nwtvz6mg25wujwzgalk5xe9k3qzlm0gdzxv5kz6c7q";
+    const meta = { network: "mainnet" };
+    const known = { address, label: "Exchange", category: "exchange", verified: true };
+    const test = { ...known, address: "t2HifwjUj9uyxr9bknR8LFuQbc98c3vkXtu", label: "FPF (Testnet)" };
+    const data = { count: 2, labels: [known, test] };
+    const rich = { pagination: { offset: 0 }, addresses: [{ address: tu, balanceZat: "397172962287" }] };
+    const registry = parseCustodyRegistry(mainnetData({ data, meta }), mainnetData({ data: rich, meta }));
+    expect(registry.labels).toEqual([known]);
+    expect(registry.balances.get(tu)).toBe(3971.72962287);
+    expect(parseAddressDetail({ address, balanceZat: "120000000" }, address)).toBe(1.2);
+    expect(parseAddressDetail({ address, balanceZat: "120000000", balance: 1.2 }, address)).toBe(1.2);
+    expect(() => mainnetData({ data, meta: { network: "testnet" } })).toThrow();
+    expect(() => parseCustodyRegistry({ ...data, count: 1 }, rich)).toThrow();
+    expect(() => parseCustodyRegistry(data, { ...rich, pagination: { offset: 1 } })).toThrow();
+    expect(() => parseCustodyRegistry({ count: 2, labels: [known, { ...test, label: "Unclear" }] }, rich)).toThrow();
   });
   it("retains new rich-list labels without inventing owners for unlabeled whales", () => {
     const known = {

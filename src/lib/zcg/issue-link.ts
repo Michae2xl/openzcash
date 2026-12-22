@@ -4,7 +4,7 @@
  */
 
 const ISSUE_URL =
-  /github\.com\/ZcashCommunityGrants\/zcashcommunitygrants\/issues\/(\d+)/i;
+  /^https:\/\/github\.com\/ZcashCommunityGrants\/zcashcommunitygrants\/issues\/([1-9]\d*)\/?(?:[?#].*)?$/i;
 
 /** Issue number from a sheet platform link, or null for non-issue links. */
 export function issueNumberFromLink(
@@ -12,5 +12,5 @@ export function issueNumberFromLink(
 ): number | null {
   if (!link) return null;
   const m = link.match(ISSUE_URL);
-  return m ? Number(m[1]) : null;
+  return m && Number.isSafeInteger(Number(m[1])) ? Number(m[1]) : null;
 }

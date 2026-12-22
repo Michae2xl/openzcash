@@ -95,6 +95,58 @@ describe("Q4 revealed shares", () => {
     expect(fetchMock).toHaveBeenCalledTimes(urls.length);
   });
 
+  it("keeps verified days across a missing ballot without bridging the gap or inserting a zero", async () => {
+    const { readQ4Reveals } = await import("./q4-reveals");
+    fetchMock.mockImplementation((url: string) => url.includes("height=186399") && url.includes(Q4_PARTS[1].roundId)
+      ? Response.json({ result: { response: { height: 186400, code: 0, value: summary(1, 3) } } })
+      : archive(url));
+    const live = parts("2026-12-19T01:00:00Z");
+    const partial = await readQ4Reveals(live, true);
+    expect(partial?.days.map(day => day.total)).toEqual([87]);
+    expect(partial?.missingFrom).toBe("2026-12-18T00:00:00.000Z");
+    expect(partial?.proposals.every(p => p.days.length === 1)).toBe(true);
+    expect(await readQ4Reveals(live)).toBeNull();
+    vi.advanceTimersByTime(30_000);
+    fetchMock.mockImplementation((url: string) => archive(url));
+    const complete = await readQ4Reveals(live, true);
+    expect(complete?.days.map(day => day.total)).toEqual([87, 55, 958]);
+    expect(complete?.missingFrom).toBeUndefined();
+  });
+
+  it.each(["exact", "wrong", "missing", "weights"])("requires the mirror to confirm each historical height (%s)", async mode => {
+    const { readQ4Reveals } = await import("./q4-reveals");
+    const pinned: string[] = [];
+    fetchMock.mockImplementation((url: string, { headers }: RequestInit) => {
+      if (url.startsWith(rpc)) return new Response(null, { status: 503 });
+      const key = url.split("/").at(-1)!;
+      if (url.includes("/blocks/")) {
+        const n = key === "latest" ? height + 1000 : Number(key);
+        return Response.json({ block: { header: {
+          height: String(n), chain_id: "zvote-1", time: new Date(midnight + (n - height) * 1000).toISOString(),
+        } } });
+      }
+      const part = Q4_PARTS.find(p => p.roundId === key)!;
+      pinned.push(new Headers(headers).get("x-cosmos-block-height")!);
+      const labels = ["Accept", "Reject - Do Not Support the Proposed Project",
+        "Reject - Would Reconsider in a Future Round at a Lower Amount", "Abstain"];
+      return Response.json({
+        vote_round_id: Buffer.from(part.roundId, "hex").toString("base64"), status: 1, vote_end_time: 1798574400,
+        proposals: part.questions.map(({ id, title, applicant, usd, issue }) => ({
+          id, title: `${title} — ${applicant} — $${usd.toLocaleString("en-US")} USD`,
+          description: issue === null ? "- Category: Program Administration (2027)"
+            : `- GitHub: [Issue ${issue}](https://github.com/Financial-Privacy-Foundation/ZcashCoinholderGrantsProgram/issues/${issue})`,
+          options: (issue === null ? ["Accept", "Reject"] : labels).map((label, index) => ({
+            index, label, ballot_count: index ? 0 : 1, total_value: mode === "weights" ? 3 : 0,
+          })),
+        })),
+      }, { headers: mode === "missing" ? {} : { "x-cosmos-block-height": mode === "wrong" ? "100000" : "99999" } });
+    });
+    const result = await readQ4Reveals(parts("2026-12-18T01:00:00Z"));
+    expect(pinned).toEqual(["99999", "99999"]);
+    if (mode === "exact") expect(result?.days.map(day => day.total)).toEqual([55, 1045]);
+    else expect(result).toBeNull();
+  });
+
   it("caps calls and resumes a cold archive at the next refresh, stopping at the deadline", async () => {
     const { readQ4Reveals } = await import("./q4-reveals");
     const current = parts("2027-01-05T01:00:00Z");
@@ -117,17 +169,20 @@ describe("Q4 revealed shares", () => {
     expect(await readQ4Reveals(parts("2026-12-18T00:05:00Z"))).toBeNull();
   });
 
-  it("limits a stalled provider, backs off and keeps unrelated live counts intact", async () => {
+  it("reserves time for the mirror and backs off if both providers stall", async () => {
     const { readQ4Reveals } = await import("./q4-reveals");
-    fetchMock.mockImplementationOnce((_: string, { signal }: { signal: AbortSignal }) =>
-      new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))));
+    const stall = (_: string, { signal }: { signal: AbortSignal }) =>
+      new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    fetchMock.mockImplementationOnce(stall).mockImplementationOnce(stall);
     const current = parts("2026-12-18T00:05:00Z");
     const pending = readQ4Reveals(current);
     await vi.advanceTimersByTimeAsync(1_500);
     expect(await pending).toBeNull();
-    await vi.advanceTimersByTimeAsync(6_500);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(fetchMock.mock.calls[1][0]).toBe("https://zvote.zfnd.org/cosmos/base/tendermint/v1beta1/blocks/latest");
+    await vi.advanceTimersByTimeAsync(5_500);
     expect(await readQ4Reveals(current)).toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     vi.advanceTimersByTime(30_000);
     expect((await readQ4Reveals(current))?.days).toHaveLength(2);
   });

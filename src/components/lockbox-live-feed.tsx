@@ -1,5 +1,6 @@
 "use client";
 
+import { useLiveZecUsd } from "./use-visible-poll";
 import { useEffect, useRef, useState } from "react";
 import {
   NU7_HEIGHT,
@@ -45,7 +46,7 @@ const zecExact = (zec: number): string =>
  */
 export function LockboxLiveFeed({
   initialHeight,
-  zecUsd,
+  zecUsd: initialZecUsd,
   baselineZec,
   baselineHeight,
 }: {
@@ -55,6 +56,7 @@ export function LockboxLiveFeed({
   baselineZec: number;
   baselineHeight: number;
 }) {
+  const zecUsd = useLiveZecUsd(initialZecUsd);
   const [height, setHeight] = useState(initialHeight);
   const [live, setLive] = useState(initialHeight > 0);
   const [blocks, setBlocks] = useState<BlockRow[]>([]);

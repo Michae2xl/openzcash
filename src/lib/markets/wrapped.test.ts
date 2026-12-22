@@ -3,6 +3,7 @@ import {
   parseKaminoRegistry,
   parseKaminoMetrics,
   WRAPPED_ASSETS,
+  dexPoolCoverage,
   parseWrappedPools,
   aggregateWrappedPools,
   resolveWrappedPools,
@@ -45,6 +46,12 @@ describe("issuer-identified ZEC pools", () => {
       quoteToken: { address: bsc.token.toLowerCase() },
       volume: { h24: 75 },
     };
+    const noVolume = { ...uniswap, volume: {} };
+    expect(dexPoolCoverage([pancake, noVolume], bsc, asOf)).toMatchObject({
+      partial: true, pools: [{ volumeUsd: 150 }],
+    });
+    expect(() => dexPoolCoverage([noVolume], bsc, asOf)).toThrow();
+    expect(() => dexPoolCoverage([pancake, { ...noVolume, chainId: "other" }], bsc, asOf)).toThrow();
     const gecko = parseGeckoPools({
       data: [{
         attributes: { address: "0xbsc1", volume_usd: { h24: "150" } },

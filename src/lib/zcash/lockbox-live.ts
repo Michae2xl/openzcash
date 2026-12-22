@@ -15,7 +15,7 @@ import { getCurrentHeight } from "@/lib/zcash/real/lwd/lwd-client";
 import { lockboxAccruedZat } from "./lockbox";
 
 const LWD_URL = process.env.LWD_URL ?? "zec.rocks:443";
-const TIP_TTL_MS = 60_000;
+const TIP_TTL_MS = 10_000;
 let tipCache = { height: 0, at: 0 };
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -27,7 +27,7 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   ]);
 }
 
-/** Current Zcash chain tip, cached per instance (60s) to spare lightwalletd. */
+/** Current Zcash chain tip, cached per instance (10s) to spare lightwalletd. */
 export async function cachedChainTip(): Promise<number> {
   const now = Date.now();
   if (tipCache.height > 0 && now - tipCache.at < TIP_TTL_MS) {

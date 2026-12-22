@@ -815,7 +815,7 @@ export function EcosystemExplorer({
       <div className={styles.dataNote}>
         <span>
           {isDevelopment
-            ? "Repository-wide totals · excludes forks"
+            ? `${period} days ending ${displayDate(catalog.snapshot.collectedAt)} · Repository-wide totals · excludes forks`
             : "Grant approval ≠ payment or current funding"}
         </span>
         <button onClick={showSources}>

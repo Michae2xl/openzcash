@@ -3,9 +3,7 @@ import { getPaymentSchedule } from "@/lib/zcg/schedule-repo";
 import Link from "next/link";
 import { PageHeader, Stat } from "@/components/ui";
 import { disbursementsSummary } from "@/lib/zcg/disbursements-repo";
-import { listProposals, officeUnderReview } from "@/lib/zcg/proposals-repo";
-import { publicationDay } from "@/lib/zcg/publication-policy";
-import { cached, LEDGER_TTL_MS } from "@/lib/cache/memo";
+import { readPublishedProposals } from "@/lib/zcg/published-proposals";
 import { electionHighlights, getElections } from "@/lib/zcg/governance-repo";
 import { formatUsdCents } from "@/lib/zcg/format";
 import { formatZecCompact } from "@/lib/zcash/units";
@@ -59,20 +57,16 @@ export default async function ZcgPage() {
   // The ZCG overview is the stale-on-load fallback for the mirror: the boot scheduler
   // refreshes every 6h, and a render older than that kicks a re-import too.
   void maybeAutoRefresh();
-  const [s, changes, schedule, proposals, queue, elections] = await Promise.all([
+  const [s, changes, schedule, published, elections] = await Promise.all([
     disbursementsSummary(),
     listChangelog(7, 12, "zcg").catch(() => []),
     // Derived figure; never lets the app's first screen fail.
     getPaymentSchedule().catch(() => null),
     // Same published (D-1) list and cache entry as /zcg/proposals.
-    cached(`listProposals:all:${publicationDay()}`, LEDGER_TTL_MS, () =>
-      listProposals({}),
-    ).catch(() => null),
-    // The published review queue, the same set the 3D office walks.
-    officeUnderReview(100).catch(() => null),
+    readPublishedProposals().catch(() => null),
     getElections().catch(() => []),
   ]);
-  const underReview = queue ? queue.length : null;
+  const underReview = published?.queue.length ?? null;
   const next = schedule?.rows[0] ?? null;
   // Include current-year past estimates; earlier years remain separate history.
   const scheduledCents = schedule ? schedule.totalCents + schedule.currentYearPast.totalCents : 0n;
@@ -82,8 +76,8 @@ export default async function ZcgPage() {
   const primaryCounts: Record<string, string> = {
     "/zcg/grants": `${s.grantCount} approved projects`,
     "/zcg/proposals":
-      proposals && underReview != null
-        ? `${proposals.length} · ${underReview} under review`
+      published && underReview != null
+        ? `${published.rows.length} · ${underReview} under review`
         : "Governance funnel",
     "/zcg/disbursements": `${s.count.toLocaleString("en-US")} ledger rows`,
     "/zcg/recipients": `${s.recipientCount} · by amount received`,

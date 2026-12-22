@@ -280,7 +280,7 @@ export default async function PropostasPage({
           {ghRejected + ghApproved} under-review{" "}
           {ghRejected + ghApproved === 1 ? "entry" : "entries"} from the
           spreadsheet already {ghRejected + ghApproved === 1 ? "has" : "have"} a
-          committee decision on GitHub (issue closed and labelled). They show
+          committee decision on GitHub (published decision label). They show
           the GitHub verdict until the spreadsheet catches up, per the{" "}
           <Link
             href="/zcg/methodology#precedence"

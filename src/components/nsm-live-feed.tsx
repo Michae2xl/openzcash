@@ -1,6 +1,7 @@
 "use client";
 
 import { HEIGHTS } from "@/lib/funding/consensus";
+import { useLiveZecUsd } from "./use-visible-poll";
 import { useEffect, useState } from "react";
 import { IconCoins } from "@/components/icons";
 import { LivePill } from "@/components/live-pill";
@@ -74,13 +75,14 @@ function isSnapshot(value: unknown): value is NsmSnapshot {
  */
 export function NsmLiveFeed({
   initial,
-  zecUsd,
+  zecUsd: initialZecUsd,
 }: {
   /** The reading taken while rendering; null when the feed was unavailable. */
   initial: NsmSnapshot | null;
   /** ZEC/USD used for the valuation; null when no price is available. */
   zecUsd: number | null;
 }) {
+  const zecUsd = useLiveZecUsd(initialZecUsd);
   const [snapshot, setSnapshot] = useState(initial);
   const [blocks, setBlocks] = useState<NsmBlock[]>(initial?.blocks ?? []);
   const [reachable, setReachable] = useState(initial !== null);

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { parse } from "postcss";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -20,6 +22,32 @@ afterEach(() => {
 });
 
 describe("network and voting highlights", () => {
+  it("never stretches or hides either action on a two-link News card, including mobile rules", () => {
+    const news = document.createElement("div");
+    news.innerHTML = at("2026-12-22T00:00:00Z");
+    const results = news.querySelector<HTMLAnchorElement>('a[href="/coinholders/results?round=q4-2026"]')!;
+    const instructions = news.querySelector<HTMLAnchorElement>('a[href="' + Q4_ANNOUNCEMENT + '"]')!;
+    expect(results.textContent).toContain("Live shares");
+    expect(instructions.textContent).toContain("How to vote");
+    expect(results.nextElementSibling).toBe(instructions);
+    // Match the module's source selectors against the rendered DOM even when
+    // the test runner hashes its CSS module names.
+    news.querySelector("section")!.classList.add("news");
+    results.parentElement!.classList.add("links");
+    const css = parse(readFileSync("src/components/governance/highlights.module.css", "utf8"));
+    css.walkRules(rule => {
+      const stretches = rule.nodes.some(node => node.type === "decl" && (
+        (node.prop === "position" && node.value === "absolute") || (node.prop === "font-size" && node.value === "0")
+      ));
+      if (!stretches) return;
+      for (const selector of rule.selectors) {
+        for (const link of [results, instructions]) {
+          expect(link.matches(selector.replace(/::after$/, "")), selector).toBe(false);
+        }
+      }
+    });
+  });
+
   it("keeps the two overlapping deadlines and the SIV voting channel distinct", () => {
     const content = at("2026-12-14T00:00:00Z");
     expect(content).toContain("Mainnet block 3,685,000");

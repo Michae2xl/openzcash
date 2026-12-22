@@ -48,7 +48,7 @@ interface GhIssue {
   pull_request?: unknown;
 }
 
-type ApplicationStore = { fetchedAt: number; inflight: Promise<void> | null };
+type ApplicationStore = { currentReview?: Set<number>; fetchedAt: number; inflight: Promise<void> | null };
 const globalStore = globalThis as typeof globalThis & { __openZcashGrantApplications?: ApplicationStore };
 const store = globalStore.__openZcashGrantApplications ??= { fetchedAt: 0, inflight: null };
 
@@ -151,12 +151,17 @@ async function refreshApplications(): Promise<void> {
     items.map((app) => ({ key: String(app.number), value: app,
       initial: app.status === "review" ? app : null })), { complete: true }));
   store.fetchedAt = now;
+  store.currentReview = new Set(items.filter(a => a.status === "review").map(a => a.number));
 }
 
-/** One under-review proposal, shaped for the 3D office (one zebra each).
- * Built by `officeUnderReview` in proposals-repo, which reconciles this GitHub
- * "review" list against the spreadsheet (the sheet is authoritative for status,
- * so an issue left review-labelled after the sheet decided it is excluded). */
+/** Internal scheduling only. Probe newly closed issues on the same collection
+ * that sees them disappear. Public readers still use the D-1 projections. */
+export async function currentReviewNumbers(): Promise<ReadonlySet<number>> {
+  const published = await getGrantApplications(1000);
+  return store.currentReview ?? new Set(published.filter(a => a.status === "review").map(a => a.number));
+}
+
+/** One published proposal under review in the 3D office. */
 export interface OfficeProposalDTO {
   /** GitHub issue number — a stable id for diffing/keys across refreshes. */
   number: number;

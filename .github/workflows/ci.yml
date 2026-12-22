@@ -60,7 +60,22 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
+      - name: Create isolated portal test databases
+        env:
+          PGPASSWORD: ci
+          DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_snapshot_test
+        run: |
+          for db in openzcash_d1_test openzcash_ecosystem_test openzcash_snapshot_test openzcash_topics_test openzcash_legal_test; do
+            createdb -h 127.0.0.1 -U ci "$db"
+          done
+          npm run db:migrate
       - run: npm test
+        env:
+          ZCG_SNAPSHOT_TEST_DB_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_snapshot_test
+          COINHOLDER_TOPICS_TEST_DB_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_topics_test
+          LEGAL_ARCHIVE_TEST_DB_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_legal_test
+          ZCG_PUBLICATION_TEST_DB_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_d1_test
+          ECOSYSTEM_TEST_DB_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_ecosystem_test
       - run: npm run test:copilot
 
   build:

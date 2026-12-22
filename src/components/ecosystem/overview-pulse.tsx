@@ -16,7 +16,7 @@ export function OverviewPulse({ windows }: { windows: Overview["windows"] }) {
     <div className={styles.panelHeading}><h2 id="code-activity-title">Code activity</h2><div className={styles.periods} role="group" aria-label="Activity window">
       {([7, 30, 90] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)}>{days}d</button>)}
     </div></div>
-    <div className={styles.pulseReading} aria-live="polite"><strong>{window.activeRepositories}</strong><div><b>repositories with commits</b><span>of {window.totalRepositories} non-fork repositories · past {period} days</span></div></div>
+    <div className={styles.pulseReading} aria-live="polite"><strong>{window.activeRepositories}</strong><div><b>repositories with commits</b><span>of {window.totalRepositories} non-fork repositories · {period} days ending {displayDate(window.end)}</span></div></div>
     <div className={styles.activityBar} aria-hidden="true">
       <span className={styles.activeBar} style={{ width: share(window.activeRepositories) }} />
       <span className={styles.quietBar} style={{ width: share(zero) }} />
@@ -27,6 +27,6 @@ export function OverviewPulse({ windows }: { windows: Overview["windows"] }) {
       <li><i className={styles.quietDot}/><b>{zero}</b> no commits observed</li>
       {window.unmeasuredRepositories > 0 && <li><i className={styles.unknownDot}/><b>{window.unmeasuredRepositories}</b> unavailable</li>}
     </ul>
-    <div className={styles.pulseFooter}><span>{displayDate(window.since)} – {displayDate(window.end)}</span><Link href="/development">Inspect repositories <span aria-hidden="true">↗</span></Link></div>
+    <div className={styles.pulseFooter}><span>Default branch · UTC</span><Link href="/development">Inspect repositories <span aria-hidden="true">↗</span></Link></div>
   </section>;
 }

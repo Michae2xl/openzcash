@@ -110,7 +110,7 @@
 .news article:nth-child(3) {
   border-inline-start: 1px solid var(--line);
 }
-.news article:focus-within {
+.news article:not(:has(.links > a + a)):focus-within {
   outline: 2px solid var(--accent);
   outline-offset: -4px;
 }
@@ -120,13 +120,18 @@
   gap: 8px;
   outline: none;
 }
-.news a::after {
+/* Only single-action cards can own the whole hit area. */
+.news article > a::after,
+.news .links > a:only-child::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 .news a span { font-size: 17px; line-height: 1; }
-.news article:hover a { text-decoration: underline; }
+.news article:hover > a, .news article:hover .links > a:only-child { text-decoration: underline; }
+.news .links:has(> a + a) { gap: 4px 18px; }
+.news .links > a:not(:only-child) { min-height: 40px; margin: 0; }
+.news .links > a:not(:only-child):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @container highlights (min-width: 504px) and (max-width: 761px) {
   .news .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .news .feature:first-child:nth-last-child(3) p br { display: none; }
@@ -143,8 +148,11 @@
   .news .tag svg { width: 16px; height: 16px; }
   .news h2 { margin-block: 6px 4px; }
   .news p { margin: 0; line-height: 1.45; }
-  .news a { position: absolute; inset: 0; margin: 0; padding: 0; font-size: 0; line-height: 0; }
-  .news a span {
+  .news article:has(.links > a + a) { padding-inline-end: 16px; }
+  .news .links:has(> a + a) { margin-top: 6px; }
+  .news .links > a:not(:only-child) { min-height: 44px; font-size: var(--type-detail); }
+  .news article > a, .news .links > a:only-child { position: absolute; inset: 0; margin: 0; padding: 0; font-size: 0; line-height: 0; }
+  .news article > a span, .news .links > a:only-child span {
     position: absolute;
     inset-inline-end: 16px;
     top: 50%;

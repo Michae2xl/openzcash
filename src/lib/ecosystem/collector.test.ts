@@ -41,6 +41,16 @@ describe("Daily ecosystem publication", () => {
     expect(await run({ day, at })).toEqual({ ok: false, outcome: "unavailable", day });
     expect(store.complete).toHaveBeenCalledExactlyOnceWith("registry", "lease", "2026-10-16T03:30:01.000Z", null);
   });
+  it("distinguishes a write failure from a source failure without logging raw exceptions", async () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { run, store } = setup();
+      store.complete.mockRejectedValueOnce(new Error("private connection data"));
+      expect((await run({ day, at })).outcome).toBe("unavailable");
+      expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({ stage: "storage", failedSources: 0 });
+      expect(JSON.stringify(log.mock.calls)).not.toContain("private connection data");
+    } finally { log.mockRestore(); }
+  });
   it("does not claim success when its lease has expired or been replaced", async () => {
     const { run, store } = setup(); store.complete.mockResolvedValue({ committed: false });
     expect(await run({ day, at })).toEqual({ ok: false, outcome: "superseded", day });

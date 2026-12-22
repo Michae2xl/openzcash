@@ -74,7 +74,7 @@ export function CoinholderHeatmap({ proposals, history, selectedBallot, onSelect
   }
 
   return <section className="coin-panel coin-heatmap-panel" aria-label="Reveal heatmap" style={{ "--coin-heat-color": `var(--coin-${optionId})` } as CSSProperties}>
-    <header className="coin-series-heading"><div><span className="coin-chart-index">05</span><h2>Reveal heatmap</h2><p>Daily share composition · UTC</p></div></header>
+    <header className="coin-series-heading"><div><span className="coin-chart-index">05</span><h2>Reveal heatmap</h2><p>Daily share composition · UTC{history?.missingFrom && ` · History pending from ${longDate.format(new Date(history.missingFrom))}`}</p></div></header>
     <CoinholderChartHelp chart="heatmap" />
     {!hasHistory ? <div className="coin-heatmap-unavailable"><strong>Reveal history unavailable</strong><p>Daily option counts are needed to show this heatmap.</p></div>
       : !rows.length ? <p className="coin-heatmap-unavailable">Proposal unavailable</p> : <>

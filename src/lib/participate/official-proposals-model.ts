@@ -1,3 +1,4 @@
+import { issueNumberFromLink as officialIssueNumber } from "@/lib/zcg/issue-link";
 import { z } from "zod/v3";
 import type { ProposalTableRow } from "@/app/zcg/proposals/proposals-table";
 
@@ -21,10 +22,7 @@ export type ParticipateProposalOutcome = OfficialProposalListing["outcome"];
 export type OfficialProposalSnapshot = z.infer<typeof officialProposalSnapshotSchema>;
 
 /** Exact issue URLs only. Demo links and similar titles never grant source identity. */
-export function officialIssueNumber(value: string | null | undefined) {
-  const match = value?.match(/^https:\/\/github\.com\/ZcashCommunityGrants\/zcashcommunitygrants\/issues\/([1-9]\d*)\/?(?:[?#].*)?$/i);
-  return match && Number.isSafeInteger(Number(match[1])) ? Number(match[1]) : null;
-}
+export { officialIssueNumber };
 
 /** Adapt the very same reconciled rows; never re-read raw, unpublished sheet verdicts. */
 export function officialProposalListings(rows: readonly ProposalTableRow[]): OfficialProposalListing[] {

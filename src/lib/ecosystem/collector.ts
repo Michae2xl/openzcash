@@ -26,6 +26,8 @@ export function createEcosystemCollector({
   return async ({ day, at }: { day: string; at: string }): Promise<EcosystemCollectionOutcome> => {
     const hash = seed.snapshot.registryHash, leaseId = id();
     let claimed = false;
+    let stage = "claim";
+    let problems: Snapshot["problems"] = [];
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), ECOSYSTEM_COLLECTION_TIMEOUT_MS);
     timer.unref?.();
@@ -35,22 +37,32 @@ export function createEcosystemCollector({
       claimed = true;
       onStart(day);
       // Read after claiming, so competing workers cannot collect against an old baseline.
+      stage = "baseline";
       const stored = await store.read(hash);
       let previous = seed.snapshot;
       if (stored?.snapshot && Date.parse(stored.snapshot.collectedAt) > Date.parse(previous.collectedAt)) {
         validate(stored.snapshot, previous);
         previous = stored.snapshot;
       }
+      stage = "github";
       const result = await collect({ registry: seed.registry, previousSnapshot: previous, request: request(abort.signal), startedAt: at });
+      problems = result.snapshot.problems ?? [];
       abort.signal.throwIfAborted();
+      if (!problems.length) stage = "publication";
       if (result.publicationIssues.length || Date.parse(result.snapshot.collectedAt) <= Date.parse(previous.collectedAt))
         throw new Error("Incomplete or outdated ecosystem collection");
+      stage = "validation";
       validate(result.snapshot, previous);
+      stage = "storage";
       const completed = await store.complete(hash, leaseId, new Date(now()).toISOString(), result.snapshot);
       return completed.committed
         ? { ok: true, outcome: "collected", day, repositories: result.snapshot.repositories.length, collectedAt: result.snapshot.collectedAt }
         : { ok: false, outcome: "superseded", day };
     } catch {
+      console.warn(JSON.stringify({
+        event: "ecosystem.collection", day, stage, timeout: abort.signal.aborted,
+        failedSources: problems.length, examples: problems.slice(0, 5),
+      }));
       if (claimed) {
         try { await store.complete(hash, leaseId, new Date(now()).toISOString(), null); } catch { /* The lease expires after a database outage. */ }
       }
