@@ -6,14 +6,24 @@ import { PROPOSAL_STATUS_LABEL as STATUS_LABEL } from "./status-labels";
 
 /** One presentation policy for Proposals and Participate; inputs already obey D-1. */
 export function reconcileProposalRows(sheetRows: ProposalTableRow[], applications: GrantApplication[], missingIssues: Set<number>, issueDecisions: Map<number, string>, issueAmounts: Map<number, number | null>) {
+  // Approved and paid applications can retain an older review label and
+  // remain open. Only use already published, exact issue identities here.
+  const decisions = new Map(issueDecisions);
+  for (const app of applications) {
+    // A reopened application supersedes a previously published closure.
+    if (app.status === "review") decisions.delete(app.number);
+    if (app.status === "approved" || app.status === "paid") decisions.set(app.number, "approved");
+  }
+  const present = new Set(applications.map(app => app.number));
   const ghApps = applications.filter(app => app.status === "review");
+  const approved = new Map(applications.filter(a => a.status === "approved" || a.status === "paid").map(a => [a.number, a]));
   // A sheet row still marked under review whose GitHub application was
   // DELETED upstream (404) is not a real, verifiable proposal anymore — drop
   // it from the list and the counts (a footnote below keeps this auditable).
   const isRemovedUpstream = (r: ProposalTableRow) => {
     if (r.program !== "zcg" || r.status !== "under_review") return false;
     const n = issueNumberFromLink(r.platformLink);
-    return n != null && missingIssues.has(n);
+    return n != null && !present.has(n) && missingIssues.has(n);
   };
   const listedSheetRows = sheetRows.filter((r) => !isRemovedUpstream(r));
   const removedCount = sheetRows.length - listedSheetRows.length;
@@ -35,14 +45,15 @@ export function reconcileProposalRows(sheetRows: ProposalTableRow[], application
       // sheet row stuck on "under review" (real case: #333 declined upstream).
       const n =
         r.program === "zcg" ? issueNumberFromLink(r.platformLink) : null;
-      const amt = n != null ? issueAmounts.get(n) : undefined;
+      const amt = n != null ? approved.get(n)?.amountUsd ?? issueAmounts.get(n) : undefined;
       const dec =
         n != null && r.status === "under_review"
-          ? issueDecisions.get(n)
+          ? decisions.get(n)
           : undefined;
       return {
         ...r,
         ...(amt != null ? { amountUsd: amt } : {}),
+        ...(dec === "filtered" ? { statusRaw: "Closed - Did Not Follow Process", statusSourceUrl: r.platformLink ?? undefined } : {}),
         ...(dec
           ? {
               status: dec,
@@ -82,7 +93,7 @@ export function reconcileProposalRows(sheetRows: ProposalTableRow[], application
   const ghDecided = enrichedSheet.filter(
     (r) =>
       r.source === "github" &&
-      issueDecisions.get(issueNumberFromLink(r.platformLink) ?? -1),
+      decisions.has(issueNumberFromLink(r.platformLink) ?? -1),
   );
   const ghRejected = ghDecided.filter((r) => r.status === "rejected").length;
   const ghApproved = ghDecided.filter((r) => r.status === "approved").length;

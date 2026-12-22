@@ -5,7 +5,7 @@ import type { CoinholderRevealHistory } from "@/lib/coinholder/analytics/reveals
 import { CoinholderChartHelp } from "@/components/coinholder-analytics/coinholder-chart-help";
 import { CoinholderChartAxes, coinholderAxisIndices, coinholderAxisIntervals, coinholderCountScale, coinholderPlot as plot, coinholderTooltipLeft, useCoinholderInspection } from "@/components/coinholder-analytics/coinholder-chart-axis";
 
-export type RevealSeries = Pick<CoinholderRevealHistory, "days" | "proposals"> & { sha256?: string; complete?: boolean };
+export type RevealSeries = Pick<CoinholderRevealHistory, "days" | "proposals"> & { sha256?: string; complete?: boolean; missingFrom?: string };
 type RevealDay = CoinholderRevealHistory["days"][number];
 type RevealView = "daily" | "cumulative";
 type OptionKey = keyof RevealDay["counts"];
@@ -109,8 +109,8 @@ export function CoinholderRevealsChart({ history, selectedBallot, twoOptions = f
   const last = history?.complete === false ? undefined : days?.at(-1);
   const view = preference ?? (days?.length === 1 ? "daily" : "cumulative");
   return <section className="coin-panel coin-reveal-panel" aria-label="Revealed shares">
-    <header className="coin-series-heading"><div><span className="coin-chart-index">02</span><h2>Revealed shares</h2><p>Daily · UTC</p></div>
-      {last ? <div className="coin-series-metric"><strong>{numbers.format(last.cumulativeTotal)}</strong><span>Total shares</span></div> : null}
+    <header className="coin-series-heading"><div><span className="coin-chart-index">02</span><h2>Revealed shares</h2><p>Daily · UTC{history?.missingFrom && ` · History pending from ${fullDayLabel.format(new Date(history.missingFrom))}`}</p></div>
+      {last ? <div className="coin-series-metric"><strong>{numbers.format(last.cumulativeTotal)}</strong><span>{history?.missingFrom ? "Shares in verified days" : "Total shares"}</span></div> : null}
     </header>
     <CoinholderChartHelp chart="reveals" />
     {last && days ? <>

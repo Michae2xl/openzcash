@@ -18,7 +18,7 @@ async function readShares(open: boolean) {
   const parts: Q4TallyPart[] = open
     ? (await readQ4Live()).map(part => ({ ...part, weights: null }))
     : await readQ4Tally();
-  return { parts, history: await readQ4Reveals(parts) };
+  return { parts, history: await readQ4Reveals(parts, true) };
 }
 
 export async function readQ4Activity(ballot?: number) {

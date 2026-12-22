@@ -89,9 +89,10 @@ npm run typecheck && npm run lint && npm test && npm run test:copilot && npm run
 
 Run the gate on the exact changes being submitted and report any skipped suites.
 `npm test` also runs the ecosystem-sync suite (`scripts/lib/ecosystem-*.test.mjs`).
-The CI test job does not configure a database, so the opt-in PostgreSQL suites
-below are skipped there. They should also be run locally when changing imports,
-publication policy, or persisted snapshots.
+The CI test job runs the ZCG publication and ecosystem snapshot suites in
+separate disposable PostgreSQL databases alongside the Zarvis X research suite.
+Run the relevant suites locally when changing imports, publication policy, or
+persisted snapshots.
 
 Other suites:
 

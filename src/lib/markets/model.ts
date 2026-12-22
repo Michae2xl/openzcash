@@ -338,8 +338,17 @@ export function parseSupply(raw: unknown): Supply {
   };
 }
 
+/** ZecBlock v1 wraps mainnet results in a network-tagged envelope. */
+export function mainnetData(value: unknown) {
+  return z.object({
+    meta: z.object({ network: z.literal("mainnet") }),
+    data: z.record(z.string(), z.unknown()),
+  }).parse(value).data;
+}
+
 export const labelSchema = z.object({
-  address: z.string().regex(/^t[13][a-zA-Z0-9]{33}$/),
+  // The top 500 also includes transparent-only unified addresses (tu1).
+  address: z.string().regex(/^(?:t[13][a-zA-Z0-9]{33}|tu1[02-9ac-hj-np-z]{80,120})$/),
   label: z.string(),
   category: z.string(),
   verified: z.boolean(),
@@ -376,18 +385,28 @@ export function parseCustodyRegistry(
 ) {
   const registry = z
     .object({
-      labels: z.array(labelSchema).min(1),
+      labels: z.array(z.union([
+        labelSchema,
+        // The directory includes a tagged t2 testnet funding stream. Check
+        // the complete source count first, then exclude it from mainnet.
+        z.object({
+          address: z.string().regex(/^t2[a-zA-Z0-9]{33}$/),
+          label: z.string().regex(/\(testnet\)/i),
+        }).transform(() => null),
+      ])).min(1),
       count: z.number().int().positive(),
     })
     .parse(labelRaw);
   if (registry.labels.length !== registry.count)
     throw new Error("Incomplete label registry");
-  const labels = new Map<string, AddressLabel>(registry.labels.map((a) => [a.address, a]));
-  if (labels.size !== registry.count)
+  const mainnet = registry.labels.filter(a => a !== null);
+  const labels = new Map<string, AddressLabel>(mainnet.map((a) => [a.address, a]));
+  if (!labels.size || labels.size !== mainnet.length)
     throw new Error("Duplicate registry address");
   const rich = z
     .object({
-      success: z.literal(true),
+      success: z.literal(true).optional(),
+      pagination: z.object({ offset: z.literal(0) }).optional(),
       addresses: z.array(
         z.object({
           address: labelSchema.shape.address,
@@ -399,6 +418,7 @@ export function parseCustodyRegistry(
         }),
       ),
     })
+    .refine(page => page.success || (page.pagination && page.addresses.length > 0), "Invalid rich-list page")
     .parse(richRaw);
   const balances = new Map<string, number>();
   for (const a of rich.addresses) {
@@ -437,7 +457,7 @@ export function parseCustodyRegistry(
       address,
       zec,
       label: labels.get(address) ?? null,
-      source: `https://cipherscan.app/address/${address}`,
+      source: `https://zecblock.com/address/${address}`,
     }))
     .sort((a, b) => b.zec - a.zec);
   return {
@@ -523,10 +543,12 @@ export function parseAddressZec(raw: unknown): number {
 }
 
 export function parseAddressDetail(raw: unknown, address: string): number {
-  // Unlike rich-list, /api/address/:address returns `balance` in zatoshis.
-  const a = z.object({ address: z.literal(address), balance: zat }).parse(raw);
-  if (a.balance > MAX_SUPPLY * ZAT) throw new Error("Invalid address balance");
-  return a.balance / ZAT;
+  const a = z.object({ address: z.literal(address), balanceZat: zat.optional(), balance: z.unknown().optional() }).parse(raw);
+  // In v1 the display balance may be rounded. Only legacy details use
+  // integer zatoshis in the balance field alone.
+  const balance = a.balanceZat ?? zat.parse(a.balance);
+  if (balance > MAX_SUPPLY * ZAT) throw new Error("Invalid address balance");
+  return balance / ZAT;
 }
 
 export function parseHyperliquid(raw: unknown): {

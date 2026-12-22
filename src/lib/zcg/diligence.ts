@@ -1,6 +1,6 @@
 import "server-only";
 import { ghHeaders } from "./github-headers";
-import { officeUnderReview } from "./proposals-repo";
+import { officeUnderReview } from "./published-proposals";
 
 /**
  * Public-data diligence signals for proposals under review — the feature

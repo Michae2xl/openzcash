@@ -60,7 +60,16 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
+      - name: Create isolated publication and ecosystem databases
+        env:
+          PGPASSWORD: ci
+        run: |
+          createdb -h 127.0.0.1 -U ci openzcash_d1_test
+          createdb -h 127.0.0.1 -U ci openzcash_ecosystem_test
       - run: npm test
+        env:
+          ZCG_PUBLICATION_TEST_DB_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_d1_test
+          ECOSYSTEM_TEST_DB_URL: postgres://ci:ci@127.0.0.1:5432/openzcash_ecosystem_test
       - run: npm run test:copilot
 
   build:

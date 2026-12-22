@@ -58,6 +58,16 @@ export function totalBudgetFromBody(body: string | undefined): number | null {
 
 export type ApplicationStatus = "review" | "approved" | "paid" | "other";
 
+export type IssueDecision = "approved" | "rejected" | "withdrawn" | "filtered";
+
+export function closedIssueDecision(labels: string[]): IssueDecision {
+  const has = (s: string) => labels.some((label) => label.includes(s));
+  if (has("Declined") || has("Rejected")) return "rejected";
+  if (has("Grant Approved") || has("Payment Completed")) return "approved";
+  if (has("Did Not Follow Process")) return "filtered";
+  return "withdrawn";
+}
+
 /** The committee's verdict as the repository labels record it. Only OPEN issues
  * are listed by the importer, so an unlabelled application is still awaiting
  * judgement (e.g. #341, KeepKey, was filed with no labels at all). */

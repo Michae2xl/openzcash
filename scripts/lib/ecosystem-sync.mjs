@@ -9,6 +9,13 @@ export async function collectEcosystem({ registry, previousSnapshot = null, requ
   if (!Number.isFinite(Date.parse(startedAt))) throw new Error("Invalid collection cutoff");
   cached.collectedAt = startedAt;
   const problems = [];
+  function failure(scope, stage, error) {
+    // Scope is always an already public repository name or registry account.
+    // Never propagate the exception text (which can contain credentials).
+    const reason = ["authorization", "rate-limit", "not-found", "upstream", "network", "graphql", "response", "redirect"]
+      .includes(error?.reason) ? error.reason : "unavailable";
+    problems.push({ scope, message: stage + "/" + reason });
+  }
   async function mapLimit(items, parallelism, fn) {
     let next = 0;
     const result = new Array(items.length);
@@ -69,7 +76,7 @@ export async function collectEcosystem({ registry, previousSnapshot = null, requ
     async owner => {
       try { return await collectOwner(owner); }
       catch (error) {
-        problems.push({ scope: owner.login, message: error.message });
+        failure(owner.login, "inventory", error);
         return { login: owner.login, type: "Unknown", complete: false, pages: 0,
           repositoryCount: 0, collectedAt: null, sourceUrl: owner.sourceUrl,
           identitySource: owner.sourceUrl, repositories: [] };
@@ -94,7 +101,18 @@ export async function collectEcosystem({ registry, previousSnapshot = null, requ
     try {
       let repo = cached.repositories[name.toLowerCase()];
       if (!repo || !reuseCache) {
-        repo = publicRepository(await request("repos/" + name));
+        // A reviewed repository may outlive the old URL's GitHub redirect.
+        // Only accept the previous canonical name with the same public ID.
+        const key = name.toLowerCase();
+        const prior = previousSnapshot?.repositories.find(r => r.aliases?.includes(key));
+        try {
+          repo = publicRepository(await request("repos/" + name));
+        } catch (error) {
+          if (error?.reason !== "not-found" || !prior) throw error;
+          const canonical = publicRepository(await request("repos/" + prior.fullName));
+          if (canonical.id !== prior.id) throw new Error("Repository identity changed");
+          repo = canonical;
+        }
         repo.collectedAt = new Date().toISOString();
         cached.repositories[name.toLowerCase()] = repo;
       }
@@ -103,7 +121,7 @@ export async function collectEcosystem({ registry, previousSnapshot = null, requ
       canonicalNames.set(name.toLowerCase(), repo.id);
       canonicalNames.set(repo.fullName.toLowerCase(), repo.id);
     } catch (error) {
-      problems.push({ scope: name, message: error.message });
+      failure(name, "repository", error);
     }
   });
   const repositories = [...byId.values()].sort((a, b) => a.fullName.localeCompare(b.fullName));
@@ -131,7 +149,7 @@ export async function collectEcosystem({ registry, previousSnapshot = null, requ
       const repo = batch[index];
       const item = result.data?.["r" + index];
       if (!item || item.id !== repo.id || item.isPrivate !== false) {
-        problems.push({ scope: repo.fullName, message: "Activity unavailable" });
+        failure(repo.fullName, "identity");
         continue;
       }
       const commits = Object.fromEntries(periods.map(days => [
@@ -167,7 +185,7 @@ export async function collectEcosystem({ registry, previousSnapshot = null, requ
       // One unavailable/renamed repository must not erase other repositories.
       for (const repo of batch) {
         try { await collectActivity([repo]); }
-        catch { problems.push({ scope: repo.fullName, message: "Activity request failed" }); }
+        catch (error) { failure(repo.fullName, "activity", error); }
       }
     }
     report("Activity: " + Math.min(offset + 12, activityTargets.length) + "/" + activityTargets.length);

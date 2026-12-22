@@ -14,6 +14,7 @@ import { MobileTabBar } from "./mobile-tab-bar";
 import { useMediaQuery } from "./use-media-query";
 import { TopBarPlace } from "./top-bar-place";
 import { AppNavigation } from "./app-navigation";
+import { useVisiblePoll } from "./use-visible-poll";
 import { useThemeColor } from "./use-theme-color";
 import { MOBILE_NAV_QUERY } from "@/lib/mobile-tabs";
 import { wrapFocus } from "@/lib/focus-wrap";
@@ -110,16 +111,7 @@ export function AppShell({
   }, []);
 
   // Record counts beside the sidebar items, read after the page paints.
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch("/api/nav-counts", { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : {}))
-      .then((d: Record<string, string>) => setCounts(d ?? {}))
-      .catch(() => {
-        /* counts are a convenience; the navigation works without them */
-      });
-    return () => ctrl.abort();
-  }, []);
+  useVisiblePoll<Record<string, string>>("/api/nav-counts", 300_000, setCounts, true);
 
   // The drawer and the search close on navigation; ⌘K / Ctrl+K toggles the search.
   useEffect(() => {

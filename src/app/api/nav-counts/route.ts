@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cached } from "@/lib/cache/memo";
 import { disbursementsSummary } from "@/lib/zcg/disbursements-repo";
-import { listProposals, officeUnderReview } from "@/lib/zcg/proposals-repo";
+import { readPublishedProposals } from "@/lib/zcg/published-proposals";
 import { publicationDay } from "@/lib/zcg/publication-policy";
 import { getPaymentSchedule } from "@/lib/zcg/schedule-repo";
 import { getMeetings } from "@/lib/zcg/governance-repo";
@@ -27,13 +27,10 @@ const put = (out: Record<string, string>, key: string, n: number | null | undefi
  * in-process for five minutes; the sidebar reads it after the page paints.
  */
 async function compute(): Promise<Record<string, string>> {
-  const [summary, proposals, queue, schedule, meetings, calls, mayaRows] =
+  const [summary, published, schedule, meetings, calls, mayaRows] =
     await Promise.all([
       disbursementsSummary().catch(() => null),
-      cached(`listProposals:all:${publicationDay()}`, TTL_MS, () =>
-        listProposals({}),
-      ).catch(() => null),
-      officeUnderReview(100).catch(() => null),
+      readPublishedProposals().catch(() => null),
       getPaymentSchedule().catch(() => null),
       getMeetings().catch(() => null),
       getArboristCalls().catch(() => null),
@@ -53,8 +50,8 @@ async function compute(): Promise<Record<string, string>> {
   put(out, "/zcg/grants", summary?.grantCount);
   put(out, "/zcg/disbursements", summary?.count);
   put(out, "/zcg/recipients", summary?.recipientCount);
-  put(out, "/zcg/proposals", proposals?.length);
-  put(out, "/zcg/office", queue?.length);
+  put(out, "/zcg/proposals", published?.rows.length);
+  put(out, "/zcg/office", published?.queue.length);
   put(out, "/zcg/schedule", schedule?.rows.length);
   // One position today, the Maya liquidity seed; counted from the ledger's
   // Maya transfers so a second position shows up without a code change.
@@ -69,7 +66,7 @@ async function compute(): Promise<Record<string, string>> {
 }
 
 export async function GET() {
-  const counts = await cached("nav:counts", TTL_MS, compute).catch(
+  const counts = await cached(`nav:counts:${publicationDay()}`, TTL_MS, compute).catch(
     () => ({}) as Record<string, string>,
   );
   return NextResponse.json(counts, {

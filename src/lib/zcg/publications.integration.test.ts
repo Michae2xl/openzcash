@@ -60,10 +60,25 @@ describe.skipIf(!testUrl)("D-1 publication with Postgres", () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
   afterAll(async () => { if (client) await client.end(); });
 
+  it("publishes an open approval with the same queue in Office and Participate at Brasília midnight", async () => {
+    const { getGrantApplications } = await import("./github-applications");
+    const { officeUnderReview, readPublishedProposals } = await import("./published-proposals");
+    await getGrantApplications(100);
+    state.issues[0].labels = [{ name: "Grant Application" }, { name: "Ready For ZCG Review" }, { name: "Grant Approved" }];
+    await getGrantApplications(100, { fresh: true });
+    expect((await readPublishedProposals()).queue.map(p => p.issueNumber)).toEqual([900]);
+    expect((await officeUnderReview()).map(p => p.number)).toEqual([900]);
+    vi.setSystemTime(midnight);
+    expect((await readPublishedProposals()).queue).toEqual([]);
+    expect(await officeUnderReview()).toEqual([]);
+    expect((await readPublishedProposals()).rows[0].status).toBe("approved");
+  });
+
   it("holds an imported verdict and RSS, then releases list, counts, and office together", async () => {
     const { getGrantApplications } = await import("./github-applications");
     const { importProposals } = await import("./import-proposals");
-    const { listProposals, officeUnderReview, proposalsFunnel } = await import("./proposals-repo");
+    const { officeUnderReview } = await import("./published-proposals");
+    const { listProposals, proposalsFunnel } = await import("./proposals-repo");
     const { snapshotForChangelog, recordChangelog } = await import("./changelog");
     const { GET: rss } = await import("@/app/api/feeds/zcg.xml/route");
     await getGrantApplications(100);

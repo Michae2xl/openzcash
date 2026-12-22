@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { useMarketRefresh } from "./use-market-refresh";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -155,7 +155,7 @@ function HolderAddresses({
             <small>
               {a.category === "unknown"
                 ? "No public ownership label"
-                : `${a.label} · ${a.attribution ? "Public attribution" : a.verified ? "CipherScan verified label" : "Unverified label"}`}
+                : `${a.label} · ${a.attribution ? "Public attribution" : a.verified ? "ZecBlock verified label" : "Unverified label"}`}
             </small>
             {a.attribution && (
               <small>
@@ -241,10 +241,7 @@ function leaderboard(venues: Venue[]) {
 }
 
 export function MarketAnalysis({ initial }: { initial: MarketDashboard }) {
-  const [data, setData] = useState(initial);
-  const [refreshing, setRefreshing] = useState(false),
-    [refreshFailed, setRefreshFailed] = useState(false);
-  const request = useRef<AbortController | null>(null);
+  const { data, refresh, refreshing, refreshFailed } = useMarketRefresh(initial);
   const [holderFilter, setHolderFilter] = useState<
     "all" | "whales" | HolderKind
   >("all");
@@ -280,54 +277,6 @@ export function MarketAnalysis({ initial }: { initial: MarketDashboard }) {
       cancelAnimationFrame(frame);
     };
   }, []);
-  const refresh = useCallback(async () => {
-    if (request.current) return;
-    const controller = new AbortController();
-    request.current = controller;
-    setRefreshing(true);
-    const timeout = setTimeout(() => controller.abort(), 45_000);
-    try {
-      const r = await fetch("/api/markets", {
-        signal: controller.signal,
-        cache: "no-store",
-      });
-      if (!r.ok) throw Error();
-      const next: MarketDashboard = await r.json();
-      setData((current) =>
-        Date.parse(next.snapshot.updatedAt) >= Date.parse(current.snapshot.updatedAt)
-          ? next
-          : current,
-      );
-      setRefreshFailed(next.snapshot.refreshFailed);
-    } catch {
-      setRefreshFailed(true);
-    } finally {
-      clearTimeout(timeout);
-      request.current = null;
-      setRefreshing(false);
-    }
-  }, []);
-  useEffect(() => {
-    const due = Date.parse(data.snapshot.refreshAfter);
-    // A page can immediately render the last snapshot while its replacement
-    // is collecting. Join that collection without hiding the existing values.
-    const delay = data.snapshot.refreshing
-      ? 1_000
-      : Math.max(5_000, Math.min(5 * 60_000, due - Date.now()));
-    const update = () => {
-      if (document.visibilityState === "visible") void refresh();
-    };
-    const timer = setTimeout(update, delay);
-    const onVisible = () => {
-      if (Date.now() >= due || data.snapshot.refreshing) update();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [data.snapshot, refresh]);
-  useEffect(() => () => request.current?.abort(), []);
   const m = data.metrics,
     supply = data.supply.data;
   const holders = data.holdings.data?.holders ?? [];
@@ -1238,11 +1187,10 @@ export function MarketAnalysis({ initial }: { initial: MarketDashboard }) {
                 ? holderFilter === "whales"
                   ? `${data.holdings.data.largeAddresses.length} large addresses · top ${data.holdings.data.indexedAddresses} scanned`
                   : `${data.holdings.data.resolved}/${data.holdings.data.labelCount} address balances resolved${data.holdings.data.publicLabelCount ? ` · ${data.holdings.data.publicLabelCount} public attribution` : ""}`
-                : "Registry unavailable"}{" "}
-              · {data.holdings.stale && data.holdings.data ? "Saved · " : ""}
-              {stamp(data.holdings.fetchedAt)}
+                : "Registry unavailable"}
+              {data.holdings.fetchedAt && <> · {data.holdings.stale && "Saved · "}{stamp(data.holdings.fetchedAt)}</>}
             </span>
-            <Out href="https://cipherscan.app/rich-list">CipherScan</Out>
+            <Out href="https://zecblock.com/rich-list">ZecBlock</Out>
           </div>
         </div>
         {holderFilter === "dex" &&
@@ -1341,7 +1289,7 @@ export function MarketAnalysis({ initial }: { initial: MarketDashboard }) {
             <div>
               <h3>Native supply, reconciled</h3>
               <p>
-                All CipherScan value pools must sum exactly in zatoshis,
+                All ZecBlock value pools must sum exactly in zatoshis,
                 including the lockbox. Today’s on-chain supply is the
                 denominator, not the 21 million maximum.
               </p>
@@ -1375,7 +1323,7 @@ export function MarketAnalysis({ initial }: { initial: MarketDashboard }) {
                 All holders combines labeled addresses with issuer disclosures.
                 A fund’s reported holding and its visible addresses appear in one
                 row; they are never added together. Public attributions carry
-                their own source and date and are not CipherScan-verified labels.
+                their own source and date and are not ZecBlock-verified labels.
               </p>
               <p>
                 Funds may use exchange custodians. Wrapped tokens represent

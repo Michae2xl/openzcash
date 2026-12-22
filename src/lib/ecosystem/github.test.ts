@@ -12,6 +12,22 @@ describe("Public ecosystem GitHub transport", () => {
     await request("graphql", "query { viewer { login } }");
     expect(fetcher.mock.calls[2][1]).toMatchObject({ method: "POST", redirect: "manual", cache: "no-store", body: JSON.stringify({ query: "query { viewer { login } }" }) });
   });
+  it("recovers from a gateway error without restarting the whole inventory", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response(null, { status: 502 }))
+      .mockResolvedValueOnce(Response.json({ data: { r0: {} } }));
+    const request = createEcosystemGithubRequest({ token: "test", signal: signal(), fetcher });
+    expect(await request("graphql", "query {}")).toEqual({ data: { r0: {} } });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("stops the rest of a rate-limited run and allows the next collector to try again", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(Response.json({ login: "public" }));
+    const request = createEcosystemGithubRequest({ token: "test", signal: signal(), fetcher });
+    await expect(request("repos/public/wallet")).rejects.toMatchObject({ reason: "rate-limit" });
+    await expect(request("users/public")).rejects.toMatchObject({ reason: "rate-limit" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(await createEcosystemGithubRequest({ token: "test", signal: signal(), fetcher })("users/public")).toEqual({ login: "public" });
+  });
   it("never sends credentials to a redirect on another host", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { location: "https://elsewhere.invalid/" } }));
     await expect(createEcosystemGithubRequest({ token: "secret", signal: signal(), fetcher })("repos/public/wallet")).rejects.toThrow("Public GitHub collection unavailable");

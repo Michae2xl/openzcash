@@ -1,4 +1,4 @@
-import { officeUnderReview } from "@/lib/zcg/proposals-repo";
+import { officeUnderReview } from "@/lib/zcg/published-proposals";
 import { OfficeCanvas } from "./office-canvas";
 import { OfficeEntrance } from "./office-entrance";
 import { officeMembers } from "../current-committee-data";

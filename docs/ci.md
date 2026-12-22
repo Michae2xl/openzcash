@@ -27,14 +27,16 @@ default token.
 | `test` | `npm test` (vitest, node suites, error fallback, ecosystem sync) and `npm run test:copilot` (node + Python unittest for the published skills) | 20 min | Matrix currently pins Node 24.22.1, matching `engines.node` and `.nvmrc` |
 | `build` | `npm run build` | 30 min | Restores `.next/cache` keyed on `package-lock.json`; uses a dummy `DATABASE_URL` that is never connected (no page queries at build time) |
 | `services` | Per-service gate for `services/participate` and `services/private-chat`: typecheck, lint, tests (plus runtime tests for Participate), build | 20 min | Uses each service's own `package-lock.json` cache |
-| `participate-database` | Participate database integrity against a disposable `postgres:16` service container (schema setup, isolated demo test database, full test suite) | 20 min | The only job with a database; the root `test` job has none |
+| `participate-database` | Participate database integrity against a disposable `postgres:16` service container (schema setup, isolated demo test database, full test suite) | 20 min | Uses a separate database service from the portal tests |
+
+The portal tests use disposable PostgreSQL 16 databases for ZCG publication,
+ecosystem snapshot storage and Zarvis X research.
 
 ## What is intentionally not in CI
 
-- The five opt-in PostgreSQL suites of the portal (see
-  [Contributing](../CONTRIBUTING.md#tests)): the CI test job configures no
-  database, so they are skipped there and must run locally when touching
-  imports, publication policy, or persisted snapshots.
+- The remaining optional PostgreSQL suites for ZCG snapshot imports, coinholder
+  topics and legal archive storage run locally when those areas change (see
+  [Contributing](../CONTRIBUTING.md#tests)).
 - Anything that sends messages, transacts, or exercises provider credentials:
   wallet, email-provider and real Nym delivery checks are operator acceptance
   tests.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { closedIssueDecision } from "./github-applications-parse";
 import { reconcileProposalRows } from "./reconcile-proposals";
 import { officialProposalListings } from "@/lib/participate/official-proposals-model";
 import type { GrantApplication } from "./github-applications";
@@ -32,6 +33,23 @@ describe("one published proposal queue", () => {
   });
   it("never turns Coinholder rows or spoofed issue URLs into official ZCG entries", () => {
     expect(officialProposalListings([{ ...sheet(454), program: "coinholder" }, { ...sheet(455), platformLink: `https://example.com/?next=${url(455)}` }])).toEqual([]);
+  });
+  it("applies published approvals and distinguishes process closures from withdrawals", () => {
+    const closure = closedIssueDecision(["📋 Grant Application", "Closed - Did Not Follow Process"]);
+    const result = reconcile([604, 618, 668, 674, 700].map(n => sheet(n)),
+      [{ ...app(604), status: "approved" }, app(700)],
+      new Map([[618, closedIssueDecision(["Payment Completed"])], [668, closure], [674, closure]]));
+    expect(result.rows.map(r => r.status)).toEqual(["approved", "approved", "filtered", "filtered", "under_review"]);
+    expect(officialProposalListings(result.rows).filter(p => p.outcome === "under_review").map(p => p.issueNumber)).toEqual([700]);
+    expect(officialProposalListings(result.rows).find(p => p.issueNumber === 674)).toMatchObject({
+      statusDetail: "Closed - Did Not Follow Process", statusSourceUrl: url(674),
+    });
+    expect(closedIssueDecision([])).toBe("withdrawn");
+  });
+  it("does not apply a stale closure to a published reopening or an unrelated link", () => {
+    const spoof = { ...sheet(2), platformLink: "https://example.org/?u=" + url(2) };
+    const result = reconcile([sheet(1), spoof], [app(1), { ...app(2), status: "paid" }], new Map([[1, "withdrawn"]]), new Set([1]));
+    expect(result.rows.map(row => row.status)).toEqual(["under_review", "under_review"]);
   });
   it("agrees on all under-review identities and requested budgets", () => {
     const result = reconcile([sheet(1), sheet(2, "rejected"), sheet(3)], [app(1), app(2), app(4)], new Map([[3, "approved"]]));

@@ -140,6 +140,13 @@ export function parseWrappedPools(
   asset: WrappedAsset,
   asOf: string,
 ): WrappedPool[] {
+  const coverage = dexPoolCoverage(raw, asset, asOf);
+  if (coverage.missing) throw new Error("Missing pool volume");
+  return coverage.pools;
+}
+
+/** Check the contract even on new pools that have no rolling volume yet. */
+export function dexPoolCoverage(raw: unknown, asset: WrappedAsset, asOf: string) {
   const rows = z
     .array(
       z.object({
@@ -148,7 +155,7 @@ export function parseWrappedPools(
         pairAddress: z.string().min(1),
         baseToken: z.object({ address: z.string() }),
         quoteToken: z.object({ address: z.string() }),
-        volume: z.object({ h24: z.number().finite().nonnegative() }),
+        volume: z.object({ h24: z.number().finite().nonnegative().optional() }),
         liquidity: z
           .object({ usd: z.number().finite().nonnegative().nullish() })
           .nullish(),
@@ -158,6 +165,7 @@ export function parseWrappedPools(
   const normalize = (s: string) =>
     asset.chain === "solana" ? s : s.toLowerCase();
   const pools = new Map<string, WrappedPool>();
+  let missing = false;
   for (const row of rows) {
     if (
       ![row.baseToken.address, row.quoteToken.address].some(
@@ -165,6 +173,10 @@ export function parseWrappedPools(
       )
     )
       throw new Error("Pool does not contain the registered ZEC contract");
+    if (row.volume.h24 === undefined) {
+      missing = true;
+      continue;
+    }
     const id = `${asset.chain}:${normalize(row.pairAddress)}`;
     if (!pools.has(id))
       pools.set(id, {
@@ -178,8 +190,11 @@ export function parseWrappedPools(
         source: wrappedUrl(asset),
       });
   }
-  return [...pools.values()];
+  if (missing && !pools.size) throw new Error("No measured pool volumes");
+  const limited = rows.length >= 30;
+  return { pools: [...pools.values()], partial: limited || missing, limited, missing, failedSources: 0 };
 }
+
 export const dexNames: Record<string, string> = {
   orca: "Orca",
   raydium: "Raydium",

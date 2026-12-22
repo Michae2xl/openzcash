@@ -61,7 +61,7 @@ function questionDetails(description: string, hasIssue: boolean) {
   };
 }
 
-function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights) {
+function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights, historical = false) {
   const body = summary.parse(raw);
   const expectedPhase = readWeights ? body.status === 2 || body.status === 3 : body.status === 1;
   if (!expectedPhase ||
@@ -87,12 +87,20 @@ function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights) {
         proposal.options.some((option, j) => option.index !== j || option.label !== labels[j])) {
       throw new Error("Unexpected Q4 options");
     }
+    if (historical && proposal.options.some(({ total_value: value }) =>
+      value !== undefined && value !== "0" && value !== 0)) throw new Error("Premature historical weight");
     counts[question.id] = proposal.options.map((option) => option.ballot_count);
     const detail = questionDetails(description, issue !== null);
     if (detail.summary || detail.category) details[question.id] = detail;
   }
   const weights = body.status === 3 && readWeights ? readWeights(body.proposals) : null;
   return { counts, weights, details: Object.keys(details).length ? details : undefined };
+}
+
+/** Parse a height-pinned, active ballot using the live reader's identity checks. */
+export function historicalQ4Counts(raw: unknown, part: Part) {
+  const { counts } = readCounts(raw, part, undefined, true);
+  return part.questions.map(question => counts[question.id]);
 }
 
 async function refresh(part: Part, readWeights?: ReadWeights): Promise<Snapshot | null> {

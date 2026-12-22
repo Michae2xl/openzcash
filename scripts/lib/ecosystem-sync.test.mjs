@@ -51,3 +51,35 @@ test("keeps unlisted release evidence from the prior publication", async () => {
   assert.equal(result.snapshot.repositories[0].activity.unlistedReleases[0].tagName, "old");
   assert.equal(result.snapshot.repositories[0].activity.unlistedReleases[0].lastObservedAt, startedAt);
 });
+
+test("follows a retired alias only to the previously verified public repository", async () => {
+  const old = "legacy/wallet";
+  const scope = { ...registry, selectedRepositories: [old] };
+  const { request } = transport();
+  const previousSnapshot = (await collectEcosystem({ registry, request, startedAt })).snapshot;
+  previousSnapshot.repositories[0].aliases = [old];
+  for (const same of [true, false]) {
+    const result = await collectEcosystem({ registry: scope, startedAt, previousSnapshot,
+      request: async (endpoint, query) => {
+        if (endpoint === "repos/" + old) throw Object.assign(new Error("redacted"), { reason: "not-found" });
+        if (!same && endpoint === "repos/public/wallet") return { ...repo, node_id: "different" };
+        return request(endpoint, query);
+      },
+    });
+    if (same) {
+      assert.deepEqual(result.publicationIssues, []);
+      assert.deepEqual(result.snapshot.repositories[0].aliases, [old]);
+    } else assert.ok(result.publicationIssues.length);
+  }
+});
+
+test("records the public scope and failed stage without persisting provider errors", async () => {
+  const { request } = transport();
+  const result = await collectEcosystem({ registry, startedAt, request: async (endpoint, query) => {
+    if (endpoint === "graphql") throw Object.assign(new Error("secret"), { reason: "rate-limit" });
+    return request(endpoint, query);
+  } });
+  assert.deepEqual(result.snapshot.problems, [{ scope: "public/wallet", message: "activity/rate-limit" }]);
+  assert.ok(result.publicationIssues.length);
+  assert.ok(!JSON.stringify(result.snapshot).includes("secret"));
+});

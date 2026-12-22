@@ -6,7 +6,7 @@
  * Not gated by the admin middleware (see ADMIN_APIS). Backed by the same 15-min
  * in-process cache as the page, so polling never hammers GitHub.
  */
-import { officeUnderReview } from "@/lib/zcg/proposals-repo";
+import { officeUnderReview } from "@/lib/zcg/published-proposals";
 
 export const dynamic = "force-dynamic";
 

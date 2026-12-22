@@ -1,7 +1,8 @@
 import "server-only";
 import { cached, LEDGER_TTL_MS } from "@/lib/cache/memo";
 import { listProposals, type ProposalRow } from "./proposals-repo";
-import { getGrantApplications } from "./github-applications";
+import { officialProposalListings } from "@/lib/participate/official-proposals-model";
+import { getGrantApplications, type OfficeProposalDTO } from "./github-applications";
 import { getIssueAmounts, getIssueDecisions, getMissingIssues } from "./issue-amounts";
 import { publicationDay } from "./publication-policy";
 import { PROPOSAL_STATUS_LABEL as STATUS_LABEL } from "./status-labels";
@@ -42,5 +43,22 @@ export async function readPublishedProposals() {
     getIssueDecisions(),
   ]);
   const reconciled = reconcileProposalRows(all.map(toTableRow), applications, missingIssues, issueDecisions, getIssueAmounts());
-  return { all, ...reconciled, ...applyPublishedMinutes(reconciled.rows) };
+  const published = applyPublishedMinutes(reconciled.rows);
+  const queue = officialProposalListings(published.rows).filter(p => p.outcome === "under_review");
+  return { all, ...reconciled, ...published, queue };
+}
+
+/** Use the same published issues as Participate, including records with only
+ * a spreadsheet entry. A missing GitHub bio is not a missing proposal. */
+export async function officeUnderReview(limit = 100): Promise<OfficeProposalDTO[]> {
+  const { queue, applications } = await readPublishedProposals();
+  const byNumber = new Map(applications.map(a => [a.number, a]));
+  return queue.slice(0, limit).map(p => {
+    const app = byNumber.get(p.issueNumber);
+    return {
+      number: p.issueNumber, title: p.title, amount: p.requestedUsd,
+      applicant: app?.applicant ?? "", createdAt: p.submitted,
+      summary: app?.summary ?? null, url: p.url,
+    };
+  });
 }

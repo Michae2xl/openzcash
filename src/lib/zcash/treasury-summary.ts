@@ -60,7 +60,7 @@ export type TreasurySummary = {
   price: string | null;
 };
 
-const TTL_MS = 60_000;
+const TTL_MS = 12_000;
 
 /**
  * How long the bar waits for the node feed before showing the other pools
@@ -203,9 +203,8 @@ async function compute(): Promise<TreasurySummary> {
 
   const height =
     lock?.height ??
-    (op?.blockHeight != null ? Number(op.blockHeight) : null) ??
     nsm?.height ??
-    null;
+    (op?.blockHeight != null ? Number(op.blockHeight) : null);
   // Live market price preferred; fall back to the spreadsheet's recorded price.
   const priceCents =
     liveCents ?? op?.zecusdPriceCents ?? lock?.snap?.zecusdPriceCents ?? null;
