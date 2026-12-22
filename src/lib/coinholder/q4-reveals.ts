@@ -83,22 +83,32 @@ async function fillCutoffs(lastDay: number, live: number[][]) {
   let failedPart: number | undefined;
   const read: Read = async (url, atHeight) => {
     if (--budget < 0) throw new Error("Reveal request budget exhausted");
-    const { signal } = controller;
-    signal.throwIfAborted();
-    const requestHeaders = new Headers({ accept: "application/json" });
-    if (atHeight) requestHeaders.set("x-cosmos-block-height", String(atHeight));
-    const { ok, headers, body } = await fetch(url, {
-      signal, redirect: "error", cache: "no-store", headers: requestHeaders,
-    });
-    // A gateway may ignore a historical request and serve today's counts.
-    if (!ok || (atHeight && headers.get("x-cosmos-block-height") !== String(atHeight))) {
-      void body?.cancel().catch(() => {});
-      throw new Error("Vote-chain archive unavailable");
+    // A slow primary must leave some of the shared deadline for the mirror.
+    controller.signal.throwIfAborted();
+    const attempt = new AbortController();
+    const signal = AbortSignal.any([controller.signal, attempt.signal]);
+    const deadline = url.startsWith(COINHOLDER_REVEALS_RPC + "/")
+      ? setTimeout(() => attempt.abort(), 2_500) : undefined;
+    try {
+      const requestHeaders = new Headers({ accept: "application/json" });
+      if (atHeight) requestHeaders.set("x-cosmos-block-height", String(atHeight));
+      const { ok, headers, body } = await fetch(url, {
+        signal, redirect: "error", cache: "no-store", headers: requestHeaders,
+      });
+      // A gateway may ignore a historical request and serve today's counts.
+      const heights = [headers.get("x-cosmos-block-height"), headers.get("grpc-metadata-x-cosmos-block-height")]
+        .filter(value => value !== null);
+      if (!ok || (atHeight && (!heights.length || heights.some(value => value !== String(atHeight))))) {
+        void body?.cancel().catch(() => {});
+        throw new Error("Vote-chain archive unavailable");
+      }
+      const limit = url.startsWith(mirror + "/cosmos/") ? 16 * 1024 * 1024 : 256 * 1024;
+      const data = await readBoundedJson({ headers, body, signal }, limit, TIMEOUT);
+      if (data && typeof data === "object" && "error" in data) throw new Error("Archive query failed");
+      return data;
+    } finally {
+      clearTimeout(deadline);
     }
-    const limit = url.startsWith(mirror + "/cosmos/") ? 16 * 1024 * 1024 : 256 * 1024;
-    const data = await readBoundedJson({ headers, body, signal }, limit, TIMEOUT);
-    if (data && typeof data === "object" && "error" in data) throw new Error("Archive query failed");
-    return data;
   };
   let useMirror = false;
   const readHeaders: ReadHeaders = async block => {

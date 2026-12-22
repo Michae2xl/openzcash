@@ -169,17 +169,20 @@ describe("Q4 revealed shares", () => {
     expect(await readQ4Reveals(parts("2026-12-18T00:05:00Z"))).toBeNull();
   });
 
-  it("limits a stalled provider, backs off and keeps unrelated live counts intact", async () => {
+  it("reserves time for the mirror and backs off if both providers stall", async () => {
     const { readQ4Reveals } = await import("./q4-reveals");
-    fetchMock.mockImplementationOnce((_: string, { signal }: { signal: AbortSignal }) =>
-      new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))));
+    const stall = (_: string, { signal }: { signal: AbortSignal }) =>
+      new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    fetchMock.mockImplementationOnce(stall).mockImplementationOnce(stall);
     const current = parts("2026-12-18T00:05:00Z");
     const pending = readQ4Reveals(current);
     await vi.advanceTimersByTimeAsync(1_500);
     expect(await pending).toBeNull();
-    await vi.advanceTimersByTimeAsync(6_500);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(fetchMock.mock.calls[1][0]).toBe("https://zvote.zfnd.org/cosmos/base/tendermint/v1beta1/blocks/latest");
+    await vi.advanceTimersByTimeAsync(5_500);
     expect(await readQ4Reveals(current)).toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     vi.advanceTimersByTime(30_000);
     expect((await readQ4Reveals(current))?.days).toHaveLength(2);
   });

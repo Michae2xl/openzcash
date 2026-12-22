@@ -29,14 +29,14 @@ default token.
 | `services` | Per-service gate for `services/participate` and `services/private-chat`: typecheck, lint, tests (plus runtime tests for Participate), build | 20 min | Uses each service's own `package-lock.json` cache |
 | `participate-database` | Participate database integrity against a disposable `postgres:16` service container (schema setup, isolated demo test database, full test suite) | 20 min | Uses a separate database service from the portal tests |
 
-The portal tests use disposable PostgreSQL 16 databases for ZCG publication,
-ecosystem snapshot storage and Zarvis X research.
+The portal tests use separate disposable PostgreSQL 16 databases for ZCG
+publication, treasury imports, ecosystem snapshots, coinholder topics, legal
+archive storage and Zarvis X research. The workflow migrates the treasury
+import database before the suite creates its temporary tables. See
+[Contributing](../CONTRIBUTING.md#tests) for local database requirements.
 
 ## What is intentionally not in CI
 
-- The remaining optional PostgreSQL suites for ZCG snapshot imports, coinholder
-  topics and legal archive storage run locally when those areas change (see
-  [Contributing](../CONTRIBUTING.md#tests)).
 - Anything that sends messages, transacts, or exercises provider credentials:
   wallet, email-provider and real Nym delivery checks are operator acceptance
   tests.
