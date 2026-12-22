@@ -1,4 +1,4 @@
-.page { --treasury-incoming: #31775d; max-width: 1080px; margin: 0 auto; color: var(--ink); padding: 10px 0 20px; }
+.page { --treasury-incoming: #31775d; container: treasury / inline-size; color: var(--ink); padding: 10px 0 20px; }
 :global(.rd-shell[data-theme="dark"]) .page { --treasury-incoming: #8bc6ad; }
 .page :is(a, button, summary, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 4px; }
 .page h2 { font-size: var(--type-body); font-weight: 600; line-height: 1.45; letter-spacing: -.015em; }
@@ -11,18 +11,35 @@
 .ledgerHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .ledgerHead h2 { font-size: var(--type-control); }
 .status { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--muted); font-size: var(--type-caption); }
-.status::before { content: ""; width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--muted); }
-.status[data-status="synced"] { color: var(--treasury-incoming); }
-.status[data-status="synced"]::before { background: var(--treasury-incoming); }
+.status:not([data-status="synced"])::before { content: ""; width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: currentColor; }
+.status[data-status="synced"] { font-weight: 550; color: var(--treasury-incoming); }
+.status svg { width: 18px; height: 18px; padding: 3px; stroke-width: 2.8; border-radius: 50%; background: color-mix(in srgb, currentColor 12%, transparent); }
 .status:is([data-status="stale"], [data-status="error"]) { color: var(--accent-ink); }
-.balanceHero { display: flex; align-items: center; justify-content: space-between; gap: 8px; container-type: inline-size; --vault-space: 132px; --balance-max: 52px; }
-.balanceHero .balance { min-width: 0; flex: 1; }
-.vault { --vault-line: color-mix(in srgb, var(--ink) 28%, var(--surface)); flex: 0 0 124px; width: 124px; height: 140px; color: var(--ink); }
-.balance { margin: 32px 0 22px; }
+.balanceHero {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 16px;
+  --vault-size: clamp(72px, 27cqi, 160px);
+}
+.vault { flex: none; width: var(--vault-size); height: auto; }
+.balance { flex: 1; min-width: 0; margin: 16px 0; }
 .balance dt { font-size: var(--type-detail); color: var(--muted); }
-.balance dd { display: flex; align-items: baseline; gap: 12px; font-size: 64px; line-height: 1.3; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-top: 4px; }
-/* The balance stays on one line: the width beside the vault divided by its character count, at about .58em per tabular figure. */
-.balanceHero .balance dd { flex-wrap: wrap; gap: 0 8px; white-space: nowrap; font-size: clamp(20px, calc((100cqi - var(--vault-space)) / (var(--balance-chars, 10) * .58)), var(--balance-max)); }
+/* Reserve space for the safe, both gaps and the unit before fitting the tabular figures. */
+.balance dd {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 4px;
+  white-space: nowrap;
+  font-size: clamp(16px, calc((100cqi - var(--vault-size) - 50px) / (var(--balance-chars, 10) * .58)), 56px);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
 .syncDetails { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; padding-top: 12px; color: var(--muted); font-size: var(--type-label); font-variant-numeric: tabular-nums; }
 .syncSource { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 16px; color: var(--muted); font-size: var(--type-label); line-height: 1.7; }
 .syncSource summary { cursor: pointer; padding: 8px 0; }
@@ -35,7 +52,7 @@
 .directionIcon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); }
 .directionIcon[data-direction="incoming"] { color: var(--treasury-incoming); background: color-mix(in srgb, var(--treasury-incoming) 10%, var(--surface)); }
 .directionIcon svg { width: 17px; height: 17px; }
-.flows dd { display: flex; align-items: baseline; gap: 8px; font-size: 23px; margin-top: 7px; font-variant-numeric: tabular-nums; }
+.flows dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 23px; margin-top: 7px; font-variant-numeric: tabular-nums; }
 .flows dd > span:last-child { font-size: var(--type-caption); color: var(--muted); }
 .transactions { padding-top: 24px; }
 .transactionsHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
@@ -157,7 +174,7 @@
 .textLink { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--type-detail); color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
 .textLink:hover { color: var(--ink); text-decoration-color: var(--accent); }
 .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; }
-.letterPage { max-width: 1000px; }
+.letterPage { max-width: 1000px; margin-inline: auto; }
 /* The letter reads as a sheet of paper: a gold top edge and a second sheet showing below. The title and the signature use the serif shared with the Ceremony pages; the text stays in the portal face. */
 .letter { position: relative; max-width: 760px; margin: 12px auto 30px; padding: 60px 72px; background: var(--surface); border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); border-radius: 3px; }
 .letter::after { content: ""; position: absolute; right: 12px; bottom: -7px; left: 12px; height: 6px; border: 1px solid var(--line-strong); border-top: 0; border-radius: 0 0 3px 3px; background: var(--surface); }
@@ -178,7 +195,7 @@
 .references h2 { flex-basis: 100%; font-size: var(--type-control); margin: 0; }
 .references a { color: var(--muted); font-size: var(--type-detail); text-decoration: underline; text-underline-offset: 4px; padding: 10px 0; }
 
-@media (max-width: 1050px) {
+@container treasury (max-width: 1040px) {
   .header { flex-wrap: wrap; gap: 12px; }
   .dashboard { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .ledger { padding: 24px; }
@@ -186,18 +203,25 @@
   .support { padding-right: 20px; padding-left: 20px; }
   .joinActions { gap: 8px 14px; }
 }
+@container treasury (max-width: 800px) {
+  .dashboard { grid-template-columns: minmax(0, 1fr); }
+}
+@container treasury (max-width: 420px) {
+  .ledger { padding: 18px 16px; }
+  .flows dd { font-size: clamp(16px, 5.3cqi, 21px); gap: 0 4px; }
+  .flows > div + div { padding-left: 12px; }
+  .balance .currency { font-size: var(--type-detail); }
+  .transactionsHead { gap: 10px; }
+  .transactionFilters { width: 100%; }
+  .transactionFilters button { flex: 1; padding-inline: 4px; }
+}
 @media (max-width: 640px) {
   .page { padding-top: 0; }
   .header { margin-bottom: 18px; }
   .header h1 { font-size: 30px; }
   .header p { font-size: var(--type-control); }
-  .dashboard { grid-template-columns: minmax(0, 1fr); }
-  .ledger { padding: 22px; }
   .ledgerHead { gap: 12px; }
-  .balance { margin: 26px 0 16px; }
-  .balance dd { font-size: 56px; }
-  .vault { flex-basis: 98px; width: 98px; height: 126px; }
-  .balanceHero { --vault-space: 106px; --balance-max: 38px; }
+  .balance { margin: 10px 0; }
   .flows { padding: 16px 0; }
   .transactions { padding-top: 20px; }
   .transactionFilters button { min-height: 40px; }
