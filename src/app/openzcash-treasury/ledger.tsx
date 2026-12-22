@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { IconCheck } from "@/components/icons";
 import { treasuryCopy } from "@/lib/openzcash-treasury/content";
 import { treasuryFeedSchema, type TreasuryFeed } from "@/lib/openzcash-treasury/ledger";
 import { zatoshisToZecString } from "@/lib/zcash/units";
@@ -40,7 +41,10 @@ export function TreasuryLedger({ initialFeed }: { initialFeed: TreasuryFeed }) {
   return <section className={styles.ledger} aria-labelledby="treasury-overview">
     <div className={styles.ledgerHead}>
       <h2 id="treasury-overview">{t.overview}</h2>
-      <span className={styles.status} data-status={feed.status} role="status">{status}</span>
+      <span className={styles.status} data-status={feed.status} role="status">
+        {feed.status === "synced" && <IconCheck />}
+        {status}
+      </span>
     </div>
     <div className={styles.balanceHero}>
       <dl className={styles.balance}><dt>{t.balance}</dt><dd style={{ "--balance-chars": balanceChars } as CSSProperties}>{number(snapshot?.balanceZatoshis)}<span className={styles.currency}>ZEC</span></dd></dl>

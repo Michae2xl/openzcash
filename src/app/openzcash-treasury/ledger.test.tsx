@@ -12,10 +12,10 @@ it("retains verified data through an unresolved refresh and marks failures witho
   let reject!: (reason: Error) => void;
   vi.stubGlobal("fetch", vi.fn(() => new Promise((_resolve, fail) => { reject = fail; })));
   render(<TreasuryLedger initialFeed={{ status: "synced", snapshot }} />);
-  expect(screen.getByText("Synced")).toBeTruthy();
+  expect(screen.getByText("Synced").querySelector('svg[aria-hidden="true"]')).toBeTruthy();
   expect(screen.getByText("For the community", { selector: "p" })).toBeTruthy();
   await act(async () => { reject(new Error("offline")); });
-  expect(screen.getByText("Update unavailable")).toBeTruthy();
+  expect(screen.getByText("Update unavailable").querySelector("svg")).toBeNull();
   expect(screen.getAllByText("1.00000001")).toHaveLength(2);
   expect(screen.getByText("For the community", { selector: "p" })).toBeTruthy();
 });
