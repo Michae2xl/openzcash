@@ -9,6 +9,7 @@ import { IconNews, IconUsers } from "@/components/icons";
 import { ZcapTable } from "@/components/zcap-table";
 import { getZcapMembers, ZCAP_SHEET_URL } from "@/lib/zcap/members";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { isUpcoming, nextUpcoming } from "@/lib/zf/zcon";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
@@ -119,7 +120,8 @@ type Zcon = {
   location: string;
   url: string;
   theme?: string;
-  upcoming?: boolean;
+  /** Last day, as an ISO day, month or year: past or upcoming is computed from it. */
+  ends: string;
 };
 
 // The Zcon conference series, organized by the Zcash Foundation. Newest first.
@@ -127,19 +129,21 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon7",
     when: "Oct 27–29, 2026",
+    ends: "2026-10-29",
     location: "Cancún, Mexico",
     url: "https://zfnd.org/zcon7/",
-    upcoming: true,
   },
   {
     name: "Zcon VI",
     when: "Mar 4–7, 2025",
+    ends: "2025-03-07",
     location: "Virtual",
     url: "https://zfnd.org/zconvi/",
   },
   {
     name: "Zcon V",
     when: "Mar 6–10, 2024",
+    ends: "2024-03-10",
     location: "Virtual",
     theme: "Zcash: Unified",
     url: "https://zfnd.org/zconv/",
@@ -147,6 +151,7 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon IV",
     when: "Jul 30–Aug 1, 2023",
+    ends: "2023-08-01",
     location: "Barcelona, Spain",
     theme: "The Future Has Not Been Written",
     url: "https://zfnd.org/zcon4/",
@@ -154,6 +159,7 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon3",
     when: "Aug 7–9, 2022",
+    ends: "2022-08-09",
     location: "Las Vegas, USA",
     theme: "Code Alone Doesn't Cut It",
     url: "https://zfnd.org/zcon3-3/",
@@ -161,22 +167,36 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon2Lite",
     when: "2021",
+    ends: "2021",
     location: "Virtual",
     url: "https://zfnd.org/zcon/",
   },
   {
     name: "Zcon1",
-    when: "Jun 22-24, 2019",
+    when: "Jun 22–24, 2019",
+    ends: "2019-06-24",
     location: "Split, Croatia",
     url: "https://zfnd.org/zcon/",
   },
   {
     name: "Zcon0",
     when: "Jun 26–28, 2018",
+    ends: "2018-06-28",
     location: "Montréal, Canada",
     url: "https://zfnd.org/zcon0/",
   },
 ];
+
+/** "next · Zcon7 · Cancún" while a Zcon is ahead; nothing once it has ended. */
+function NextZconBadge() {
+  const next = nextUpcoming(ZCONS);
+  if (!next) return null;
+  return (
+    <Badge tone="amber">
+      next · {next.name} · {next.location.split(",")[0]}
+    </Badge>
+  );
+}
 
 async function LiveUpdates() {
   const updates = await getFoundationUpdates(24);
@@ -278,7 +298,7 @@ export default async function ZfPage() {
 
         <h2 className="mb-3 mt-8 flex items-center gap-2 text-sm font-semibold text-stone-700">
           Zcon conferences
-          <Badge tone="amber">next · Zcon7 · Cancún</Badge>
+          <NextZconBadge />
         </h2>
 
         <Card className="space-y-1 p-2">
@@ -289,7 +309,7 @@ export default async function ZfPage() {
               target="_blank"
               rel="noreferrer"
               className={`flex items-center gap-3 rounded-lg px-3 py-3 transition hover:bg-stone-100 ${
-                z.upcoming
+                isUpcoming(z.ends)
                   ? "bg-amber-500/[0.07] ring-1 ring-inset ring-amber-500/25"
                   : ""
               }`}
@@ -300,7 +320,7 @@ export default async function ZfPage() {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium text-stone-900">
                   {z.name}
-                  {z.upcoming ? <Badge tone="amber">Upcoming</Badge> : null}
+                  {isUpcoming(z.ends) ? <Badge tone="amber">Upcoming</Badge> : null}
                 </p>
                 <p className="truncate text-xs text-stone-600">
                   {z.location}
