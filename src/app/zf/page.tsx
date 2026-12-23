@@ -2,6 +2,7 @@ import {
 } from "@/components/workspace";
 import { Suspense } from "react";
 import { OrgUpdates } from "@/components/org-updates";
+import { ZfDocuments } from "@/components/zf-documents";
 import { getFoundationUpdates } from "@/lib/org-updates/forum";
 import { Badge, Card } from "@/components/ui";
 import { OrgHeader } from "@/components/org-header";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
   title: "Zcash Foundation · OpenZcash",
   description:
-    "Live engineering updates, Zebra releases and announcements from the Foundation forum, plus every quarterly transparency report and the Zcon conference series.",
+    "Live updates and Zebra releases from the Foundation forum, plus its quarterly reports, Form 990, audited statements, governing documents and the Zcon conference series.",
   path: "/zf",
 });
 
@@ -343,6 +344,8 @@ export default async function ZfPage() {
             </p>
           </Card>
         )}
+
+        <ZfDocuments />
       </>
     </>
   );
