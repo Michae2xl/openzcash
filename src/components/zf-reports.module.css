@@ -1,0 +1,124 @@
+/* Zcash Foundation transparency reports (/zf). A sentence title and a lede at
+   reading size; a zebra-striped table with no rule between rows, the links
+   set to the right. Rules come back where backgrounds go (print, forced
+   colors). */
+.section {
+  margin: 32px 0 0;
+}
+.section h2 {
+  font-size: var(--type-heading);
+  font-weight: 650;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+.lede {
+  max-width: 68ch;
+  margin: 6px 0 16px;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.wrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  max-width: 760px;
+  border-collapse: collapse;
+  font-size: var(--type-detail);
+}
+.table thead th {
+  padding: 0 12px 8px;
+  background: transparent;
+  text-align: left;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+  border-bottom: 1px solid var(--ink);
+}
+.table tbody th,
+.table tbody td {
+  padding: 10px 12px;
+  background: transparent;
+  text-align: left;
+  vertical-align: baseline;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.table tbody th {
+  font-size: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table tbody th.title {
+  font-weight: 400;
+  white-space: normal;
+}
+.table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.table .r {
+  text-align: right;
+}
+.latest th,
+.latest td {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.dim {
+  color: var(--muted);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.links {
+  white-space: nowrap;
+}
+.links a + a {
+  margin-left: 16px;
+}
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration-color: var(--accent);
+}
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.subhead {
+  margin: 28px 0 8px;
+  font-size: var(--type-body);
+  font-weight: 650;
+  color: var(--ink);
+}
+.source {
+  margin-top: 12px;
+  font-size: var(--type-caption);
+  color: var(--muted);
+}
+.source a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (forced-colors: active), print {
+  .table tbody tr {
+    border-bottom: 1px solid CanvasText;
+  }
+}
+@media (max-width: 639px) {
+  .table thead th,
+  .table tbody th,
+  .table tbody td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .links a + a {
+    margin-left: 10px;
+  }
+}
