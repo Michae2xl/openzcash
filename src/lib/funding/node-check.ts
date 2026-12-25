@@ -2,18 +2,21 @@ import "server-only";
 import { z } from "zod";
 
 /**
- * Chain value pools as a node reports them, read from CipherScan's public
+ * Chain value pools as a node reports them, read from ZecBlock's public
  * Zebra-backed API and cached briefly. Used to show the consensus rules
  * reproducing a live balance, and the pool sizes around Ironwood.
  */
-const SOURCE = "https://api.mainnet.cipherscan.app/api/blockchain-info";
+const API = "https://api.zecblock.com/v1";
+const SOURCE = `${API}/network/blockchain-info`;
 const TTL_MS = 5 * 60_000;
 
 const schema = z.object({
-  blocks: z.number().int().positive(),
-  valuePools: z.array(
-    z.object({ id: z.string(), chainValueZat: z.number().int().nonnegative() }),
-  ),
+  data: z.object({
+    blocks: z.number().int().positive(),
+    valuePools: z.array(
+      z.object({ id: z.string(), chainValueZat: z.number().int().nonnegative() }),
+    ),
+  }),
 });
 
 export type NodePools = {
@@ -36,7 +39,7 @@ export async function nodeValuePools(): Promise<NodePools | null> {
     cache: "no-store",
   });
   if (!res.ok) return cache?.value ?? null;
-  const info = schema.parse(await res.json());
+  const info = schema.parse(await res.json()).data;
   const value = {
     height: info.blocks,
     pools: Object.fromEntries(
@@ -57,27 +60,29 @@ export async function nodeLockboxPool(): Promise<NodeLockbox | null> {
 }
 
 const addressSchema = z.object({
-  address: z.string(),
-  balance: z.number().int().nonnegative(),
-  txCount: z.number().int().nonnegative(),
+  data: z.object({
+    address: z.string(),
+    balanceZat: z.string().regex(/^(0|[1-9]\d{0,15})$/).transform(Number),
+    txCount: z.number().int().nonnegative(),
+  }),
 });
 const addressCache = new Map<string, { value: AddressBalance; at: number }>();
 
 export type AddressBalance = { address: string; zat: number; txCount: number; source: string };
 
-/** A transparent address balance from CipherScan's public API, cached briefly. */
+/** A transparent address balance from ZecBlock's public API, cached briefly. */
 export async function addressBalance(address: string): Promise<AddressBalance | null> {
   const hit = addressCache.get(address);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-  const url = `https://api.mainnet.cipherscan.app/api/address/${address}?limit=1`;
+  const url = `${API}/addresses/${address}?limit=1`;
   const res = await fetch(url, {
     headers: { accept: "application/json", "User-Agent": "OpenZcash/1.0 (+https://openzcash.org)" },
     signal: AbortSignal.timeout(5_000),
     cache: "no-store",
   });
   if (!res.ok) return hit?.value ?? null;
-  const a = addressSchema.parse(await res.json());
-  const value = { address: a.address, zat: a.balance, txCount: a.txCount, source: `https://cipherscan.app/address/${address}` };
+  const a = addressSchema.parse(await res.json()).data;
+  const value = { address: a.address, zat: a.balanceZat, txCount: a.txCount, source: `https://zecblock.com/address/${address}` };
   addressCache.set(address, { value, at: Date.now() });
   return value;
 }
