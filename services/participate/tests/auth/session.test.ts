@@ -22,6 +22,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { readSession } from "@/lib/auth/session";
+import { generateReplacementInviteToken, inviteSessionKey } from "@/lib/domain/invites";
 import {
   createSessionToken,
   verifySessionToken
@@ -108,6 +109,7 @@ describe("session helpers", () => {
       pollId: "poll_1",
       nick: "michae2xl",
       status: "ACTIVE",
+      inviteToken: "0f".repeat(24),
       poll: { communityId: "community_a" },
       expiresAt: new Date("2099-04-22T22:56:36.000Z")
     });
@@ -155,6 +157,49 @@ describe("session helpers", () => {
     pollVoterAccessFindUniqueMock.mockResolvedValue({
       id: "access_1", pollId: "poll_1", nick: "alice", status: "ACTIVE",
       poll: { communityId: null }, expiresAt: new Date("2099-04-22T22:56:36.000Z")
+    });
+    await expect(readSession()).resolves.toBeNull();
+  });
+
+  it("keeps a temporary session opened from the voter's current invite link", async () => {
+    const token = await createSessionToken({
+      subjectType: "poll_voter_access", userId: "", pollVoterAccessId: "access_1",
+      pollId: "poll_1", nick: "alice", role: "VOTER_TEMP", inviteKey: inviteSessionKey("current_link")
+    });
+    cookiesMock.mockResolvedValue({ get: vi.fn().mockReturnValue({ value: token }) });
+    pollVoterAccessFindUniqueMock.mockResolvedValue({
+      id: "access_1", pollId: "poll_1", nick: "alice", status: "ACTIVE", inviteToken: "current_link",
+      poll: { communityId: "community_a" }, expiresAt: new Date("2099-04-22T22:56:36.000Z")
+    });
+    await expect(readSession()).resolves.toEqual({
+      subjectType: "poll_voter_access", userId: "", pollVoterAccessId: "access_1",
+      pollId: "poll_1", nick: "alice", role: "VOTER_TEMP"
+    });
+  });
+
+  it("ends a temporary session once the organizer replaces the voter's invite link", async () => {
+    const token = await createSessionToken({
+      subjectType: "poll_voter_access", userId: "", pollVoterAccessId: "access_1",
+      pollId: "poll_1", nick: "alice", role: "VOTER_TEMP", inviteKey: inviteSessionKey("earlier_link")
+    });
+    cookiesMock.mockResolvedValue({ get: vi.fn().mockReturnValue({ value: token }) });
+    pollVoterAccessFindUniqueMock.mockResolvedValue({
+      id: "access_1", pollId: "poll_1", nick: "alice", status: "ACTIVE", inviteToken: "new_link",
+      poll: { communityId: "community_a" }, expiresAt: new Date("2099-04-22T22:56:36.000Z")
+    });
+    await expect(readSession()).resolves.toBeNull();
+  });
+
+  it("ends a temporary session that carries no link key once the voter's link is replaced", async () => {
+    const token = await createSessionToken({
+      subjectType: "poll_voter_access", userId: "", pollVoterAccessId: "access_1",
+      pollId: "poll_1", nick: "alice", role: "VOTER_TEMP"
+    });
+    cookiesMock.mockResolvedValue({ get: vi.fn().mockReturnValue({ value: token }) });
+    pollVoterAccessFindUniqueMock.mockResolvedValue({
+      id: "access_1", pollId: "poll_1", nick: "alice", status: "ACTIVE",
+      inviteToken: generateReplacementInviteToken(),
+      poll: { communityId: "community_a" }, expiresAt: new Date("2099-04-22T22:56:36.000Z")
     });
     await expect(readSession()).resolves.toBeNull();
   });

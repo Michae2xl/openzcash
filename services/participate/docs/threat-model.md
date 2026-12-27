@@ -29,6 +29,7 @@ Compromise of app secrets, database credentials, or collector RPC credentials ca
 
 - public board uses reconciled results only
 - duplicate protection is applied before public display
-- temporary voter invites use one-time links that create the poll session without sending a password
+- temporary voter invites use one-time links that create the poll session without sending a password; loading the link only shows a confirmation page, and the invite is spent by the same-origin POST its button sends, so a link preview, mail scanner or prefetch does not use it up
+- an organizer can replace a delivered invite link from the poll's Delivery tab; the earlier link and the session it opened stop working, while the voter's ticket and any answer already locked stay the same
 - browser write routes require a trusted same-origin request
 - deploy no longer seeds predictable credentials automatically

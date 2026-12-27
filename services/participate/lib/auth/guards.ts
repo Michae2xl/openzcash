@@ -15,7 +15,8 @@ const temporaryPollVoterSessionPayloadSchema = z.object({
   pollVoterAccessId: z.string().min(1),
   pollId: z.string().min(1),
   nick: z.string().min(1),
-  role: z.literal("VOTER_TEMP")
+  role: z.literal("VOTER_TEMP"),
+  inviteKey: z.string().min(1).optional()
 });
 
 export const sessionPayloadSchema = z.discriminatedUnion("subjectType", [

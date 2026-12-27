@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { verifySessionToken } from "@/lib/auth/session-token";
+import { sessionMatchesInviteLink } from "@/lib/domain/invites";
 import { buildRequestUrl } from "@/lib/http/request-url";
 
 function buildLoginUrl(request: NextRequest, error?: string) {
@@ -59,6 +60,7 @@ export async function middleware(request: NextRequest) {
         pollId: true,
         status: true,
         expiresAt: true,
+        inviteToken: true,
         poll: { select: { communityId: true } }
       }
     });
@@ -67,7 +69,8 @@ export async function middleware(request: NextRequest) {
       !access ||
       !access.poll.communityId ||
       access.status !== "ACTIVE" ||
-      access.expiresAt.getTime() <= Date.now()
+      access.expiresAt.getTime() <= Date.now() ||
+      !sessionMatchesInviteLink(session, access.inviteToken)
     ) {
       return NextResponse.redirect(buildLoginUrl(request));
     }

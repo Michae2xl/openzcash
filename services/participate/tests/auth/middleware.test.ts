@@ -19,6 +19,7 @@ vi.mock("@/lib/db", () => ({
 import { middleware } from "@/middleware";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/guards";
 import { createSessionToken } from "@/lib/auth/session-token";
+import { generateReplacementInviteToken, inviteSessionKey } from "@/lib/domain/invites";
 
 function makeRequest(
   pathname: string,
@@ -247,6 +248,7 @@ describe("middleware auth", () => {
       pollId: "poll_1",
       poll: { communityId: "community_1" },
       status: "ACTIVE",
+      inviteToken: "0f".repeat(24),
       expiresAt: new Date("2099-04-22T22:56:36.000Z")
     });
 
@@ -254,6 +256,61 @@ describe("middleware auth", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("sends a voter whose session carries no link key back to login once the link is replaced", async () => {
+    const token = await createSessionToken({
+      subjectType: "poll_voter_access",
+      userId: "",
+      pollVoterAccessId: "access_1",
+      pollId: "poll_1",
+      nick: "michae2xl",
+      role: "VOTER_TEMP"
+    });
+
+    pollVoterAccessFindUniqueMock.mockResolvedValue({
+      id: "access_1",
+      pollId: "poll_1",
+      poll: { communityId: "community_1" },
+      status: "ACTIVE",
+      inviteToken: generateReplacementInviteToken(),
+      expiresAt: new Date("2099-04-22T22:56:36.000Z")
+    });
+
+    const response = await middleware(makeRequest("/polls/poll_1", token));
+
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/login");
+    expect(response.headers.get("x-middleware-next")).toBeNull();
+  });
+
+  it("sends a voter whose invite link was replaced back to login", async () => {
+    const token = await createSessionToken({
+      subjectType: "poll_voter_access",
+      userId: "",
+      pollVoterAccessId: "access_1",
+      pollId: "poll_1",
+      nick: "michae2xl",
+      role: "VOTER_TEMP",
+      inviteKey: inviteSessionKey("earlier_link")
+    });
+    const access = {
+      id: "access_1",
+      pollId: "poll_1",
+      poll: { communityId: "community_1" },
+      status: "ACTIVE",
+      expiresAt: new Date("2099-04-22T22:56:36.000Z")
+    };
+
+    pollVoterAccessFindUniqueMock.mockResolvedValueOnce({ ...access, inviteToken: "new_link" });
+    const replaced = await middleware(makeRequest("/polls/poll_1", token));
+
+    pollVoterAccessFindUniqueMock.mockResolvedValueOnce({ ...access, inviteToken: "earlier_link" });
+    const current = await middleware(makeRequest("/polls/poll_1", token));
+
+    expect(replaced.status).toBe(307);
+    expect(new URL(replaced.headers.get("location") ?? "").pathname).toBe("/login");
+    expect(current.headers.get("x-middleware-next")).toBe("1");
   });
 
   it("redirects temporary poll voter sessions away from admin routes", async () => {
@@ -271,6 +328,7 @@ describe("middleware auth", () => {
       pollId: "poll_1",
       poll: { communityId: "community_1" },
       status: "ACTIVE",
+      inviteToken: "0f".repeat(24),
       expiresAt: new Date("2099-04-22T22:56:36.000Z")
     });
 
