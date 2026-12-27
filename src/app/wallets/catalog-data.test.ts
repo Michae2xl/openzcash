@@ -9,8 +9,23 @@ describe("Shared wallet catalog", () => {
     expect(wallets.filter(wallet => EDITORIAL_HIGHLIGHTS.has(wallet.name)).map(wallet => wallet.name))
       .toEqual(["Zodl", "Zingo!", "Vizor"]);
     expect(SOFTWARE.find(wallet => wallet.name === "Zucchini Wallet")).toMatchObject({
-      url: "https://zucchinifi.xyz/", platforms: ["Browser extension"], shielded: "full",
+      url: "https://zucchinifi.xyz/", platforms: ["Android", "Browser extension"], shielded: "full",
     });
+  });
+
+  it("lists each wallet on the platforms and under the publisher its reviewed sources name", () => {
+    const entry = (name: string) => SOFTWARE.find(wallet => wallet.name === name);
+    expect(entry("Zingo!")?.platforms).toEqual(["iOS", "Android", "Desktop"]);
+    expect(entry("Cake Wallet")?.platforms).toEqual(["iOS", "Android"]);
+    expect(entry("Brave Wallet")?.platforms).toEqual(["iOS", "Android", "Desktop"]);
+    expect(entry("MetaMask Snap")).toMatchObject({
+      maker: "Zcash Community Grants",
+      url: "https://snaps.metamask.io/snap/npm/zcashcommunitygrants/webzjs-zcash-snap/",
+      source: "https://github.com/ZcashCommunityGrants/WebZjs",
+      shielded: "unknown",
+    });
+    expect(entry("Ywallet")).toMatchObject({ shielded: "unavailable", source: "https://github.com/hhanh00/zwallet" });
+    expect(entry("Ywallet")?.note).toMatch(/zkool/);
   });
 
   it("keeps unknown and unavailable support separate from explicit transparent-only support", () => {
@@ -18,9 +33,14 @@ describe("Shared wallet catalog", () => {
     expect(walletPrivacy("MetaMask Snap").level).toBe("unknown");
     expect(walletPrivacy("Zipher").level).toBe("unknown");
     expect(walletPrivacy("zSTASH").level).toBe("unavailable");
-    expect(walletPrivacy("Cake Wallet", "Desktop").level).toBe("unknown");
-    expect(walletPrivacy("Brave Wallet", "Android").level).toBe("unavailable");
+    expect(walletPrivacy("Ywallet").level).toBe("unavailable");
+    expect(walletPrivacy("Cake Wallet", "Desktop").level).toBe("unavailable");
+    expect(walletPrivacy("Cake Wallet", "iOS").level).toBe("full");
+    expect(walletPrivacy("Brave Wallet", "Android").level).toBe("unknown");
+    expect(walletPrivacy("Brave Wallet", "iOS").level).toBe("unknown");
     expect(walletPrivacy("Brave Wallet", "Desktop").level).toBe("full");
+    expect(walletPrivacy("Zingo!", "Desktop").level).toBe("full");
+    expect(walletPrivacy("Zucchini Wallet", "Android").level).toBe("full");
     expect([...SOFTWARE, ...HARDWARE].filter(wallet => wallet.shielded === "transparent").map(wallet => wallet.name))
       .toEqual(["Gem Wallet", "Trezor"]);
   });
@@ -30,5 +50,9 @@ describe("Shared wallet catalog", () => {
     expect(walletPublicAudit("Ywallet", "Desktop")).toBeNull();
     expect(walletPublicAudit("Ledger")).toBeNull();
     expect(walletPublicAudit("Zucchini Wallet")).toBeNull();
+    expect(walletPublicAudit("Noir Wallet")).toMatchObject({ checkedAt: "2026-12-27", scope: expect.stringContaining("not the whole extension") });
+    expect(walletPublicAudit("Noir Wallet")?.source.url).toContain("github.com/slowmist/");
+    expect(walletPublicAudit("Unstoppable Wallet", "Android")).toMatchObject({ checkedAt: "2026-12-27", scope: expect.stringContaining("v0.17.1") });
+    expect(walletPublicAudit("Unstoppable Wallet", "Android")?.source.url).toContain("hackmd.io");
   });
 });

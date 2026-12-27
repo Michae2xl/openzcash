@@ -5,7 +5,7 @@ import { darkWalletLogo } from "@/lib/wallet-logos";
 
 /** Shared catalog and evidence-derived privacy labels for /wallets/find and Zarvis. */
 /** Date of the last edit to the entries below (maintainer-set, not a review pass): update it in the same commit that adds, removes or corrects a wallet. */
-export const WALLET_CATALOG_REVISED_ON = "2026-10-15";
+export const WALLET_CATALOG_REVISED_ON = "2026-12-27";
 
 // Editorial selection for discovery, kept separate from audit evidence.
 export const EDITORIAL_HIGHLIGHTS = new Set(["Zodl", "Zingo!", "Vizor"]);
@@ -51,22 +51,22 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
   },
   {
     name: "Zingo!",
-    summary: "Shielded ZEC on iOS and Android, from Zingo Labs.",
+    summary: "Shielded ZEC on iOS, Android and desktop, from Zingo Labs.",
     maker: "Zingo Labs",
     url: "https://zingolabs.org/zingo/",
     logo: "/wallet-logos/zingo.png?v=e269f01b",
-    platforms: ["iOS", "Android"],
-    note: "Shielded sending and receiving on iOS and Android. Desktop availability is not verified.",
+    platforms: ["iOS", "Android", "Desktop"],
+    note: "Shielded sending and receiving on iOS and Android, and on Windows, macOS and Linux as Zingo PC.",
     source: "https://github.com/zingolabs",
   },
   {
     name: "Ywallet",
-    summary: "Shielded Zcash and Ycash on mobile and desktop.",
+    summary: "Ycash wallet; its repository says Zcash is no longer supported.",
     maker: "hanh",
     url: "https://ywallet.app",
     logo: "/wallet-logos/ywallet.png",
     platforms: ["iOS", "Android", "Desktop"],
-    note: "Zcash and Ycash wallet with shielded sending and receiving. Check the evidence for supported desktop systems.",
+    note: "The source repository states that Ywallet has not supported Zcash since the Ironwood upgrade and names zkool for Zcash. The website still describes Zcash and Ycash.",
     source: "https://github.com/hhanh00/zwallet",
     audit: "https://defuse.ca/zecsec/audits/YWalletAuditReport-FINALv3.pdf",
   },
@@ -77,7 +77,7 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     url: "https://github.com/hhanh00/zkool2",
     logo: "/wallet-logos/zkool.png",
     platforms: ["iOS", "Android", "Desktop"],
-    note: "Shielded software wallet on mobile and desktop. Current Ledger shielded signing is not verified.",
+    note: "Shielded software wallet on mobile and desktop. Ledger signing with Ledger's Zcash app is documented and included in the desktop release builds; mobile Ledger signing is not verified.",
     source: "https://github.com/hhanh00/zkool2",
   },
   {
@@ -86,8 +86,8 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     maker: "Brave Software",
     url: "https://brave.com/wallet/",
     logo: "/wallet-logos/brave.png",
-    platforms: ["Desktop"],
-    note: "Shielded ZEC in the desktop Brave browser. Reviewed support documentation excludes mobile Zcash.",
+    platforms: ["iOS", "Android", "Desktop"],
+    note: "Shielded ZEC in the desktop Brave browser. Zcash is also enabled in the Android and iOS apps, where shielded use is not confirmed.",
     source: "https://github.com/brave/brave-core",
   },
   {
@@ -97,27 +97,27 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     url: "https://www.zknoir.com/",
     logo: "/wallet-logos/noir.png",
     platforms: ["Browser extension"],
-    note: "Chrome extension with shielded ZEC and documented hardware flows. Integration limits apply.",
+    note: "Chrome extension with shielded ZEC, supported EVM assets and documented hardware flows. Integration limits apply.",
   },
   {
     name: "Zucchini Wallet",
-    summary: "Shielded ZEC in Chrome; swaps may use transparent addresses.",
+    summary: "Shielded ZEC on Android and in Chrome; swaps use public addresses.",
     maker: "Zucchini",
     url: "https://zucchinifi.xyz/",
     logo: "/wallet-logos/zucchini.png",
-    platforms: ["Browser extension"],
-    note: "Chrome extension with shielded ZEC sending and receiving. Some swap routes use transparent addresses before shielding.",
+    platforms: ["Android", "Browser extension"],
+    note: "Android app and Chrome extension with shielded ZEC sending and receiving. Swaps use public addresses; some extension routes shield after a transparent receiver.",
     // The current extension's linked source is unavailable; no verified license or audit badge.
   },
   {
     name: "MetaMask Snap",
     summary: "Zcash for MetaMask; current usability is unverified.",
-    maker: "ChainSafe",
-    url: "https://snaps.metamask.io/snap/npm/chainsafe/webzjs-zcash-snap/",
+    maker: "Zcash Community Grants",
+    url: "https://snaps.metamask.io/snap/npm/zcashcommunitygrants/webzjs-zcash-snap/",
     logo: "/wallet-logos/metamask.png",
     platforms: ["Browser extension"],
-    note: "Published Zcash Snap for MetaMask. Current usability is unverified after unresolved network-upgrade reports.",
-    source: "https://github.com/ChainSafe/WebZjs",
+    note: "Zcash WebZjs Wallet Snap for MetaMask, listed under Zcash Community Grants since ChainSafe handed the project over. Current network operation is unverified.",
+    source: "https://github.com/ZcashCommunityGrants/WebZjs",
     audit: "https://hacken.io/audits/zcash/dapp-zcash-snap-may2025/",
   },
   {
@@ -136,8 +136,8 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     maker: "Cake Labs",
     url: "https://cakewallet.com",
     logo: "/wallet-logos/cake.png",
-    platforms: ["iOS", "Android", "Desktop"],
-    note: "Multi-coin wallet with documented shielded mobile transfers. Linux shielded parity is not verified.",
+    platforms: ["iOS", "Android"],
+    note: "Multi-coin wallet with shielded Zcash and Ledger signing on iOS and Android. The publisher states that its desktop apps do not include Zcash.",
     source: "https://github.com/cake-tech/cake_wallet",
   },
   {
@@ -147,7 +147,7 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     url: "https://edge.app",
     logo: "/wallet-logos/edge.png",
     platforms: ["iOS", "Android"],
-    note: "Mainstream multi-asset wallet defaulting to shielded z-addresses.",
+    note: "Multi-asset wallet with shielded Zcash on iOS and Android; version 4.53.2 added NU8 support.",
     source: "https://github.com/EdgeApp/edge-react-gui",
   },
   {
@@ -162,13 +162,13 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
   },
   {
     name: "Zipher",
-    summary: "Mobile beta: private sending; receiving unverified.",
+    summary: "Mobile beta; current availability is unverified.",
     maker: "Atmosphere Labs",
     url: "https://zipher.to/",
     logo: "/wallet-logos/zipher.png",
     platforms: ["iOS", "Android"],
     tag: "Beta",
-    note: "Mobile beta with shielded sending; receiving remains unverified. A separate CLI is in alpha.",
+    note: "Mobile beta. On December 27, 2026 its TestFlight was not accepting new testers and the public Google Play listing predated the NU7 and NU8 upgrades. A separate CLI is in alpha.",
     source: "https://github.com/atmospherelabs-dev/zipher-app",
   },
   {
@@ -197,9 +197,9 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     url: "https://gemwallet.com",
     logo: "/wallet-logos/gem.png",
     platforms: ["iOS", "Android"],
-    // Verified in the source: Zcash lives in the gem_bitcoin UTXO crate, only
-    // t1/t3 address scripts are parsed, and the v5 sighash passes EMPTY
-    // sapling/orchard digests — transparent send and receive, no shielded.
+    // Verified in the source: Zcash lives in the gem_zcash crate, whose signer
+    // builds transparent transactions only; t1, t3 and TEX address parsing stays
+    // in gem_bitcoin — transparent send and receive, no shielded.
     note: "Multi-chain self-custodial wallet; transparent (t-address) ZEC only.",
     source: "https://github.com/gemwalletcom/wallet",
     audit:
@@ -215,7 +215,7 @@ const HARDWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     url: "https://keyst.one",
     logo: "/wallet-logos/keystone.png",
     platforms: ["Hardware"],
-    note: "Keystone 3 Pro with Cypherpunk firmware and a compatible Zodl or Vizor companion supports shielded ZEC.",
+    note: "Keystone 3 Pro with Cypherpunk firmware (4.0.6 or later after NU8) and a compatible Zodl or Vizor companion supports shielded ZEC.",
     source: "https://github.com/KeystoneHQ/keystone3-firmware",
     audit:
       "https://blog.keyst.one/deep-dive-into-next-gen-hardware-wallet-crashing-keystone3-pro-audit-2729bc551d7b",
@@ -227,7 +227,7 @@ const HARDWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     url: "https://www.ledger.com/coin/wallet/zcash",
     logo: "/wallet-logos/ledger.png",
     platforms: ["Hardware"],
-    note: "Shielded send and receive in Ironwood via Ledger Wallet Desktop 4.21+ and the Ledger Zcash (ZEC) app 3.9.4+, with current Ledger OS. Excludes original Nano S and mobile. Legacy Zondax accounts use a separate app.",
+    note: "Shielded send and receive in Ironwood via Ledger Wallet Desktop and Ledger's Zcash (ZEC) app, with current Ledger OS. NU8 support arrived in app 3.12.0 and Desktop 4.32.1; Ledger's guide gives 3.9.4 and 4.21 as minimum versions. Excludes original Nano S and the Ledger Wallet mobile app. Ledger's guide set November 5, 2026 as the end of maintenance for the legacy Zondax app.",
     audit: "https://defuse.ca/zecsec/audits/zcash-ledger-audit-report-v2.pdf",
   },
   {
