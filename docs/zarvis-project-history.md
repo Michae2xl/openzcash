@@ -19,6 +19,10 @@ project record, not a performance rating or an allegation engine.
   Shared awards list every mapped component. No fuzzy financial join is used.
 - `GET /api/project-history?q=...` resolves identities. Search may return several
   candidates; no candidate is silently chosen or merged.
+- A project ID that the catalog replaced stays usable. `/ecosystem/history/{id}`
+  and `/api/project-history/{id}` redirect permanently to the current ID, and
+  search treats the old ID as the current one. The list is
+  `src/lib/ecosystem/renamed-projects.ts`.
 - `GET /api/project-history/{id}` returns the complete assembled public record.
   `?month=YYYY-MM` filters **timeline event dates in UTC only**. Grant amounts
   remain all-time; undated records are excluded and counted. This is not an

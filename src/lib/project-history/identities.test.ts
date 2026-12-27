@@ -18,6 +18,13 @@ describe("history identity coverage", () => {
     expect(searchHistoryIdentities(identities, "zingo").length).toBeGreaterThan(1);
     expect(searchHistoryIdentities(identities, "does-not-exist")).toEqual([]);
   });
+  it("finds a renamed project by its current and its former ID", () => {
+    expect(searchHistoryIdentities(identities, "zecblock").map(item => item.id)).toEqual(["zecblock"]);
+    expect(searchHistoryIdentities(identities, " CipherScan ").map(item => item.id)).toEqual(["zecblock"]);
+    // A partial search keeps matching the former ID, as it did before the rename.
+    expect(searchHistoryIdentities(identities, "cipherscan infrastructure").map(item => item.id)).toEqual(["zecblock"]);
+    expect(searchHistoryIdentities(identities, "ciphersc").map(item => item.id)).toContain("zecblock");
+  });
   it("maps Vizor to its canonical maintainer without confusing its fork or application with funding", () => {
     const vizor = identities.find(item => item.id === "vizor-wallet")!;
     expect(vizor.name).toBe("Vizor");

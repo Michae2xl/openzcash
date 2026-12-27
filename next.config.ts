@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 import monthlyReadingSets from "./src/lib/monthly/reading-sets.json";
 import { participationRewrites } from "./src/lib/participate/upstream";
 import { participateDemoMode } from "./src/lib/participate/demo";
+import { renamedProjectRedirects } from "./src/lib/ecosystem/renamed-projects";
 
 // Content Security Policy. The app loads no third-party browser assets — fonts
 // are self-hosted (next/font), the logo/favicon are same-origin, and the client
@@ -106,6 +107,8 @@ const nextConfig: NextConfig = {
       // Retired standalone pages keep existing bookmarks pointing to their records.
       { source: "/wallets", destination: "/wallets/find", permanent: true },
       { source: "/z3", destination: "/ecosystem/history/z3", permanent: true },
+      // A project whose catalog id changed keeps its former addresses.
+      ...renamedProjectRedirects(),
       { source: "/defi", destination: "/zec-observatory#liquidity", permanent: true },
       { source: "/zcg/maya", destination: "/zec-observatory#liquidity", permanent: true },
       // The former mixed August-close link resolves to the corrected August

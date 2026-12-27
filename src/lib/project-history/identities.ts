@@ -1,5 +1,6 @@
 import type { Catalog } from "@/lib/ecosystem/types";
 import { safeExternalUrl } from "@/lib/ecosystem/catalog";
+import { currentProjectId, formerProjectIds } from "@/lib/ecosystem/renamed-projects";
 import type { CommunityLinks } from "@/lib/communities/data";
 import { COMMUNITIES, COMMUNITIES_VERIFIED_ON } from "@/lib/communities/data";
 import { recipientLedgerKeys } from "@/lib/zcg/recipient-aliases";
@@ -57,9 +58,11 @@ export function historyIdentities(catalog: Catalog): HistoryIdentity[] {
 }
 
 export function searchHistoryIdentities(identities: HistoryIdentity[], query: string) {
-  const q = query.trim().toLowerCase();
+  // A replaced project ID is searched as the ID the project carries today,
+  // and a partial search still matches it.
+  const q = currentProjectId(query.trim().toLowerCase());
   const exact = identities.filter(item => item.id.toLowerCase() === q || item.name.toLowerCase() === q);
   if (exact.length) return exact;
   const terms = q.split(/\s+/).filter(Boolean);
-  return identities.filter(item => terms.every(term => `${item.id} ${item.name} ${item.category}`.toLowerCase().includes(term)));
+  return identities.filter(item => terms.every(term => `${item.id} ${formerProjectIds(item.id).join(" ")} ${item.name} ${item.category}`.toLowerCase().includes(term)));
 }
