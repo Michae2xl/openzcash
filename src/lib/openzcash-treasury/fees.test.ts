@@ -14,7 +14,7 @@ it("uses the mined fee only for the matching canonical transaction and block", a
   vi.stubGlobal("fetch", request);
   for (const response of [{ ...record, isCanonical: false }, { ...record, txid: "0".repeat(64) }, { ...record, blockHeight: "1" }, record]) {
     tx.feeZatoshis = null;
-    request.mockResolvedValueOnce(Response.json(response));
+    request.mockResolvedValueOnce(Response.json({ data: response }));
     await populateTreasuryFees(snapshot, null, new AbortController().signal);
     expect(tx.feeZatoshis).toBe(response === record ? "4000" : null);
   }
