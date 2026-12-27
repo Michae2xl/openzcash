@@ -2,116 +2,28 @@ import {
 } from "@/components/workspace";
 import { Suspense } from "react";
 import { OrgUpdates } from "@/components/org-updates";
+import { ZfDocuments } from "@/components/zf-documents";
 import { getFoundationUpdates } from "@/lib/org-updates/forum";
 import { Badge, Card } from "@/components/ui";
 import { OrgHeader } from "@/components/org-header";
-import { IconNews, IconUsers } from "@/components/icons";
+import { IconUsers } from "@/components/icons";
+import { ZfReports } from "@/components/zf-reports";
+import { QUARTERLY_REPORTS, firstQuarterly, formatDay, latestQuarterly, quarterLabel } from "@/lib/zf/reports";
 import { ZcapTable } from "@/components/zcap-table";
 import { getZcapMembers, ZCAP_SHEET_URL } from "@/lib/zcap/members";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { isUpcoming, nextUpcoming } from "@/lib/zf/zcon";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
   title: "Zcash Foundation · OpenZcash",
   description:
-    "Live engineering updates, Zebra releases and announcements from the Foundation forum, plus every quarterly transparency report and the Zcon conference series.",
+    "Live updates and Zebra releases from the Foundation forum, plus its quarterly reports, Form 990, audited statements, governing documents and the Zcon conference series.",
   path: "/zf",
 });
 
 const FORUM_CATEGORY =
   "https://forum.zcashcommunity.com/c/ecosystem-updates/foundation/21";
-
-type Report = { title: string; date: string; url: string; kind: string };
-
-// Zcash Foundation transparency reports, straight from the community forum.
-const REPORTS: Report[] = [
-  {
-    title: "Q2 2026 Report",
-    date: "2026-08-06",
-    kind: "Quarterly report",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundation-q2-2026-report/56917",
-  },
-  {
-    title: "Q1 2026 Report",
-    date: "2026-05-19",
-    kind: "Quarterly report",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundation-q1-2026-report/55732",
-  },
-  {
-    title: "Q4 2025 Report",
-    date: "2026-02-27",
-    kind: "Quarterly report",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundation-q4-2025-report/54829",
-  },
-  {
-    title: "2025 Year in Review",
-    date: "2026-01-21",
-    kind: "Annual review",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundation-2025-year-in-review/54401",
-  },
-  {
-    title: "Q3 2025 Report",
-    date: "2025-11-17",
-    kind: "Quarterly",
-    url: "https://zfnd.org/the-zcash-foundations-q3-2025-report/",
-  },
-  {
-    title: "Q2 2025 Report",
-    date: "2025-08-28",
-    kind: "Quarterly",
-    url: "https://zfnd.org/the-zcash-foundations-q2-2025-report/",
-  },
-  {
-    title: "Q1 2025 Report",
-    date: "2025-05-06",
-    kind: "Quarterly",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundation-s-q1-2025-report/51177",
-  },
-  {
-    title: "Q4 2024 Report",
-    date: "2025-04-01",
-    kind: "Quarterly",
-    url: "https://zfnd.org/the-zcash-foundations-q4-2024-report/",
-  },
-  {
-    title: "Q2 and Q3 2024 Quarterly Reports",
-    date: "2025-01-20",
-    kind: "Quarterly report",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundation-s-quarterly-reports-for-q2-and-q3-2024/50110",
-  },
-  {
-    title: "Q1 2024 Report",
-    date: "2024-09-09",
-    kind: "Quarterly",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundations-quarterly-report-for-q1-2024/48751",
-  },
-  {
-    title: "Q2 2023 Quarterly Report",
-    date: "2023-09-14",
-    kind: "Quarterly report",
-    url: "https://forum.zcashcommunity.com/t/zcash-foundation-q2-2023-quarterly-report/45641",
-  },
-];
-
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-function formatDate(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${MONTHS[(m ?? 1) - 1]} ${d}, ${y}`;
-}
 
 type Zcon = {
   name: string;
@@ -119,7 +31,8 @@ type Zcon = {
   location: string;
   url: string;
   theme?: string;
-  upcoming?: boolean;
+  /** Last day, as an ISO day, month or year: past or upcoming is computed from it. */
+  ends: string;
 };
 
 // The Zcon conference series, organized by the Zcash Foundation. Newest first.
@@ -127,19 +40,21 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon7",
     when: "Oct 27–29, 2026",
+    ends: "2026-10-29",
     location: "Cancún, Mexico",
     url: "https://zfnd.org/zcon7/",
-    upcoming: true,
   },
   {
     name: "Zcon VI",
     when: "Mar 4–7, 2025",
+    ends: "2025-03-07",
     location: "Virtual",
     url: "https://zfnd.org/zconvi/",
   },
   {
     name: "Zcon V",
     when: "Mar 6–10, 2024",
+    ends: "2024-03-10",
     location: "Virtual",
     theme: "Zcash: Unified",
     url: "https://zfnd.org/zconv/",
@@ -147,6 +62,7 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon IV",
     when: "Jul 30–Aug 1, 2023",
+    ends: "2023-08-01",
     location: "Barcelona, Spain",
     theme: "The Future Has Not Been Written",
     url: "https://zfnd.org/zcon4/",
@@ -154,6 +70,7 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon3",
     when: "Aug 7–9, 2022",
+    ends: "2022-08-09",
     location: "Las Vegas, USA",
     theme: "Code Alone Doesn't Cut It",
     url: "https://zfnd.org/zcon3-3/",
@@ -161,22 +78,36 @@ const ZCONS: Zcon[] = [
   {
     name: "Zcon2Lite",
     when: "2021",
+    ends: "2021",
     location: "Virtual",
     url: "https://zfnd.org/zcon/",
   },
   {
     name: "Zcon1",
-    when: "Jun 22-24, 2019",
+    when: "Jun 22–24, 2019",
+    ends: "2019-06-24",
     location: "Split, Croatia",
     url: "https://zfnd.org/zcon/",
   },
   {
     name: "Zcon0",
     when: "Jun 26–28, 2018",
+    ends: "2018-06-28",
     location: "Montréal, Canada",
     url: "https://zfnd.org/zcon0/",
   },
 ];
+
+/** "next · Zcon7 · Cancún" while a Zcon is ahead; nothing once it has ended. */
+function NextZconBadge() {
+  const next = nextUpcoming(ZCONS);
+  if (!next) return null;
+  return (
+    <Badge tone="amber">
+      next · {next.name} · {next.location.split(",")[0]}
+    </Badge>
+  );
+}
 
 async function LiveUpdates() {
   const updates = await getFoundationUpdates(24);
@@ -192,8 +123,8 @@ async function LiveUpdates() {
 }
 
 export default async function ZfPage() {
-  const reports = [...REPORTS].sort((a, b) => b.date.localeCompare(a.date));
-  const latest = reports[0];
+  const latest = latestQuarterly();
+  const first = firstQuarterly();
   const zcap = await getZcapMembers();
 
   return (
@@ -208,9 +139,17 @@ export default async function ZfPage() {
           { href: "https://github.com/ZcashFoundation", label: "GitHub · ZcashFoundation" },
         ]}
         stats={[
-          { label: "Transparency reports", value: String(reports.length), sub: "quarterly, all published" },
+          {
+            label: "Quarterly reports",
+            value: String(QUARTERLY_REPORTS.length),
+            sub: first && latest ? `${quarterLabel(first)} to ${quarterLabel(latest)}` : "listed below",
+          },
           { label: "ZCAP members", value: String(zcap.length), sub: "the panel that elects ZCG" },
-          { label: "Latest report", value: latest ? formatDate(latest.date) : "n/a", sub: "publication date" },
+          {
+            label: "Latest report",
+            value: latest ? formatDay(latest.published) : "n/a",
+            sub: latest ? `${quarterLabel(latest)}, publication date` : "publication date",
+          },
           { label: "Projects", value: "4", sub: "Zebra, FROST, Z3, Zeeder" },
         ]}
       />
@@ -246,39 +185,11 @@ export default async function ZfPage() {
           </Card>
         </a>
 
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-stone-700">
-          Transparency reports
-          {latest ? (
-            <Badge tone="amber">newest {formatDate(latest.date)}</Badge>
-          ) : null}
-        </h2>
-
-        <Card className="space-y-1 p-2">
-          {reports.map((r) => (
-            <a
-              key={r.url}
-              href={r.url}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-3 rounded-lg px-3 py-3 transition hover:bg-stone-100"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700">
-                <IconNews className="h-4 w-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-stone-900">{r.title}</p>
-                <p className="truncate text-xs text-stone-600">{r.kind}</p>
-              </div>
-              <span className="shrink-0 text-xs text-stone-600 tnum">
-                {formatDate(r.date)}
-              </span>
-            </a>
-          ))}
-        </Card>
+        <ZfReports />
 
         <h2 className="mb-3 mt-8 flex items-center gap-2 text-sm font-semibold text-stone-700">
           Zcon conferences
-          <Badge tone="amber">next · Zcon7 · Cancún</Badge>
+          <NextZconBadge />
         </h2>
 
         <Card className="space-y-1 p-2">
@@ -289,7 +200,7 @@ export default async function ZfPage() {
               target="_blank"
               rel="noreferrer"
               className={`flex items-center gap-3 rounded-lg px-3 py-3 transition hover:bg-stone-100 ${
-                z.upcoming
+                isUpcoming(z.ends)
                   ? "bg-amber-500/[0.07] ring-1 ring-inset ring-amber-500/25"
                   : ""
               }`}
@@ -300,7 +211,7 @@ export default async function ZfPage() {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium text-stone-900">
                   {z.name}
-                  {z.upcoming ? <Badge tone="amber">Upcoming</Badge> : null}
+                  {isUpcoming(z.ends) ? <Badge tone="amber">Upcoming</Badge> : null}
                 </p>
                 <p className="truncate text-xs text-stone-600">
                   {z.location}
@@ -343,6 +254,8 @@ export default async function ZfPage() {
             </p>
           </Card>
         )}
+
+        <ZfDocuments />
       </>
     </>
   );
