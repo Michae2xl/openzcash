@@ -108,7 +108,7 @@ export function ZfDocuments() {
 
       <section id="plans" aria-labelledby="plans-title" className={styles.section}>
         <h2 id="plans-title">Plans</h2>
-        <p className={styles.lede}>What the Foundation said it would do, year by year.</p>
+        <p className={styles.lede}>The Foundation’s published plans, by year.</p>
         <DocTable caption="Zcash Foundation plans" rows={PLANS} first="Plan" />
       </section>
 

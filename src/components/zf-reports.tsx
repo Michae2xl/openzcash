@@ -23,7 +23,7 @@ export function ZfReports() {
       <p className={styles.lede}>
         Every quarterly report the Foundation lists, newest first, with the day
         it was published. A quarter marked “not listed” has no report on
-        zfnd.org. The quarterly reports are not audited.
+        zfnd.org.
       </p>
 
       <div className={styles.wrap}>
