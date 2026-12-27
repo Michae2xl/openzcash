@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceRevision": "753ba7f19fade3e9",
+  "sourceRevision": "80badeb053e06bce",
   "sourceFiles": 73,
   "documents": [
     {
@@ -2724,23 +2724,29 @@
     {
       "id": "src/app/wallets/catalog-data.ts:16",
       "url": "https://openzcash.org/wallets/find",
+      "title": "wallets · find · Ownbit",
+      "text": "Ownbit\nMulti-chain mobile wallet with transparent ZEC only.\nMaker: BitTool\niOS\nAndroid\nMulti-chain self-custodial wallet; transparent (t-address) ZEC only. Documents MultiSig and offline signing by QR code with a second phone. Paid membership plans, with a 7-day free trial for new users."
+    },
+    {
+      "id": "src/app/wallets/catalog-data.ts:17",
+      "url": "https://openzcash.org/wallets/find",
       "title": "wallets · find · Keystone",
       "text": "Keystone\nKeystone 3 Pro: shielded ZEC with compatible firmware and wallet.\nMaker: Keystone\nHardware\nKeystone 3 Pro with Cypherpunk firmware (4.0.6 or later after NU8) and a compatible Zodl or Vizor companion supports shielded ZEC."
     },
     {
-      "id": "src/app/wallets/catalog-data.ts:17",
+      "id": "src/app/wallets/catalog-data.ts:18",
       "url": "https://openzcash.org/wallets/find",
       "title": "wallets · find · Ledger",
       "text": "Ledger\nShielded ZEC with Ledger Wallet Desktop and a compatible device.\nMaker: Ledger\nHardware\nShielded send and receive in Ironwood via Ledger Wallet Desktop and Ledger's Zcash (ZEC) app, with current Ledger OS. NU8 support arrived in app 3.12.0 and Desktop 4.32.1; Ledger's guide gives 3.9.4 and 4.21 as minimum versions. Excludes original Nano S and the Ledger Wallet mobile app. Ledger's guide set November 5, 2026 as the end of maintenance for the legacy Zondax app."
     },
     {
-      "id": "src/app/wallets/catalog-data.ts:18",
+      "id": "src/app/wallets/catalog-data.ts:19",
       "url": "https://openzcash.org/wallets/find",
       "title": "wallets · find · Trezor",
       "text": "Trezor\nHardware storage for transparent ZEC; no shielded support.\nMaker: SatoshiLabs\nHardware\nTransparent (t-address) only; no shielded support."
     },
     {
-      "id": "src/app/wallets/catalog-data.ts:19",
+      "id": "src/app/wallets/catalog-data.ts:20",
       "url": "https://openzcash.org/wallets/find",
       "title": "wallets · find",
       "text": "Shielded support: both\nsend\nreceive"

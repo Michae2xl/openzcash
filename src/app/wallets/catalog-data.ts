@@ -205,6 +205,15 @@ const SOFTWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
     audit:
       "https://static.gemwallet.com/audits/Gem-Wallet-CertiK-Security-Audit-April-2026.pdf",
   },
+  {
+    name: "Ownbit",
+    summary: "Multi-chain mobile wallet with transparent ZEC only.",
+    maker: "BitTool",
+    url: "https://ownbit.io/en/",
+    platforms: ["iOS", "Android"],
+    note: "Multi-chain self-custodial wallet; transparent (t-address) ZEC only. Documents MultiSig and offline signing by QR code with a second phone. Paid membership plans, with a 7-day free trial for new users.",
+    // The publisher keeps the interface and server code closed and no independent report on the app was verified: no source or audit badge.
+  },
 ];
 
 const HARDWARE_ENTRIES: Omit<Wallet, "shielded">[] = [
