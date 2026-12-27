@@ -16,4 +16,10 @@ describe("screen contribution credit", () => {
     expect(html).not.toContain("Page design by");
     expect(renderToStaticMarkup(<CommunityCredit screen="project-history" compact />)).toContain('href="#community-credit"');
   });
+  it("credits the Zcash Foundation tables to their contributor and links the merged work", () => {
+    const html = renderToStaticMarkup(<CommunityCredit screen="zcash-foundation" />);
+    expect(html).toContain('Reports and filings tables by <a href="https://github.com/Michae2xl/openzcash/pull/374"');
+    expect(html).toContain("<strong>iogyZ</strong>");
+    expect(html).toContain("Designed and built by OpenZcash");
+  });
 });

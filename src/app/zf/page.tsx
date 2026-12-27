@@ -5,6 +5,7 @@ import { OrgUpdates } from "@/components/org-updates";
 import { ZfDocuments } from "@/components/zf-documents";
 import { getFoundationUpdates } from "@/lib/org-updates/forum";
 import { Badge, Card } from "@/components/ui";
+import { CommunityCredit } from "@/components/community-credit";
 import { OrgHeader } from "@/components/org-header";
 import { IconUsers } from "@/components/icons";
 import { ZfReports } from "@/components/zf-reports";
@@ -256,6 +257,7 @@ export default async function ZfPage() {
         )}
 
         <ZfDocuments />
+        <CommunityCredit screen="zcash-foundation" />
       </>
     </>
   );

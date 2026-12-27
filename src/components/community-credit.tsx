@@ -12,6 +12,7 @@ export const SCREEN_CREDITS = {
   "coinholder-verification": { name: "vaspholdings", role: "Page design by", production: "Built by OpenZcash" },
   "project-history": { name: "socrates1024", role: "Community contribution by", production: "Designed and built by OpenZcash" },
   governance: { ...nu8Credit, production: "Designed and built by OpenZcash" },
+  "zcash-foundation": { name: "iogyZ", role: "Reports and filings tables by", production: "Designed and built by OpenZcash", source: "https://github.com/Michae2xl/openzcash/pull/374" },
   "wallet-finder": { additional: nu8Credit, name: "@Foreveranka", role: "Requirements informed by", production: "Designed and built by OpenZcash", source: "https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/495" },
 } as const;
 
