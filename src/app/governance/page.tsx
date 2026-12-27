@@ -285,7 +285,8 @@ export default async function GovernancePage() {
         uses recorded Mainnet dates. Polls link to published results and exclude
         tests of voting tools. Arborist links cover mentions in call agendas.
         The NU7.1 decision follows the organizers&apos; announcement. NU8 details
-        were checked against ZIP 280 on {shortDate(NU8.reviewedAt)}.
+        were checked against the ZIPs, the node release notes and block data on{" "}
+        {shortDate(NU8.reviewedAt)}.
       </SourceNote>
       <CommunityCredit screen="governance" />
     </div>

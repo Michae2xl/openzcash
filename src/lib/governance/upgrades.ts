@@ -31,8 +31,9 @@ export const blockLink = (h: number): SourceLink => ({
   href: `https://zecblock.com/block/${h}`,
 });
 
-/** Block 3,685,000 was mined at 03:33:10 UTC (Zcash Info dashboard, read 2026-12-17). */
-export const NU8_MAINNET_DATE = "2026-12-17";
+/** The timestamp of block 3,685,000 (Zcash Info dashboard, read 2026-12-17; ZecBlock, read 2026-12-27). */
+export const NU8_MAINNET_TIME = "2026-12-17T03:33:10Z";
+export const NU8_MAINNET_DATE = NU8_MAINNET_TIME.slice(0, 10);
 
 export const UPGRADES: UpgradeDef[] = [
   {

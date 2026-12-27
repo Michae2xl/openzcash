@@ -296,6 +296,7 @@
 .calendar {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  row-gap: 26px;
   margin: 30px 0 0;
   padding: 0;
   list-style: none;
@@ -520,6 +521,7 @@
   }
   .calendar {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
     margin-top: 22px;
   }
   .calendarStep {

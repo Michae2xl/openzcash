@@ -51,7 +51,10 @@ describe("network and voting highlights", () => {
   it("keeps the two overlapping deadlines and the SIV voting channel distinct", () => {
     const content = at("2026-12-14T00:00:00Z");
     expect(content).toContain("Mainnet block 3,685,000");
-    expect(content).toContain("Active since Dec 17");
+    const card = document.createElement("div");
+    card.innerHTML = content;
+    const activation = card.querySelector('time[datetime="2026-12-17T03:33:10Z"]')!;
+    expect(activation.parentElement!.textContent).toBe("Mainnet block 3,685,000Active since Dec 17, 03:33 UTC");
     expect(content).toContain("/governance?view=now#nu8");
     expect(content).toContain("SIV email");
     expect(content).toContain("/zcg/committee#elections");
@@ -80,6 +83,7 @@ describe("network and voting highlights", () => {
     vi.setSystemTime(now);
     await act(async () => { render(<Highlights asOf={now} />); });
     expect(screen.getByText(/Scheduled vote/)).toBeTruthy();
+    expect(screen.getByText(/^Dec 17 through Dec 29, 20:00 UTC\./)).toBeTruthy();
     await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(screen.getByText(/Q4 2026 · Voting open/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /How to vote/ }).getAttribute("href")).toBe(Q4_ANNOUNCEMENT);
@@ -123,13 +127,46 @@ describe("network and voting highlights", () => {
     expect(markup).toContain(NU8.deployment.href);
   });
 
+  it("says what the Sapling and version 7 rules cover and where each comes from", () => {
+    const markup = renderToStaticMarkup(<Nu8Details />);
+    expect(markup).toContain("a payment into Sapling from another pool is rejected");
+    expect(markup).toContain("miners can no longer be paid there");
+    expect(markup).toContain("the only format for post-quantum transparent inputs and outputs and for voluntary NSM contributions");
+    expect(markup).toContain("Versions 5 and 6 remain valid");
+    for (const zip of ["0274", "0273", "0219", "0248", "2002", "0233", "0280"]) {
+      expect(markup).toContain(`href="https://zips.z.cash/zip-${zip}"`);
+    }
+    expect(markup).toContain('href="https://zecblock.com/block/3685000"');
+    expect(markup).toContain("December 17, 2026, at 03:33 UTC");
+  });
+
+  it("gives the coinholder poll its scope beside the changes it asked about", () => {
+    const markup = renderToStaticMarkup(<Nu8Details />);
+    const note = document.createElement("div");
+    note.innerHTML = markup;
+    const link = note.querySelector<HTMLAnchorElement>('a[href="/governance?view=polls#post-quantum"]')!;
+    expect(link.closest("p")!.textContent).toBe(
+      "An independent, advisory coinholder poll closed Dec 8. Of about 1.63M ZEC, "
+      + "99.95% supported the signatures and 99.99% the Sapling rule. Poll results →",
+    );
+  });
+
   it("points wallet readiness to live boards instead of fixed per-wallet status", () => {
     const markup = renderToStaticMarkup(<Nu8Details />);
     expect(markup).toContain("Wallet &amp; node readiness");
     expect(markup).toContain('id="nu8-readiness"');
     expect(markup).toContain("0x42E13092");
     expect(markup).toContain("before an update reaches your device");
-    expect(markup).toContain("explicit NU8 Mainnet support");
+    expect(markup).toContain("protocol version 170210");
+    expect(markup).toContain("Zakura 1.10.0 and Zebra 8.0.0");
+    expect(markup).toContain(
+      "Each release line stops at a set block: Zakura 1.10.x through 3,728,739 (about Dec 29, 2026), " +
+        "Zakura 1.11.x through 3,752,904 (about Jan 5, 2027), Zebra 8.0.x through 3,777,123 (about Jan 12, 2027).",
+    );
+    expect(markup).toContain("Mining pools &amp; exchanges");
+    expect(markup).toContain("version 7 coinbase");
+    expect(markup).toContain("cannot pay a Sapling address");
+    expect(markup.match(/<li>/g)).toHaveLength(4);
     expect(markup).toContain(NU8.branchId);
     for (const link of Object.values(NU8.readiness)) expect(markup).toContain(link.href);
   });

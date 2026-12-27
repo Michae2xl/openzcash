@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceRevision": "a895886bb62046d2",
+  "sourceRevision": "e1ef1e02ebf225c8",
   "sourceFiles": 73,
   "documents": [
     {
@@ -229,7 +229,7 @@
       "id": "src/app/governance/page.tsx:0",
       "url": "https://openzcash.org/governance",
       "title": "governance",
-      "text": "Zcash governance · OpenZcash\nHow a change becomes a Zcash rule, what is being decided now, and the record: every network upgrade and how it was decided, and the coinholder polls on protocol and funding.\nnumeric\nAgendas unavailable\nNo agenda mention\n·\n↗\n+\nmore\nCoinholder polls\nCoin-weighted polls on the protocol and the funding model. Polls about the coinholder fund's grants live with the fund.\nNetwork upgrades\nEvery activated upgrade with its block, the process that decided it, its ZIP and the Arborist calls whose agenda named it.\nBlock\nProtocol decisions and proposals\nNU8 deployment, the NU7.1 poll and other protocol work discussed on Arborist calls.\nNU8 · Bonsai on Mainnet\nNU7.1 poll · Rough consensus\n.\nZcash governance\nHow Zcash decides, what is open now, and the record so far.\nZIP process and coinholders\nUpgrade heights come from node data and deployment ZIPs. The timeline uses recorded Mainnet dates. Polls link to published results and exclude tests of voting tools. Arborist links cover mentions in call agendas. The NU7.1 decision follows the organizers' announcement. NU8 details were checked against ZIP 280 on"
+      "text": "Zcash governance · OpenZcash\nHow a change becomes a Zcash rule, what is being decided now, and the record: every network upgrade and how it was decided, and the coinholder polls on protocol and funding.\nnumeric\nAgendas unavailable\nNo agenda mention\n·\n↗\n+\nmore\nCoinholder polls\nCoin-weighted polls on the protocol and the funding model. Polls about the coinholder fund's grants live with the fund.\nNetwork upgrades\nEvery activated upgrade with its block, the process that decided it, its ZIP and the Arborist calls whose agenda named it.\nBlock\nProtocol decisions and proposals\nNU8 deployment, the NU7.1 poll and other protocol work discussed on Arborist calls.\nNU8 · Bonsai on Mainnet\nNU7.1 poll · Rough consensus\n.\nZcash governance\nHow Zcash decides, what is open now, and the record so far.\nZIP process and coinholders\nUpgrade heights come from node data and deployment ZIPs. The timeline uses recorded Mainnet dates. Polls link to published results and exclude tests of voting tools. Arborist links cover mentions in call agendas. The NU7.1 decision follows the organizers' announcement. NU8 details were checked against the ZIPs, the node release notes and block data on"
     },
     {
       "id": "src/app/zec-observatory/page.tsx:0",

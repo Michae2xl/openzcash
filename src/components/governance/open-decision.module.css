@@ -115,8 +115,7 @@
   font-size: 0.58em;
   margin-inline-start: 3px;
 }
-.amount > span,
-.funding > p {
+.amount > span {
   color: var(--stage-dim);
   font-size: var(--type-control);
 }
@@ -170,9 +169,24 @@
   font-weight: 550;
   margin-top: 2px;
 }
-.funding > p {
-  margin: 16px 0 0;
-  line-height: 1.5;
+/* The terms a reader would otherwise have to open the draft for. */
+.terms {
+  margin: 18px 0 6px;
+  border-top: 1px solid var(--stage-line);
+  font-size: var(--type-control);
+  line-height: 1.4;
+}
+.terms > div {
+  display: grid;
+  gap: 1px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--stage-line);
+}
+.terms dt {
+  color: var(--stage-dim);
+}
+.terms dd {
+  font-weight: 550;
 }
 .details > summary {
   width: fit-content;
@@ -191,6 +205,11 @@
 }
 .funding .details > p {
   color: var(--stage-dim);
+}
+.funding .details a {
+  color: var(--gold);
+  font-weight: 550;
+  white-space: nowrap;
 }
 .evidence {
   gap: var(--pad);
