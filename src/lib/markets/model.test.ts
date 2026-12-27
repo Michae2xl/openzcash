@@ -461,7 +461,7 @@ describe("on-chain denominator and labeled custody", () => {
     expect(supply).toMatchObject({ zec: 11, shieldedZec: 4, lockedZec: 1, fdldfZec: 1 });
     expect(parseSupply(node).fdldfZec).toBe(0);
   });
-  it("handles the different CipherScan units without a 100-million-fold error", () => {
+  it("handles the different ZecBlock units without a 100-million-fold error", () => {
     expect(
       parseAddressZec({ balance: 499.24, balanceZat: "49924000000" }),
     ).toBe(499.24);
@@ -495,7 +495,7 @@ describe("on-chain denominator and labeled custody", () => {
       category: "exchange",
       verified: true,
       zec: 10,
-      source: "https://cipherscan.app/",
+      source: "https://zecblock.com/",
     };
     const groups = groupHolders([a, a, { ...a, address: "other", zec: null }]);
     expect(groups[0]).toMatchObject({ zec: 10, missing: 1 });
@@ -613,7 +613,7 @@ describe("on-chain denominator and labeled custody", () => {
       category: "other",
     });
   });
-  it("shows a sourced public attribution in labels and whales without claiming CipherScan verification", () => {
+  it("shows a sourced public attribution in labels and whales without claiming ZecBlock verification", () => {
     const whale = "t1gGCYpyURMo2FcYDSqeR8pgp2Kx9rnT72V";
     const attribution = {
       address: whale,

@@ -3,7 +3,7 @@ import type { SourceLink } from "./decisions";
 
 /**
  * Mainnet protocol changes: the network upgrades the node reports
- * (getblockchaininfo `upgrades`, read through CipherScan's Zebra-backed API on
+ * (getblockchaininfo `upgrades`, read through ZecBlock's Zebra-backed API on
  * 2026-09-24) plus the June 2026 Orchard soft fork, which has no upgrade entry,
  * and NU7, whose activation block was read through the Zcash Info block API on
  * 2026-11-13 (ZIP 259 lists the ZIPs it deployed).
@@ -28,7 +28,7 @@ export const zipLink = (n: number): SourceLink => ({
 });
 export const blockLink = (h: number): SourceLink => ({
   label: "Activation block",
-  href: `https://cipherscan.app/block/${h}`,
+  href: `https://zecblock.com/block/${h}`,
 });
 
 /** Block 3,685,000 was mined at 03:33:10 UTC (Zcash Info dashboard, read 2026-12-17). */

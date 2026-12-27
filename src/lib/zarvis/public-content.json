@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceRevision": "6e8fe41a9d56cc5b",
+  "sourceRevision": "a895886bb62046d2",
   "sourceFiles": 73,
   "documents": [
     {
@@ -217,7 +217,7 @@
       "id": "src/app/funding-history/page.tsx:0",
       "url": "https://openzcash.org/funding-history",
       "title": "funding history",
-      "text": "Zcash's Since block zero · OpenZcash\nEvery ZEC the Zcash protocol has allocated outside mining since the genesis block, computed block by block from the consensus rules and valued at the close of the day it was paid.\nSince block zero\nnumeric\nZcash's Since block zero\nEvery ZEC the protocol has paid outside mining since the genesis block, computed block by block from the consensus rules and valued at the ZEC/USD close of the day it was paid. Heights by day from Blockchair; daily closes from Bitfinex.\nAt NU8 the 8% ZCG stream moved to the Future Dev and Legal Defense Fund Lockbox. The coinholder lockbox keeps its separate 12% share.\nAllocated outside mining\nUSD at receipt\nSame ZEC at today's price\nCoinholder lockbox\nBy recipient\nRecipient\nPeriod\nShare\nZEC\nAvg. price\nFollow the money\nto\n→\n↗\nSince\n(block\n),\nmore blocks have allocated\n. These blocks are outside the daily totals above.\nYear by year\nZEC allocated outside mining each calendar year. The halvings and Blossom show as steps; the price at receipt does the rest.\nYear\nFounders' Reward\nDev Fund 2020\nZCG\nCoinholders\nDev & Legal\nTotal ZEC\nimg\nMilestones\nThe heights where the rules changed. Each links to its block on CipherScan.\nGenesis. The Founders' Reward starts at 20% of each block, on a slow-start ramp.\nThe slow start ends: 12.5 ZEC per block, 2.5 ZEC of it Founders' Reward."
+      "text": "Zcash's Since block zero · OpenZcash\nEvery ZEC the Zcash protocol has allocated outside mining since the genesis block, computed block by block from the consensus rules and valued at the close of the day it was paid.\nSince block zero\nnumeric\nZcash's Since block zero\nEvery ZEC the protocol has paid outside mining since the genesis block, computed block by block from the consensus rules and valued at the ZEC/USD close of the day it was paid. Heights by day from Blockchair; daily closes from Bitfinex.\nAt NU8 the 8% ZCG stream moved to the Future Dev and Legal Defense Fund Lockbox. The coinholder lockbox keeps its separate 12% share.\nAllocated outside mining\nUSD at receipt\nSame ZEC at today's price\nCoinholder lockbox\nBy recipient\nRecipient\nPeriod\nShare\nZEC\nAvg. price\nFollow the money\nto\n→\n↗\nSince\n(block\n),\nmore blocks have allocated\n. These blocks are outside the daily totals above.\nYear by year\nZEC allocated outside mining each calendar year. The halvings and Blossom show as steps; the price at receipt does the rest.\nYear\nFounders' Reward\nDev Fund 2020\nZCG\nCoinholders\nDev & Legal\nTotal ZEC\nimg\nMilestones\nThe heights where the rules changed. Each links to its block on ZecBlock.\nGenesis. The Founders' Reward starts at 20% of each block, on a slow-start ramp.\nThe slow start ends: 12.5 ZEC per block, 2.5 ZEC of it Founders' Reward."
     },
     {
       "id": "src/app/funding-history/page.tsx:1",
@@ -2941,7 +2941,7 @@
       "id": "src/app/ongoing-test/community-tools.ts:1",
       "url": "https://openzcash.org/ongoing-test/crosslink",
       "title": "ongoing test · crosslink · ZecBlock",
-      "text": "ZecBlock\nBlocks, transactions and Crosslink network activity.\nFormerly CipherScan. Confirm the selected network before comparing heights or transactions."
+      "text": "ZecBlock\nBlocks, transactions and Crosslink network activity.\nConfirm the selected network before comparing heights or transactions."
     },
     {
       "id": "src/app/ongoing-test/community-tools.ts:2",
@@ -3001,7 +3001,7 @@
       "id": "src/app/ongoing-test/community-tools.ts:11",
       "url": "https://openzcash.org/ongoing-test/crosslink",
       "title": "ongoing test · crosslink · ZecBlock Fork Monitor",
-      "text": "ZecBlock Fork Monitor\nCompare divergent branches of the feature net.\nOriginally shared as CipherScan Fork Monitor during Round 2. Confirm the network before using it to select a chain."
+      "text": "ZecBlock Fork Monitor\nCompare divergent branches of the feature net.\nFirst shared during Round 2. Confirm the network before using it to select a chain."
     },
     {
       "id": "src/app/ongoing-test/community-tools.ts:12",

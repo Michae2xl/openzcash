@@ -16,7 +16,7 @@ import {
 } from "./consensus";
 
 /**
- * Mandatory coinbase outputs observed on mainnet (CipherScan block API,
+ * Mandatory coinbase outputs observed on mainnet (ZecBlock block API,
  * 2026-09-24; the NU7 rows from the Zcash Info block API, 2026-11-13).
  * Founders' Reward and funding-stream outputs are required by consensus to
  * pay exactly the stream value, so they pin the rules down.
@@ -281,7 +281,7 @@ describe("lockbox balance", () => {
     expect(lockboxBalanceAt(3_569_378)).toBe(7_606_181_224_026);
   });
 
-  it("matches the node's lockbox value pool (CipherScan, height 3,495,073)", () => {
+  it("matches the node's lockbox value pool (ZecBlock, height 3,495,073)", () => {
     expect(lockboxBalanceAt(3_495_073)).toBe(6_537_637_500_000);
   });
 

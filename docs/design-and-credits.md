@@ -32,6 +32,7 @@ Current attributions:
 | --- | --- | --- |
 | Coinholder verification | Page design by vaspholdings | Built by OpenZcash |
 | Project histories | Community contribution by socrates1024 | Designed and built by OpenZcash |
+| Zcash Foundation | Reports and filings tables by iogyZ | Designed and built by OpenZcash |
 
 ## Project-history discovery
 

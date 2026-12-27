@@ -19,7 +19,7 @@ const gray: Holder = {
     category: "exchange",
     verified: true,
     zec,
-    source: `https://cipherscan.app/address/${address}`,
+    source: `https://zecblock.com/address/${address}`,
   })),
 };
 const grayDisclosure: Disclosure = {

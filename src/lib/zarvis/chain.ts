@@ -92,7 +92,7 @@ export function chainContext(reading: ChainReading, now = Date.now()) {
           fdldfLockboxZec: s.fdldfZec,
           pools: s.pools,
           source:
-            "CipherScan mainnet node value pools, reconciled to chain supply",
+            "ZecBlock mainnet node value pools, reconciled to chain supply",
           note: "shieldedZec sums every pool except transparent and the two lockboxes; lockboxZec is the coinholder lockbox, fdldfLockboxZec the Future Dev and Legal Defense Fund Lockbox that fills from NU8 (ZIP 1018); chain supply counts issued coins, not exchange-reported circulating supply.",
         }
       : null,

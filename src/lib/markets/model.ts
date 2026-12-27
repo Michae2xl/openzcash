@@ -483,7 +483,7 @@ export function holderIdentity(label: AddressLabel): {
   kind: HolderKind;
 } {
   const n = label.label.toLowerCase();
-  // CipherScan's source category is retained on the address, but economic roles
+  // ZecBlock's source category is retained on the address, but economic roles
   // must not conflate an investment product or bridge with a centralized venue.
   if (n.includes("grayscale"))
     return { id: "grayscale", name: "Grayscale · ZCSH", kind: "fund" };
