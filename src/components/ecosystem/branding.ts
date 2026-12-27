@@ -27,7 +27,7 @@ export const ORGANIZATION_BRANDS: Record<string, Brand> = {
 export const PROJECT_BRANDS: Record<string, Brand> = {
   zakura: { ...ORGANIZATION_BRANDS.zakura, kind: "project" },
   zechub: { ...ORGANIZATION_BRANDS.zechub, kind: "project" },
-  cipherscan: { src: "/logos/explorers/zecblock.svg", name: "ZecBlock", kind: "project", sourceUrl: "https://zecblock.com/press" },
+  zecblock: { src: "/logos/explorers/zecblock.svg", name: "ZecBlock", kind: "project", sourceUrl: "https://zecblock.com/press" },
   free2z: { src: "/logos/ecosystem/free2z.png", name: "Free2Z", kind: "project", sourceUrl: "https://free2z.cash/" },
   "bison-dcrdex": { src: "/logos/ecosystem/bison-wallet.png", name: "Bison Wallet", kind: "project", sourceUrl: "https://bisonwallet.org/" },
 };

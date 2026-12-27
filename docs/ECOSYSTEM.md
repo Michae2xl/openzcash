@@ -14,6 +14,11 @@ the same public dataset.
   activity, with collection timestamps, source URLs and the registry SHA-256.
 - `scripts/sync-ecosystem.mjs`: read-only, repeatable GitHub collection using the
   existing `gh` authentication. No discovered repository is cloned or executed.
+- `src/lib/ecosystem/renamed-projects.ts`: project ids the registry replaced,
+  each mapped to the current id. An old id keeps working:
+  `/ecosystem/history/{id}`, `/api/project-history/{id}`, `/ecosystem?project=`
+  and `/development?project=` redirect permanently to the current id, and
+  project-history search resolves it. Add an entry whenever a project id changes.
 
 The production server refreshes public repository metadata, default-branch
 activity and releases automatically once per São Paulo calendar day. The app

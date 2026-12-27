@@ -1982,7 +1982,7 @@
       ]
     },
     {
-      "id": "cipherscan",
+      "id": "zecblock",
       "name": "ZecBlock",
       "organizationId": "kenbak",
       "category": "Infrastructure",
@@ -9751,7 +9751,7 @@
         "scopeSourceUrl": "https://forum.zcashcommunity.com/t/cipherscan-2026-privacy-intelligence-for-zcash/54151",
         "program": "zcg",
         "kind": "software",
-        "projectId": "cipherscan",
+        "projectId": "zecblock",
         "reason": "Maintainer or canonical project sources confirm the selected repository relationship to this exact approved proposal; repeat awards are consolidated into the same project."
       },
       {
