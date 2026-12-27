@@ -1934,7 +1934,7 @@
       "tags": [
         "payments"
       ],
-      "description": "Atmosphere Labs / Kenbak’s Zcash merchant payment platform and commerce integrations. Its application explicitly separates CipherPay’s repositories and grant scope from CipherScan and Open Wallet Standard work.",
+      "description": "Atmosphere Labs / Kenbak’s Zcash merchant payment platform and commerce integrations. Its application explicitly separates CipherPay’s repositories and grant scope from ZecBlock and Open Wallet Standard work.",
       "website": "https://cipherpay.app",
       "repositories": [
         "atmospherelabs-dev/cipherpay-api",
@@ -1983,7 +1983,7 @@
     },
     {
       "id": "cipherscan",
-      "name": "CipherScan",
+      "name": "ZecBlock",
       "organizationId": "kenbak",
       "category": "Infrastructure",
       "tags": [
@@ -1996,7 +1996,7 @@
         "privacy"
       ],
       "description": "Zcash explorer, public APIs, and Rust indexing software. Its grant-funded feature work is documented through maintainer milestone reports.",
-      "website": "https://cipherscan.app",
+      "website": "https://zecblock.com",
       "repositories": [
         "Kenbak/cipherscan",
         "Kenbak/cipherscan-rust"

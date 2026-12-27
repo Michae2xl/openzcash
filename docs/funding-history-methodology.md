@@ -15,7 +15,7 @@ Amounts are never imported. They derive from block heights through `src/lib/fund
 Only two inputs are observed, one row per complete UTC day in `src/data/funding/days.json`:
 
 - **Heights by day:** the first block stamped each UTC day, from the [Blockchair daily aggregate](<https://api.blockchair.com/zcash/blocks?a=date,min(id),max(id),count()&s=date(asc)&limit=10000>). A day runs from its first block to the block before the next day's first block, so every height belongs to exactly one day. Block timestamps are not strictly increasing, so Blockchair's per-day ranges overlap on 73 days; this rule removes the overlap and differs from Blockchair's per-day count by at most six blocks on any day.
-- **Price:** the [Bitfinex tZECUSD daily close](https://api-pub.bitfinex.com/v2/candles/trade:1D:tZECUSD/hist?limit=10000&sort=1) (UTC), continuous from 2016-10-29. Genesis day has no candle; its 24.766875 ZEC of Founders' Reward carry no dollar value. CoinGecko's full history is paywalled; spot checks against CipherScan's daily price agree after 2016 (2020-11-18: 63.27 vs 63.33; 2024-11-23: 48.79 vs 48.78). The first days of trading in October and November 2016 were thin and extreme; their closes are kept as recorded.
+- **Price:** the [Bitfinex tZECUSD daily close](https://api-pub.bitfinex.com/v2/candles/trade:1D:tZECUSD/hist?limit=10000&sort=1) (UTC), continuous from 2016-10-29. Genesis day has no candle; its 24.766875 ZEC of Founders' Reward carry no dollar value. CoinGecko's full history is paywalled; spot checks against ZecBlock's daily price agree after 2016 (2020-11-18: 63.27 vs 63.33; 2024-11-23: 48.79 vs 48.78). The first days of trading in October and November 2016 were thin and extreme; their closes are kept as recorded.
 
 `npx tsx scripts/gen-funding-history.ts` regenerates the file; it refuses gaps, a non-increasing first height or a missing close. The page adds, live, the blocks mined after the last complete day, at the current rules.
 
@@ -23,7 +23,7 @@ Only two inputs are observed, one row per complete UTC day in `src/data/funding/
 
 `src/lib/funding/consensus.test.ts` pins the rules to mainnet:
 
-- mandatory coinbase outputs at heights 1, 2, 9,999, 10,000, 19,999, 20,000, 653,599, 653,600, 1,046,399, 1,046,400, 2,726,399, 2,726,400, 3,146,399, 3,146,400, 3,364,600, 3,428,143 and 3,490,000 ([CipherScan block API](https://api.mainnet.cipherscan.app/api/block/1046400)). Founders' Reward and funding-stream outputs are required by consensus to pay exactly the stream value, so they fix the rules; the miner output is not compared, because miners may claim less than allowed and old fee fields are unreliable;
+- mandatory coinbase outputs at heights 1, 2, 9,999, 10,000, 19,999, 20,000, 653,599, 653,600, 1,046,399, 1,046,400, 2,726,399, 2,726,400, 3,146,399, 3,146,400, 3,364,600, 3,428,143 and 3,490,000 ([ZecBlock block API](https://api.zecblock.com/v1/blocks/1046400)). Founders' Reward and funding-stream outputs are required by consensus to pay exactly the stream value, so they fix the rules; the miner output is not compared, because miners may claim less than allowed and old fee fields are unreliable;
 - the era totals above, and the NU6.1 disbursement equal to the lockbox accrued since NU6;
 - the node's lockbox value pool: 6,537,637,500,000 zat at height 3,495,073, exactly the rules' result. The page repeats this comparison live.
 

@@ -1313,7 +1313,7 @@ export function MarketAnalysis({ initial }: { initial: MarketDashboard }) {
                   : "Snapshot · "}
                 {stamp(data.supply.fetchedAt)}. This checks the node response’s
                 consistency, not proof of reserves.{" "}
-                <Out href="https://cipherscan.app/ironwood">
+                <Out href="https://zecblock.com/ironwood">
                   Ironwood tracker
                 </Out>
                 .

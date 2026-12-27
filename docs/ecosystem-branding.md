@@ -18,7 +18,7 @@ The registry's existing logos remain unchanged. Only the files below are added. 
 | Local asset under `public/logos/ecosystem/` | Official source | Asset |
 | --- | --- | --- |
 | `zakura.png` | [Zakura](https://zakura.com/) — HTML apple-touch icon | [PNG](https://zakura.com/apple-touch-icon.png?h=8f8253a6fc48984781d0) |
-| `cipherscan.png` | [CipherScan media kit](https://cipherscan.app/press) — logo mark for small spaces | [PNG](https://cipherscan.app/logo.png) |
+| `../explorers/zecblock.svg` | [ZecBlock press kit](https://zecblock.com/press) — mark, the file the explorer selector already serves (checked 2026-12-27) | [SVG](https://zecblock.com/brand/zecblock-mark.svg) |
 | `free2z.png` | [Free2Z](https://free2z.cash/) — HTML apple-touch icon | [PNG](https://free2z.cash/brand/apple-touch-icon.png) |
 | `bison-wallet.png` | [Bison Wallet](https://bisonwallet.org/) — HTML favicon | [PNG](https://bisonwallet.org/img/favicon.png) |
 | `zcash.png` | [zcash GitHub namespace](https://github.com/zcash) | [Avatar](https://avatars.githubusercontent.com/u/16122764?v=4&s=128) |

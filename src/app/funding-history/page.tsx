@@ -46,7 +46,7 @@ const usd = (dollars: number, compact = true) =>
   formatUsdCents(Math.round(dollars * 100), { compact });
 const pct = (part: number, whole: number) =>
   whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : "·";
-const blockLink = (h: number) => `https://cipherscan.app/block/${h}`;
+const blockLink = (h: number) => `https://zecblock.com/block/${h}`;
 const monthYear = (iso: string | null) =>
   iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "·";
 
@@ -286,7 +286,7 @@ export default async function FundingHistoryPage() {
       <div className={styles.section}>
         <SectionHeading
           title="Milestones"
-          description="The heights where the rules changed. Each links to its block on CipherScan."
+          description="The heights where the rules changed. Each links to its block on ZecBlock."
         />
         <ol className={styles.events}>
           {[
