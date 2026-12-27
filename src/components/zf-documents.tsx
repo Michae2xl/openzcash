@@ -8,7 +8,7 @@ import {
   yearSpan,
   type DocLink,
 } from "@/lib/zf/documents";
-import styles from "./zf-documents.module.css";
+import styles from "./zf-records.module.css";
 
 function NotListed() {
   return (

@@ -6,7 +6,7 @@ import {
   quarterLabel,
   quarterRows,
 } from "@/lib/zf/reports";
-import styles from "./zf-reports.module.css";
+import styles from "./zf-records.module.css";
 
 /**
  * Every quarterly report the Zcash Foundation lists, one row per quarter from
