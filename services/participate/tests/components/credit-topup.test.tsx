@@ -109,8 +109,8 @@ describe("DAO wallet credit top-ups", () => {
   it("uses the same exact invoice URI for the wallet link and locally generated QR", async () => {
     await setup(vi.fn().mockResolvedValue(response(view([pending]))));
     expect(screen.getByRole("link", { name: "Open wallet" })).toHaveAttribute("href", pending.paymentUri);
-    expect(qr.toDataURL).toHaveBeenCalledWith(pending.paymentUri);
     const image = await screen.findByRole("img", { name: "QR code for this Zcash payment request" });
+    expect(qr.toDataURL).toHaveBeenCalledWith(pending.paymentUri);
     expect(image).toHaveAttribute("src", qrImage);
     expect(screen.getByLabelText("Receiving address")).toHaveValue(receiver);
     expect(screen.getByLabelText("Payment memo")).toHaveValue(memo);
