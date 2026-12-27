@@ -1,9 +1,14 @@
 import Link from "next/link";
-import { IconGlobe, IconTerminal, IconWallet } from "@/components/icons";
+import { IconGlobe, IconSwap, IconTerminal, IconWallet } from "@/components/icons";
 import { NU8 } from "@/lib/governance/open-decisions";
 import { postQuantumPoll } from "@/lib/governance/post-quantum";
-import { zipLink } from "@/lib/governance/upgrades";
+import { blockLink, zipLink } from "@/lib/governance/upgrades";
 import s from "./highlights.module.css";
+
+const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const fullDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const pollShare = (topic: RegExp) => postQuantumPoll.questions.find(q => topic.test(q.topic))?.percent;
+const pollZec = Math.max(...postQuantumPoll.questions.map(q => q.total));
 
 export function Nu8Details() {
   return (
@@ -17,16 +22,22 @@ export function Nu8Details() {
         </div>
         <div>
           <dt>Sapling</dt>
-          <dd>New deposits stop. Existing funds can move within Sapling or leave the pool. Ironwood remains available.</dd>
+          <dd>{NU8.sapling}</dd>
         </div>
         <div>
           <dt>Transactions</dt>
-          <dd>Version 7 makes fees explicit and supports voluntary NSM contributions. Versions 5 and 6 remain valid.</dd>
+          <dd>{NU8.transactions}</dd>
         </div>
       </dl>
+      <p className={s.context}>
+        An independent, advisory coinholder poll closed {day.format(new Date(postQuantumPoll.closesAt))}.
+        {" "}Of about {(pollZec / 1e6).toFixed(2)}M ZEC, {pollShare(/signatures/i)} supported the signatures
+        and {pollShare(/Sapling/)} the Sapling rule.{" "}
+        <Link href="/governance?view=polls#post-quantum">Poll results <span aria-hidden>→</span></Link>
+      </p>
       <div className={s.links}>
-        <Link href="/governance?view=polls#post-quantum">Post-quantum poll · {postQuantumPoll.questions[0].percent} support for signatures →</Link>
-        {[NU8.signature, zipLink(219), zipLink(248), NU8.deployment, NU8.testnet].map(link =>
+        {[NU8.signature, zipLink(273), zipLink(219), zipLink(248), zipLink(2002), zipLink(233),
+          NU8.deployment, blockLink(NU8.height), NU8.testnet].map(link =>
           <a href={link.href} key={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>
         )}
       </div>
@@ -37,7 +48,10 @@ export function Nu8Details() {
 
 /** Points to live boards; per-wallet status is not copied here because it changes daily. */
 function Nu8Readiness() {
-  const { code, guide, forum, zebra, zakura } = NU8.readiness;
+  const { code, guide, forum, zebra, zakura, sapling, zebraNotes, zakuraNotes } = NU8.readiness;
+  const { nodes } = NU8;
+  const lastBlock = (line: (typeof nodes.lines)[number]) =>
+    `${line.name} through ${line.lastBlock.toLocaleString("en-US")} (about ${fullDay.format(new Date(line.lastBlockDate))})`;
   const external = (link: { label: string; href: string }) =>
     <a href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>;
   return (
@@ -59,9 +73,16 @@ function Nu8Readiness() {
         </li>
         <li>
           <h4><IconTerminal aria-hidden /> Node operators</h4>
-          <p>Check the release notes for explicit NU8 Mainnet support at block {NU8.mainnetBlock}.
-            A Testnet release may not follow Mainnet past that height.</p>
+          <p>Peers need protocol version {nodes.protocolVersion} or later. Zakura {nodes.zakura.first} and
+            Zebra {nodes.zebra.first} are the first releases that follow NU8. Each release line stops at a
+            set block: {nodes.lines.map(lastBlock).join(", ")}.</p>
           <div className={s.links}>{external(zebra)} {external(zakura)}</div>
+        </li>
+        <li>
+          <h4><IconSwap aria-hidden /> Mining pools &amp; exchanges</h4>
+          <p>Block templates carry a version 7 coinbase and cannot pay a Sapling address.
+            A withdrawal to a <code>zs</code> address from outside Sapling is rejected.</p>
+          <div className={s.links}>{external(sapling)} {external(zebraNotes)} {external(zakuraNotes)}</div>
         </li>
       </ul>
     </section>

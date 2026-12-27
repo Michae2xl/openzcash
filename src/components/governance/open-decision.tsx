@@ -8,6 +8,7 @@ import {
 import {
   NU71_RESULT,
   NU8,
+  NU8_TIMELINE,
   POLL_STATUS_LABEL,
   pollStatus,
   stepStates,
@@ -23,11 +24,24 @@ interface OpenDecisionViewProps {
   earlierPolls: number;
 }
 
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Short names for the ballot's questions, which the table lists in ballot order. */
+const PROPOSALS: Partial<Record<string, string>> = {
+  "wind-down": "Wind down ZCG",
+  "future-fund": "Dev & Legal Defense lockbox",
+  "adoption-pool": "Zcash Adoption Pool",
+  "existing-funding": "Maintain ZCG funding",
+  "20-second-blocks": "20-second block target",
+};
+
 function VotingResults({ round }: { round: ComparisonRound }) {
   const panels = round.bodies.filter((body) => body.unit === "votes");
-  const questions = round.questions.filter(
-    (q) => q.id === "future-fund" || q.id === "20-second-blocks",
-  );
   return (
     <section aria-labelledby="decision-results">
       <h3 id="decision-results">How the panels voted</h3>
@@ -40,7 +54,7 @@ function VotingResults({ round }: { round: ComparisonRound }) {
           </tr>
         </thead>
         <tbody>
-          {questions.map((question) => {
+          {round.questions.map((question) => {
             const result = questionResult(question, "coinholders", false);
             const support = result.options.find(
               (option) => option.id === "support",
@@ -67,9 +81,8 @@ function VotingResults({ round }: { round: ComparisonRound }) {
                   <Link
                     href={`/governance?view=polls&round=${round.id}&question=${question.id}#poll-comparison`}
                   >
-                    {question.id === "future-fund"
-                      ? "Dev & Legal Defense lockbox"
-                      : "20-second block target"}{" "}
+                    {PROPOSALS[question.id] ?? question.title}
+                    {"\u00a0"}
                     <span aria-hidden="true">→</span>
                   </Link>
                 </th>
@@ -99,12 +112,13 @@ function VotingResults({ round }: { round: ComparisonRound }) {
       </table>
       <p className={styles.note}>
         Coinholder support is weighted by the ZEC cast on each question,
-        including abstentions.
+        including abstentions. {NU71_RESULT.accepted}
       </p>
       <details className={styles.details}>
         <summary>Panel split and miner signals</summary>
         <p>
-          {NU71_RESULT.panelSplit} {NU71_RESULT.minerSignals}
+          {NU71_RESULT.panelSplit} {NU71_RESULT.statusQuo}{" "}
+          {NU71_RESULT.minerSignals}
         </p>
       </details>
     </section>
@@ -117,19 +131,15 @@ export function OpenDecisionView({
   earlierPolls,
 }: OpenDecisionViewProps) {
   const status = pollStatus(decision, today);
-  const states = stepStates(decision.steps, today.slice(0, 10)).map(
-    (state, index) =>
-      status === "closed" && decision.steps[index].from === decision.opens
-        ? "done"
-        : state,
+  // The poll's own steps, then what followed the decision up to the activation.
+  const steps = [...decision.steps, ...NU8_TIMELINE];
+  const states = stepStates(steps, today.slice(0, 10)).map((state, index) =>
+    status === "closed" && steps[index].from === decision.opens
+      ? "done"
+      : state,
   );
   const round = comparisons.rounds.find((item) => item.id === "2026-12-nu71");
-  const resultDate = new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(NU71_RESULT.date));
+  const resultDate = shortDate.format(new Date(NU71_RESULT.date));
 
   return (
     <article
@@ -146,7 +156,7 @@ export function OpenDecisionView({
           <h2 id="governance-open-decision">{decision.title}</h2>
           <p className={styles.status}>
             <i aria-hidden="true" />
-            ZIP 1018 · Mainnet block {NU8.mainnetBlock}
+            ZIP 1018 · NU8 · Mainnet block {NU8.mainnetBlock}
           </p>
           <p className={styles.summary}>{decision.note}</p>
           <p className={styles.summary}>{NU71_RESULT.implementation}</p>
@@ -178,13 +188,38 @@ export function OpenDecisionView({
               <dd>Future Dev and Legal Defense Fund Lockbox</dd>
             </div>
           </dl>
-          <p>The separate coinholder lockbox keeps its 12% share.</p>
+          <dl className={styles.terms}>
+            <div>
+              <dt>Lockbox withdrawals</dt>
+              <dd>None until a future ZIP</dd>
+            </div>
+            <div>
+              <dt>ZCG removal to the NSM</dt>
+              <dd>
+                50,000 ZEC by{" "}
+                <time dateTime={NU8.removalDue}>
+                  {shortDate.format(new Date(NU8.removalDue))}
+                </time>
+              </dd>
+            </div>
+            <div>
+              <dt>Coinholder-Controlled Fund</dt>
+              <dd>12%, unchanged</dd>
+            </div>
+          </dl>
           <details className={styles.details}>
             <summary>Funding terms in the draft</summary>
             <p>
               The new lockbox receives 8% until the third halving.{" "}
-              {NU71_RESULT.lockboxTerm}
+              {NU71_RESULT.withdrawals} {NU71_RESULT.lockboxTerm}
             </p>
+            <p>
+              {NU71_RESULT.removal} {NU71_RESULT.removalMeans}{" "}
+              <Link href="/nsm">
+                NSM balance <span aria-hidden="true">→</span>
+              </Link>
+            </p>
+            <p>{NU71_RESULT.owners}</p>
           </details>
         </section>
       </div>
@@ -225,10 +260,13 @@ export function OpenDecisionView({
             {decision.window} <span>·</span> {POLL_STATUS_LABEL[status]}
           </p>
         </div>
-        <ol className={timeline.calendar} aria-label="Poll calendar">
-          {decision.steps.map((step, index) => (
+        <ol
+          className={timeline.calendar}
+          aria-label="Poll and activation calendar"
+        >
+          {steps.map((step, index) => (
             <li
-              key={step.from}
+              key={`${step.from} ${step.label}`}
               className={timeline.calendarStep}
               data-state={states[index]}
               aria-current={states[index] === "now" ? "step" : undefined}

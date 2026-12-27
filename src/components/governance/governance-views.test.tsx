@@ -88,7 +88,13 @@ describe("governance views", () => {
     );
     expect(screen.getByText(/Public Testnet activated at block 4,726,000/).textContent)
       .toContain("NU8 activated on Mainnet at block 3,685,000");
-    expect(screen.getByText(/ZIP 223.*remains a separate proposal/)).toBeTruthy();
+    expect(screen.getByText(/ZIP 223.*not in ZIP 280.*25 seconds/).textContent)
+      .toContain("lockbox (ZIP 1018) shipped inside NU8; no separate NU7.1 upgrade activated");
+    expect(
+      screen.getByText(
+        /^Zcash Foundation, ZODL, Shielded Labs, Valar Group and Project Tachyon found rough consensus/,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText("From NU8 · ZIP 1018")).toBeTruthy();
     expect(screen.getByRole("link", { name: /NU8 deployment/ }).getAttribute("href"))
       .toBe("https://zips.z.cash/zip-0280");
@@ -105,8 +111,17 @@ describe("governance views", () => {
       />,
     );
     const table = screen.getByRole("table", { name: "How the panels voted" });
+    expect(within(table).getAllByRole("row")).toHaveLength(6);
+    expect(
+      screen.getByText(/weighted by the ZEC cast on each question/).textContent,
+    ).toContain(
+      "rough consensus for the lockbox and the 20-second target, the two proposals that a majority of participating ZEC and a majority of panels supported",
+    );
     for (const [proposal, question, share, panels] of [
+      ["Wind down ZCG", "wind-down", "92.3%", "0 of 5"],
       ["Dev & Legal Defense lockbox", "future-fund", "99.2%", "4 of 5"],
+      ["Zcash Adoption Pool", "adoption-pool", "1.0%", "4 of 5"],
+      ["Maintain ZCG funding", "existing-funding", "1.2%", "4 of 5"],
       ["20-second block target", "20-second-blocks", "98.5%", "5 of 5"],
     ]) {
       const row = within(table).getByRole("row", {
@@ -120,6 +135,67 @@ describe("governance views", () => {
         `/governance?view=polls&round=2026-12-nu71&question=${question}#poll-comparison`,
       );
     }
+  });
+
+  it("shows the removal, the missing withdrawal rule and the fund's name outside the collapsed terms", () => {
+    const { container } = render(
+      <OpenDecisionView decision={OPEN_DECISION} today="2026-12-27" earlierPolls={10} />,
+    );
+    const funding = container.querySelector<HTMLElement>(
+      'section[aria-labelledby="decision-funding"]',
+    )!;
+    const terms = within(funding).getByText("Funding terms in the draft").closest("details")!;
+    const rows = [...funding.querySelectorAll("dl > div")]
+      .filter((row) => !terms.contains(row))
+      .map((row) => [
+        row.querySelector("dt")!.textContent,
+        row.querySelector("dd")!.textContent,
+      ]);
+    expect(rows.slice(-3)).toEqual([
+      ["Lockbox withdrawals", "None until a future ZIP"],
+      ["ZCG removal to the NSM", "50,000 ZEC by Jan 16, 2027"],
+      ["Coinholder-Controlled Fund", "12%, unchanged"],
+    ]);
+    expect(terms.textContent).toContain("withdrawals need a future ZIP");
+    expect(funding.querySelector('time[datetime="2027-01-16T03:33:10.000Z"]')!.textContent).toBe("Jan 16, 2027");
+    expect(terms.textContent).toContain(
+      "remove 50,000 ZEC from circulation, credited to the NSM, no later than 30 days after activation (January 16, 2027)",
+    );
+    expect(terms.textContent).toContain("one or more Mainnet transactions under ZIP 233");
+    expect(within(terms).getByRole("link", { name: /NSM balance/ }).getAttribute("href")).toBe("/nsm");
+    expect(terms.textContent).toContain("No consensus rule enforces it");
+    expect(terms.textContent).toContain("Sean Bowe (Tachyon Group)");
+    expect(container.textContent).not.toMatch(/coinholder lockbox|separate transactions/);
+  });
+
+  it("puts the status quo caveat beside the panel split", () => {
+    render(
+      <OpenDecisionView decision={OPEN_DECISION} today="2026-12-27" earlierPolls={10} />,
+    );
+    const split = screen.getByText("Panel split and miner signals").closest("details")!;
+    expect(split.textContent).toContain("ZecHub split 11 to 11");
+    expect(split.textContent).toContain("ZCAP 59.6% against 54.1%");
+    expect(split.textContent).toContain("the only Dev Fund proposal that both coinholders and panels accepted");
+    expect(split.textContent).toContain("29,901 carried no ballot");
+  });
+
+  it("carries the timeline past the poll to the Mainnet activation", () => {
+    render(
+      <OpenDecisionView
+        decision={OPEN_DECISION}
+        today="2026-12-27T12:00:00.000Z"
+        earlierPolls={10}
+      />,
+    );
+    const steps = within(
+      screen.getByRole("list", { name: "Poll and activation calendar" }),
+    ).getAllByRole("listitem");
+    expect(steps).toHaveLength(10);
+    expect(steps.map((step) => step.dataset.state)).toEqual(Array(10).fill("done"));
+    expect(steps[4].textContent).toBe("Dec 1Rough consensus announced");
+    expect(steps[5].textContent).toBe("Dec 4NU8 deployment ZIP created");
+    expect(steps[9].textContent).toBe("Dec 17, 03:33 UTCNU8 on Mainnet");
+    expect(steps[9].querySelector("time")!.getAttribute("datetime")).toBe("2026-12-17");
   });
 
   it("opens a shared poll comparison link on the polls", () => {

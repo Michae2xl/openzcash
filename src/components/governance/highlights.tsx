@@ -30,7 +30,7 @@ function cycleCard(now: number) {
     action: "Live shares", href: cycleHref("results"),
   };
   if (phase.step === 2) return {
-    label: "Scheduled vote", text: `Through ${deadline(c.voteClose)}. Check FPF for voting instructions.`,
+    label: "Scheduled vote", text: `${date.format(new Date(c.voteOpen))} through ${deadline(c.voteClose)}. Check FPF for voting instructions.`,
     action: "FPF schedule", href: c.source,
   };
   if (phase.step === 1) return {
@@ -105,7 +105,7 @@ export function Highlights({ election, asOf, surface = "governance" }: ElectionP
         <article className={s.feature}>
           <div className={s.tag}><IconShield aria-hidden />Network upgrade</div>
           <h2>NU8 · Bonsai</h2>
-          <p><strong>Mainnet block {NU8.mainnetBlock}</strong><br />Active since {date.format(new Date(NU8.mainnetDate))}</p>
+          <p><strong>Mainnet block {NU8.mainnetBlock}</strong><br />Active since <time dateTime={NU8.mainnetTime}>{deadline(NU8.mainnetTime)}</time></p>
           <Link href={news ? "/governance?view=now#nu8" : "/zcash-network"}>
             {news ? "What changes" : "Track the network"} <span aria-hidden>→</span>
           </Link>
