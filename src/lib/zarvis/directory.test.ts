@@ -76,7 +76,7 @@ describe("Wallet catalog lookup", () => {
     );
     expect(ios.allWallets.split(", ")).toHaveLength(SOFTWARE.length + HARDWARE.length);
     expect(ios).toMatchObject({
-      catalogRevisedOn: "2026-10-15",
+      catalogRevisedOn: "2026-12-27",
       totalWallets: 19,
       hardwareWallets: 3,
     });
@@ -95,9 +95,9 @@ describe("Wallet catalog lookup", () => {
     expect(zingo.wallets).toHaveLength(1);
     expect(zingo.wallets[0]).toMatchObject({
       maker: "Zingo Labs",
-      platforms: "iOS, Android",
-      shielded: "unknown",
-      availability: "unknown",
+      platforms: "iOS, Android, Desktop",
+      shielded: "full",
+      availability: "match",
       site: "https://zingolabs.org/zingo/",
       sourceCode: "https://github.com/zingolabs",
     });
@@ -110,6 +110,22 @@ describe("Wallet catalog lookup", () => {
     expect(zashi.wallets.map((w) => w.name)).toEqual(["Zodl"]);
     expect(walletsContext("open source wallet with audit").filter.names).toEqual([]);
   });
+  it("selects the MetaMask Snap by its own name and not by the words of its publisher", () => {
+    expect(walletsContext("Is the MetaMask snap working?").filter.names).toEqual(["MetaMask Snap"]);
+    expect(walletsContext("Which wallets came from community grants?").filter.names).toEqual([]);
+    expect(walletsContext("MetaMask snap").wallets[0]).toMatchObject({
+      maker: "Zcash Community Grants",
+      shielded: "unknown",
+      availability: "unknown",
+      site: "https://snaps.metamask.io/snap/npm/zcashcommunitygrants/webzjs-zcash-snap/",
+      sourceCode: "https://github.com/ZcashCommunityGrants/WebZjs",
+    });
+  });
+  it("reports Ywallet as unavailable for Zcash while keeping its record findable by name", () => {
+    const ywallet = walletsContext("Can I still use Ywallet?");
+    expect(ywallet.filter.names).toEqual(["Ywallet"]);
+    expect(ywallet.wallets[0]).toMatchObject({ shielded: "unavailable", availability: "excluded", note: expect.stringContaining("zkool") });
+  });
   it("finds Zucchini by name with its official site and no unverified source or audit claims", () => {
     const zucchini = walletsContext("Zucchini browser wallet");
     expect(zucchini.filter.names).toEqual(["Zucchini Wallet"]);
@@ -117,7 +133,7 @@ describe("Wallet catalog lookup", () => {
     expect(zucchini.wallets[0]).toMatchObject({
       name: "Zucchini Wallet",
       maker: "Zucchini",
-      platforms: "Browser extension",
+      platforms: "Android, Browser extension",
       shielded: "full",
       availability: "match",
       site: "https://zucchinifi.xyz/",
@@ -130,19 +146,25 @@ describe("Wallet catalog lookup", () => {
     const android = walletsContext("android shielded");
     const names = android.wallets.map((wallet) => wallet.name);
     expect(names).toContain("Zodl");
+    expect(names).toContain("Zucchini Wallet");
+    expect(names).not.toContain("Ywallet");
+    expect(android.allWallets).toContain("Ywallet:unavailable");
     expect(names).not.toContain("Brave Wallet");
-    expect(android.allWallets).toContain("Brave Wallet:unavailable");
+    expect(android.allWallets).toContain("Brave Wallet:unknown");
+    // A plain Android request lists Brave, where Zcash is enabled, without calling it shielded there.
+    expect(walletsContext("android").wallets.find((wallet) => wallet.name === "Brave Wallet"))
+      .toMatchObject({ platforms: "iOS, Android, Desktop", shielded: "unknown", availability: "match" });
     expect(names).not.toContain("MetaMask Snap");
     expect(names).not.toContain("Zipher");
     expect(names).not.toContain("zSTASH");
-    expect(walletsContext("Ledger wallet").wallets[0]).toMatchObject({ shielded: "full", note: expect.stringContaining("Ledger Wallet Desktop 4.21+") });
+    expect(walletsContext("Ledger wallet").wallets[0]).toMatchObject({ shielded: "full", note: expect.stringContaining("Desktop 4.32.1") });
   });
   it("keeps the inventory, revision date and note ahead of the rows when many wallets match", () => {
     for (const q of ["", "Android"]) {
       const out = compactData(walletsContext(q), q, charBudget("wallets"), rowLimit("wallets"));
       const shown = out.data as { allWallets: string; catalogRevisedOn: string; note: string; wallets: { shown: unknown[] } };
       expect(shown.allWallets.split(", "), q).toHaveLength(19);
-      expect(shown.catalogRevisedOn).toBe("2026-10-15");
+      expect(shown.catalogRevisedOn).toBe("2026-12-27");
       expect(shown.note).toContain("last edit");
       expect(shown.wallets.shown.length, q).toBeGreaterThanOrEqual(10);
     }

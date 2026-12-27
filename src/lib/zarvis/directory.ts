@@ -30,7 +30,7 @@ const PLATFORMS: Array<[RegExp, string]> = [
   [/\bhardware\b/, "Hardware"],
 ];
 const NOISE = new Set(
-  "wallet wallets carteira carteiras support supports supported suporta suportam which what quais qual list lista best melhor recommended recomendada use usar shielded blindada blindadas transparent transparente partial parcial full completa hardware software ios android desktop browser extension web app apps mobile open source audit audited audits safe secure cold privacy private available version".split(
+  "wallet wallets carteira carteiras support supports supported suporta suportam which what quais qual list lista best melhor recommended recomendada use usar shielded blindada blindadas transparent transparente partial parcial full completa hardware software ios android desktop browser extension web app apps mobile open source audit audited audits safe secure cold privacy private available version community grants".split(
     " ",
   ),
 );
@@ -48,7 +48,7 @@ const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A former name in the note ("Formerly Zashi") is still how people ask for the wallet. */
 const formerName = (w: Wallet) =>
   w.note.match(/\bformerly ([\p{L}\p{N}!]+)/iu)?.[1] ?? "";
-/** A name word must start a word of the name, maker or former name, so "so" never selects "Brave Software" and "safe" never selects ChainSafe's wallet. */
+/** A name word must start a word of the name, maker or former name, so "so" never selects "Brave Software" and "stone" never selects Keystone. A maker's generic words ("community", "grants") are noise, so a question about grants never selects the Snap that Zcash Community Grants publishes. */
 const namesWallet = (t: string, w: Wallet) =>
   t.length >= 3 &&
   new RegExp(`\\b${escape(t)}`).test(
