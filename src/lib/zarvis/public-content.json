@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceRevision": "988aaddcde97614d",
+  "sourceRevision": "dc52a3531f2cabe1",
   "sourceFiles": 73,
   "documents": [
     {
@@ -289,7 +289,7 @@
       "id": "src/app/zf/page.tsx:0",
       "url": "https://openzcash.org/zf",
       "title": "zf",
-      "text": "Zcash Foundation · OpenZcash\nLive engineering updates, Zebra releases and announcements from the Foundation forum, plus every quarterly transparency report and the Zcon conference series.\nQ2 2026 Report\n2026-08-06\nQ1 2026 Report\n2026-05-19\nQ4 2025 Report\n2026-02-27\n2025 Year in Review\n2026-01-21\nQ3 2025 Report\n2025-11-17\nQ2 2025 Report\n2025-08-28\nQ1 2025 Report\n2025-05-06\nQ4 2024 Report\n2025-04-01\nQ2 and Q3 2024 Quarterly Reports\n2025-01-20\nQ1 2024 Report\n2024-09-09\nQ2 2023 Quarterly Report\n2023-09-14\nZcon7\nZcon VI\nZcon V\nZcon IV\nZcon3\nZcon2Lite\nZcon1\nZcon0\nLatest from the Foundation\nZcash Foundation\nzfnd.org\nFoundation on the forum\nGitHub · ZcashFoundation\nTransparency reports\nZCAP members\nLatest report\nProjects\nLoading the latest Foundation updates...\nCommunity forum\nZcash Foundation category\nFull archive of Foundation reports, updates and announcements.\nnewest\nZcon conferences\nnext · Zcon7 · Cancún\nUpcoming\nCommunity Advisory Panel (ZCAP)\nmembers\nThe volunteer panel that advises the Foundation and votes in ZCG elections.\nPublic roster ↗\nRoster temporarily unavailable. The public sheet may be unreachable; it refreshes automatically."
+      "text": "Zcash Foundation · OpenZcash\nLive engineering updates, Zebra releases and announcements from the Foundation forum, plus every quarterly transparency report and the Zcon conference series.\nQ2 2026 Report\n2026-08-06\nQ1 2026 Report\n2026-05-19\nQ4 2025 Report\n2026-02-27\n2025 Year in Review\n2026-01-21\nQ3 2025 Report\n2025-11-17\nQ2 2025 Report\n2025-08-28\nQ1 2025 Report\n2025-05-06\nQ4 2024 Report\n2025-04-01\nQ2 and Q3 2024 Quarterly Reports\n2025-01-20\nQ1 2024 Report\n2024-09-09\nQ2 2023 Quarterly Report\n2023-09-14\nZcon7\nZcon VI\nZcon V\nZcon IV\nZcon3\nZcon2Lite\nZcon1\nZcon0\nnext ·\n·\nLatest from the Foundation\nZcash Foundation\nzfnd.org\nFoundation on the forum\nGitHub · ZcashFoundation\nTransparency reports\nZCAP members\nLatest report\nProjects\nLoading the latest Foundation updates...\nCommunity forum\nZcash Foundation category\nFull archive of Foundation reports, updates and announcements.\nnewest\nZcon conferences\nUpcoming\nCommunity Advisory Panel (ZCAP)\nmembers\nThe volunteer panel that advises the Foundation and votes in ZCG elections.\nPublic roster ↗\nRoster temporarily unavailable. The public sheet may be unreachable; it refreshes automatically."
     },
     {
       "id": "src/app/zodl/page.tsx:0",
