@@ -8,6 +8,10 @@ import { db } from "@/lib/db";
 import { getRequestOrigin } from "@/lib/http/request-url";
 import { rejectIfUntrustedWriteOrigin } from "@/lib/http/write-origin";
 import {
+  findReissuableVoterAccessIds,
+  reissueInviteLinks
+} from "@/lib/services/invite-links";
+import {
   InviteServiceError,
   sendPollInvites
 } from "@/lib/services/poll-invites";
@@ -15,7 +19,10 @@ import { issueTicketForVoter } from "@/lib/services/tickets";
 import { ZcashConfigError } from "@/lib/zcash/runtime";
 
 const bodySchema = z.object({
-  pollVoterAccessIds: z.array(z.string().min(1)).min(1)
+  pollVoterAccessIds: z.array(z.string().min(1)).min(1),
+  // Replaces the link of each selected voter before delivering. Without it a
+  // resend carries the link the voter already has.
+  newLink: z.boolean().optional()
 });
 
 function formatZatToZec(value: bigint) {
@@ -59,18 +66,38 @@ export async function POST(
       return NextResponse.json({ error: "POLL_NOT_FOUND" }, { status: 404 });
     }
 
-    const selectedAccesses = await db.pollVoterAccess.findMany({
-      where: {
-        pollId,
-        status: "ACTIVE",
-        id: {
-          in: body.pollVoterAccessIds
-        }
-      },
-      select: {
-        id: true
-      }
-    });
+    const selectedAccesses = body.newLink
+      ? (
+          await findReissuableVoterAccessIds({
+            pollId,
+            pollVoterAccessIds: body.pollVoterAccessIds
+          })
+        ).map((id) => ({ id }))
+      : await db.pollVoterAccess.findMany({
+          where: {
+            pollId,
+            status: "ACTIVE",
+            id: {
+              in: body.pollVoterAccessIds
+            }
+          },
+          select: {
+            id: true
+          }
+        });
+
+    // sendPollInvites reads an empty selection as the whole roster, so a
+    // request that matches no voter stops here.
+    if (selectedAccesses.length === 0) {
+      return NextResponse.json(
+        {
+          error: body.newLink
+            ? "NO_INVITE_TO_REISSUE"
+            : "NO_ACTIVE_VOTER_SELECTED"
+        },
+        { status: 409 }
+      );
+    }
 
     const optionLetters = getActiveOptionLetters(poll);
 
@@ -92,6 +119,14 @@ export async function POST(
 
         throw error;
       }
+    }
+
+    // Replaced last, once nothing but the delivery itself can still fail.
+    if (body.newLink) {
+      await reissueInviteLinks({
+        pollId,
+        pollVoterAccessIds: selectedAccesses.map((access) => access.id)
+      });
     }
 
     const baseUrl = process.env.APP_BASE_URL || getRequestOrigin(request);

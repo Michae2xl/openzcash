@@ -31,6 +31,7 @@ export type AdminVoterRow = {
   statusTone: "neutral" | "success" | "warning";
   canRemove: boolean;
   canSelect: boolean;
+  canReissue: boolean;
 };
 
 export type AdminTurnout = {
@@ -106,7 +107,10 @@ export function buildAdminVoterRows(
       inviteStatus,
       statusTone,
       canRemove,
-      canSelect: needsDeliveryAction(inviteStatuses) && !(input.resultsVisible && hasCompletedVote)
+      canSelect: needsDeliveryAction(inviteStatuses) && !(input.resultsVisible && hasCompletedVote),
+      // A delivered link can be replaced while the poll runs. Vote completion
+      // stays out of this rule: using it would show who has already voted.
+      canReissue: !needsDeliveryAction(inviteStatuses) && !input.resultsVisible
     };
   });
 }

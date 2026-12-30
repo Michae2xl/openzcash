@@ -7,6 +7,7 @@ import {
   createSessionToken,
   verifySessionToken
 } from "@/lib/auth/session-token";
+import { sessionMatchesInviteLink } from "@/lib/domain/invites";
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
@@ -56,6 +57,7 @@ export async function readSession() {
       nick: true,
       status: true,
       expiresAt: true,
+      inviteToken: true,
       poll: { select: { communityId: true } }
     }
   });
@@ -64,7 +66,8 @@ export async function readSession() {
     !access ||
     !access.poll?.communityId ||
     access.status !== "ACTIVE" ||
-    access.expiresAt.getTime() <= Date.now()
+    access.expiresAt.getTime() <= Date.now() ||
+    !sessionMatchesInviteLink(session, access.inviteToken)
   ) {
     return null;
   }

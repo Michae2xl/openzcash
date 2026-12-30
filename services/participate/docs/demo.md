@@ -18,7 +18,7 @@ committee review practice environment, see [Committee practice](committee-practi
 
 ### 3. Voter flow
 - receive Signal invite
-- open the one-time poll link to create the poll session
+- open the one-time poll link and confirm with `Open ballot` to create the poll session
 - choose one answer
 - confirm and lock the ticket
 - show the single QR
