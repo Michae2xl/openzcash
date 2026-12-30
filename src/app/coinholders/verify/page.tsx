@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ACTIVE_CYCLE, cycleHref, roundParam } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, cycleHref, q4ResultsPublished, roundParam } from "@/lib/coinholder/cycles";
 import { CycleTab, PendingCycle } from "../cycle-view";
 import { formatZec } from "@/lib/coinholder/derive";
 import { PROGRAM } from "@/lib/coinholder/program";
@@ -7,22 +7,19 @@ import {
   VERIFIABLE_ROUNDS,
   ZIP_1016_RULE,
   findVerifiableRound,
-  verifyRound,
   type RoundCheck,
 } from "@/lib/coinholder/verify";
 import {
-  chainReport,
   zecDigits,
   type ChainReport,
 } from "@/lib/coinholder/verify-export";
-import { VOTE_CHAIN_ROUNDS } from "@/lib/coinholder/verify-sources";
 import {
   chartText,
   decisionRows,
   nounOf,
   sortDecisions,
 } from "@/lib/coinholder/verify-view";
-import { fetchVoteSummary } from "@/lib/coinholder/vote-chain";
+import { readVerification } from "@/lib/coinholder/verify-server";
 import type { Round } from "@/lib/coinholder/types";
 import { APPS } from "@/lib/design-routes";
 import { pageMetadata } from "@/lib/seo/page-metadata";
@@ -49,17 +46,18 @@ export const metadata = pageMetadata({
   card: {
     title: "Verify it yourself",
     kicker: "Every tally, the ZIP 1016 rule and the published outcome",
-    stat: `${ACTIVE_CYCLE.label} · In progress`,
+    stat: `${VERIFIABLE_ROUNDS[0].label} · ${VERIFIABLE_ROUNDS[0].proposals.length} proposals`,
   },
 });
 
 const verifyHref = (id: string) => cycleHref("verify", id);
 const resultsHref = (id: string) => cycleHref("results", id);
 function RoundTabs({ current }: { current: string }) {
+  const published = q4ResultsPublished();
   return (
     <RoundTabsNav current={current}>
-      <CycleTab view="verify" current={current} />
-      {VERIFIABLE_ROUNDS.map((r) => (
+      {!published && <CycleTab view="verify" current={current} />}
+      {VERIFIABLE_ROUNDS.filter(r => published || r.id !== ACTIVE_CYCLE.id).map((r) => (
         <Link
           key={r.id}
           href={verifyHref(r.id)}
@@ -104,7 +102,10 @@ function Limits({
         <div className={styles.card}>
           <h3 className={styles.cardTitle}>Checked here</h3>
           <ul className={styles.bullets}>
-            {chain?.status === "ok" ? (
+            {chain && "parts" in chain ? (
+              <li>Compared {c.chainChecked ?? 0} of {c.withTally} tallies with the finalized vote-chain records.
+                Each comparison uses the ballot part and its local question number. The FPF renewal offered only Accept and Reject.</li>
+            ) : chain?.status === "ok" ? (
               <li>
                 {differ === 0
                   ? "Each tally on this site equals the vote chain's finalized summary, all four options to the 0.125 ZEC, fetched live and hashed."
@@ -143,9 +144,7 @@ function Limits({
           <ul className={styles.bullets}>
             {chain?.status === "unavailable" ? (
               <li>
-                The comparison with the vote chain did not run this time:
-                neither server answered. Reload in a few minutes, or run the
-                steps above.
+                {"parts" in chain ? "At least one finalized ballot was unavailable. Its tallies come from the archive." : "The comparison with the vote chain did not run this time."} Reload in a few minutes or run the steps above.
               </li>
             ) : null}
             {chain ? (
@@ -183,18 +182,15 @@ export default async function VerifyPage({
 }) {
   const { round: param } = await searchParams;
   const id = roundParam(param);
-  const round = id ? findVerifiableRound(id) : undefined;
-  if (!round) {
+  const round = findVerifiableRound(id);
+  if (!round || (round.id === ACTIVE_CYCLE.id && !q4ResultsPublished())) {
     return <div className={styles.page}>
       <header className={styles.head}><h1 className={styles.title}>Verify it yourself</h1></header>
-      <RoundTabs current={ACTIVE_CYCLE.id} />
-      <PendingCycle view="verify" />
+      <RoundTabs current={round?.id ?? ""} />
+      {round ? <PendingCycle view="verify" /> : <p className={styles.lede}>There is no published tally for this round. Select a round above.</p>}
     </div>;
   }
-  const chainId = VOTE_CHAIN_ROUNDS[round.id];
-  const live = chainId ? await fetchVoteSummary(chainId) : null;
-  const check = verifyRound(round, live?.ok ? live.summary : null);
-  const chain = chainReport(round.id, live);
+  const { check, chain } = await readVerification(round);
   const digits = zecDigits(check);
   const decisions = decisionRows(round, check, digits);
   return (

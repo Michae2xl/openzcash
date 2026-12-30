@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { q4Reply, q4Replies } from "@/lib/coinholder/verify-test-fixture";
 import { parseVoteSummary } from "@/lib/coinholder/verify";
 import type { ChainResult } from "@/lib/coinholder/vote-chain";
 
@@ -37,8 +38,36 @@ beforeEach(() => {
 });
 
 describe("GET /api/coinholders/verify", () => {
-  it("returns Q3 2026 as JSON by default, checked against the vote chain", async () => {
-    const res = await get("");
+  it("defaults to both Q4 ballots with unique questions and separate source hashes", async () => {
+    chain.fetchVoteSummary.mockImplementation(q4Reply);
+    const body = await (await get("")).json();
+    expect(body.round.id).toBe("q4-2026");
+    expect(body.summary).toMatchObject({ proposals: 55, ruleAgrees: 55, chainMatches: 55 });
+    expect(body.chain.parts.map((p: { sha256: string }) => p.sha256)).toEqual(q4Replies.map(p => p.sha256));
+    expect(body.rows[23]).toMatchObject({ part: 2, ballot: 1, id: "107" });
+    expect(body.rows[54]).toMatchObject({ id: "fpf", abstain: null, lower: null });
+    const csv = await (await get("?format=csv")).text();
+    const lines = csv.split("\r\n");
+    expect(lines).toHaveLength(56);
+    expect(lines[0]).toMatch(/"part","proposal_id"$/);
+    expect(lines[1]).toMatch(/"1","93"$/);
+    expect(lines[24]).toMatch(/"2","107"$/);
+  });
+
+  it("keeps both sets of published results when only one live summary is available", async () => {
+    chain.fetchVoteSummary.mockResolvedValueOnce(q4Replies[0]).mockResolvedValueOnce({
+      ok: false, tried: [], error: "offline", checkedAt: "2026-12-30T00:00:00.000Z",
+    });
+    const res = await get("?round=q4-2026");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=60");
+    const body = await res.json();
+    expect(body.chain.status).toBe("unavailable");
+    expect(body.summary).toMatchObject({ ruleAgrees: 55, chainChecked: 23, chainMatches: 23 });
+    expect(body.rows[23].matchesChain).toBeNull();
+  });
+
+  it("returns Q3 2026 as JSON when selected, checked against the vote chain", async () => {
+    const res = await get("?round=q3-2026");
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe(
       "application/json; charset=utf-8",
@@ -116,6 +145,7 @@ describe("GET /api/coinholders/verify", () => {
       const body = await res.json();
       expect(body.error).toMatch(/round/i);
       expect(body.rounds).toEqual([
+        "q4-2026",
         "q3-2026",
         "q1-2026",
         "q4-2025",

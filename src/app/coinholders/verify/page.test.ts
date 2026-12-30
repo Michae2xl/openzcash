@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { q4Reply, q4Replies } from "@/lib/coinholder/verify-test-fixture";
 import { parseVoteSummary } from "@/lib/coinholder/verify";
 import type { ChainResult } from "@/lib/coinholder/vote-chain";
 
@@ -289,11 +290,39 @@ describe("Verify it yourself", () => {
     expect(chain.fetchVoteSummary).not.toHaveBeenCalled();
   });
 
-  it("shares a card for the pending current round", () => {
+  it("opens Q4, presents both hashes and all 55 comparisons, and never repeats the active tab", async () => {
+    chain.fetchVoteSummary.mockImplementation(q4Reply);
+    const html = await render("");
+    expect(rows(html)).toBe(55);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html.match(/>Q4 2026<\/a>/g)).toHaveLength(1);
+    expect(html).toContain('data-positive="true">55 of 55');
+    expect(html).toContain("11 Funded · 44 Rejected");
+    expect(html).toContain("55 rows · 2 ballots");
+    expect(html).toContain("54 of 55 without");
+    expect(html).not.toContain("Awaiting publication");
+    for (const part of q4Replies) {
+      expect(html).toContain(part.sha256);
+      expect(html).toContain(part.url);
+    }
+  });
+
+  it("never claims full verification when one Q4 part fails", async () => {
+    chain.fetchVoteSummary.mockResolvedValueOnce(q4Replies[0]).mockResolvedValueOnce({
+      ok: false, tried: [], checkedAt: "2026-12-30T03:00:00.000Z",
+    });
+    const html = await render("q4-2026");
+    expect(html).toContain("23 matched · 0 differed · 32 unchecked");
+    expect(html).not.toContain('data-positive="true"');
+    expect(html).not.toContain("equals the vote chain");
+    expect(rows(html)).toBe(55);
+  });
+
+  it("shares a card for the completed current round", () => {
     const [image] = metadata.openGraph?.images as { url: string }[];
     expect(
       new URL(image.url, "https://openzcash.org").searchParams.get("n"),
-    ).toBe("Q4 2026 · In progress");
+    ).toBe("Q4 2026 · 55 proposals");
     expect(metadata.openGraph).toMatchObject({ url: "/coinholders/verify" });
   });
 });

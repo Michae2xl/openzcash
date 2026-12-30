@@ -15,6 +15,8 @@ export type VerdictRow = {
   roundId: string;
   roundLabel: string;
   roundHref: string;
+  part?: number;
+  proposalId: string;
   question: number | null;
   title: string;
   applicant: string | null;
@@ -61,19 +63,19 @@ export function VerdictsTable({
       (r) =>
         (round === "all" || r.roundId === round) &&
         (outcome === "all" || r.outcome === outcome) &&
-        (!q || (/^#\d+$/.test(q) ? `#${r.question}` === q :
-          `${r.question ?? ""} ${r.title} ${r.applicant ?? ""}`.toLowerCase().includes(q))),
+        (!q || (/^#\d+$/.test(q) ? `#${r.part ? r.proposalId : r.question}` === q :
+          `${r.part ? r.proposalId : r.question ?? ""} ${r.title} ${r.applicant ?? ""}`.toLowerCase().includes(q))),
     );
     const key = (r: VerdictRow): [number, number | string] => {
       if (sort === "amount") return [0, -(r.requestedUsdCents ?? -1)];
       if (sort === "approval") return [0, -(r.approvalShare ?? -1)];
       if (sort === "name") return [0, r.title.toLowerCase()];
-      return [order.get(r.roundId) ?? 0, r.question ?? 0];
+      return [order.get(r.roundId) ?? 0, r.part ?? 0];
     };
     return [...list].sort((a, b) => {
       const [a1, a2] = key(a),
         [b1, b2] = key(b);
-      return a1 - b1 || (a2 < b2 ? -1 : a2 > b2 ? 1 : 0);
+      return a1 - b1 || (a2 < b2 ? -1 : a2 > b2 ? 1 : (a.question ?? 0) - (b.question ?? 0));
     });
   }, [rows, query, round, outcome, sort, order]);
 
@@ -81,7 +83,9 @@ export function VerdictsTable({
     const csv = tableCsv(
       [
         "Round",
-        "Ballot #",
+        "Proposal ID",
+        "Part",
+        "Question",
         "Proposal",
         "Applicant",
         "Requested (USD)",
@@ -92,6 +96,8 @@ export function VerdictsTable({
       ],
       shown.map((r) => [
         r.roundLabel,
+        r.proposalId,
+        r.part ? String(r.part) : "",
         r.question ? String(r.question) : "",
         r.title,
         r.applicant ?? "",
@@ -216,7 +222,7 @@ export function VerdictsTable({
                   <Link href={r.roundHref} scroll={false}>
                     {r.roundLabel}
                   </Link>
-                  {r.question ? <span> · #{r.question}</span> : null}
+                  {r.part ? <span> · Part {r.part} · Q{r.question} · {r.proposalId === "fpf" ? "FPF" : `#${r.proposalId}`}</span> : r.question ? <span> · #{r.question}</span> : null}
                 </td>
                 <td role="cell" className={styles.num}>
                   <span className={styles.mobileLabel} aria-hidden>Requested</span>

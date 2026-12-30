@@ -2,6 +2,22 @@
 
 The Coinholder page combines two different public records: finalized coin-weighted results and a history of accepted encrypted vote commitments. The time chart measures protocol activity. It does not measure unique holders, wallet balances, funds transferred, or a running approval percentage.
 
+## Q4 2026 archive
+
+The Q4 record in `data/coinholder/activity-q4-2026.json` preserves the [OpenZcash activity index](https://www.openzcash.org/coinholders/activity) captured on December 30, 2026 at 03:56:58 UTC. Its cast history covers 1,775 successful cast-bearing transactions. Some contain multiple cast messages. The first recorded cast was included at 18:35:16 UTC on December 17 and the last at 19:35:15 UTC on December 29.
+
+| Vote-chain index | Questions | Last tree height | Commitment leaves | Cast messages |
+| --- | ---: | ---: | ---: | ---: |
+| [Part 1](https://zvote.zfnd.org/shielded-vote/v1/commitment-tree/42e8b4755c261f22c627c10aa3271c6f6553b8af8f939dbbd6d330dc22fb7b2a/latest) | 23 | 13,549,928 | 32,830 | 31,454 |
+| [Part 2](https://zvote.zfnd.org/shielded-vote/v1/commitment-tree/079e624335f7f3f79f9ca7cff80453cbd93a8a3b19286bbd6cf7963db708af0f/latest) | 32 | 13,550,676 | 12,864 | 12,463 |
+| Total | 55 | | 45,694 | 43,917 |
+
+The production reader in `src/lib/coinholder/q4-casts.ts` checks the commitment trees against successful transactions. Trees also contain authority commitments. The snapshot retains aggregate and per-question series from that index. It omits raw transactions and proofs, so checking the snapshot does not independently replay those transactions.
+
+Each `minutes` pair contains the minute offset from `startAt` and the cast count. The archive reader checks ordering and reconciles all 958 nonempty minutes against the 55 proposal series before rebuilding the hourly and cumulative buckets. The result matches the captured index exactly. To check the committed archive offline, run `node_modules/.bin/vitest run src/app/api/coinholders/activity/q4-archive.test.ts` after installing dependencies.
+
+The following reference material and Python regeneration instructions concern Q3.
+
 ## Reference and differences
 
 The supplied [Decred Pulse proposal](https://dcrdata.decred.org/proposal/748c2601feb6c639) shows approval, cumulative participation, hourly votes, quorum, eligible tickets, voting block bounds, and proposal metadata. Its public [history response](https://dcrdata.decred.org/api/proposal/748c2601feb6c639) contains 11,913 dated ticket choices: 9,496 yes and 2,417 no. Those public ticket choices are a different voting protocol from Zcash coinholder commitments.

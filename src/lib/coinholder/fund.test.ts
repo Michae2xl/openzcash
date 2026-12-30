@@ -17,13 +17,14 @@ const fundedUsdCents = (roundId: string) =>
 describe("payoutSummary · the payouts FPF has reported", () => {
   const s = payoutSummary(PAYOUTS, ROUNDS);
 
-  it("lists the three paid rounds, oldest first, with nothing pending", () => {
+  it("lists the three paid rounds, oldest first, with only Q4 awaiting payment", () => {
     expect(s.rows.map((r) => r.roundId)).toEqual([
       "q4-2025",
       "q1-2026",
       "q3-2026",
     ]);
-    expect(s.pending).toBeNull();
+    expect(s.pending).toMatchObject({ roundId: "q4-2026", status: "approved", zec: null, usdCents: 177_188_000 });
+    expect(s.pending?.usdCents).toBe(fundedUsdCents("q4-2026"));
   });
 
   it("prices each payout from the USD paid and the ZEC sent", () => {
@@ -121,7 +122,7 @@ describe("/api/zcg/coinholder/round · payouts", () => {
       totalZec: expect.closeTo(7887.125, 3),
       totalUsd: 8_556_933,
       totalGrants: 22,
-      pendingRound: null,
+      pendingRound: "Q4 2026",
     });
     expect(body.payouts.rounds.at(-1)).toMatchObject({
       round: "Q3 2026",

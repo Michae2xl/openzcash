@@ -16,9 +16,10 @@ export function proposalDecision(round: Round, row: VerifyRow) {
   const total = row.total;
   let bottom = 0;
   const scaleMax = Math.max(total, QUORUM_ZEC);
-  const options = round.ballot.map(option => {
+  const options = round.ballot.filter(o => row[FIELD[o.key]] !== null).map(option => {
     const value = row[FIELD[option.key]] ?? 0;
-    const segment = { ...option, value, share: total > 0 ? value / total : null,
+    const label = row.part && row.lower === null && option.key === "reject" ? "Reject" : option.label;
+    const segment = { ...option, label, value, share: total > 0 ? value / total : null,
       directionalShare: option.key !== "abstain" && directional > 0 ? value / directional : null,
       start: bottom / scaleMax, size: value / scaleMax };
     bottom += value;

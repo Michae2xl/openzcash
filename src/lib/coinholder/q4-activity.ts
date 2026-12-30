@@ -1,7 +1,8 @@
 import "server-only";
 import { cycleAdministration } from "./administration";
 import { INSIGHT_OPTIONS } from "./analytics/insights";
-import { COINHOLDER_REPOSITORY, q4VotingOpen } from "./cycles";
+import { COINHOLDER_REPOSITORY, q4ResultsPublished, q4VotingOpen } from "./cycles";
+import { archivedResult } from "./q4-proposal-archive";
 import { readQ4Casts } from "./q4-casts";
 import { Q4_QUESTIONS } from "./q4-live";
 import { readQ4Live } from "./q4-live-server";
@@ -21,15 +22,26 @@ async function readShares(open: boolean) {
   return { parts, history: await readQ4Reveals(parts, true) };
 }
 
+async function readCurrent(open: boolean) {
+  const [{ parts, history }, casts] = await Promise.all([readShares(open), readQ4Casts()]);
+  return { parts, history, casts };
+}
+
 export async function readQ4Activity(ballot?: number) {
   const open = q4VotingOpen();
-  const [{ parts, history }, casts] = await Promise.all([readShares(open), readQ4Casts()]);
+  const published = q4ResultsPublished();
+  const { parts, history, casts } = published
+    ? (await import("./q4-activity-archive")).readQ4ActivityArchive()
+    : await readCurrent(open);
   const rows = Q4_QUESTIONS.map(q => {
+    const result = published ? archivedResult(q) : undefined;
     const part = parts.find(source => source.part === q.part);
     const weights = part?.weights?.[q.id];
     const total = weights?.reduce((sum, value) => sum + value, 0);
     return {
-      title: q.title, ballot: q.issue ?? 0, twoOptions: q.issue === null,
+      part: q.part, question: q.id, title: q.title, ballot: q.issue ?? 0, twoOptions: q.issue === null,
+      publishedOutcome: result ? (result.decision === "approved" ? "Funded" as const : "Rejected" as const) : undefined,
+      verifyUrl: result?.verifyUrl,
       githubUrl: q.issue === null ? cycleAdministration("q4-2026")[0].url
         : `https://github.com/${COINHOLDER_REPOSITORY}/issues/${q.issue}`,
       counts: part?.counts?.[q.id] ?? null,

@@ -4,6 +4,7 @@
  * published them (named per round in `talliesSource`). Update this file when a
  * round closes; the program home always shows ROUNDS[0].
  */
+import { Q4_2026 } from "./q4-results";
 import type { BallotOption, Round, RoundProposal } from "./types";
 
 const FORUM = "https://forum.zcashcommunity.com/t/";
@@ -1469,6 +1470,7 @@ const RATIFICATION_2025: RoundProposal[] = [
 ];
 
 export const ROUNDS: Round[] = [
+  Q4_2026,
   {
     id: "q3-2026",
     label: "Q3 2026",

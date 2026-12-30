@@ -11,6 +11,9 @@ import "server-only";
  */
 import { createHash } from "node:crypto";
 import { parseVoteSummary, type VoteSummary } from "./verify";
+import { Q4_PARTS } from "./q4-live";
+import { readCounts } from "./q4-live-server";
+import { finalWeights } from "./q4-tally";
 import {
   VOTE_CHAIN_HOSTS,
   voteSummaryUrl,
@@ -78,7 +81,12 @@ async function fromHost(
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const body = Buffer.from(await res.arrayBuffer());
   if (body.byteLength > MAX_BYTES) throw new Error("response too large");
-  const summary = parseVoteSummary(JSON.parse(body.toString("utf8")));
+  const raw = JSON.parse(body.toString("utf8"));
+  if (raw?.status !== 3) throw new Error("vote is not finalized");
+  // Apply the same source, title, issue, option and weight checks as Activity.
+  const part = Q4_PARTS.find(p => p.roundId === chainRoundId);
+  if (part) readCounts(raw, part, finalWeights);
+  const summary = parseVoteSummary(raw);
   if (!sameRound(summary, chainRoundId))
     throw new Error("answered for another round");
   return {

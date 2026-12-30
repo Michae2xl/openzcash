@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
-import { findVerifiableRound, verifyRound } from "@/lib/coinholder/verify";
-import { chainReport, zecDigits } from "@/lib/coinholder/verify-export";
-import { VOTE_CHAIN_ROUNDS } from "@/lib/coinholder/verify-sources";
-import { fetchVoteSummary } from "@/lib/coinholder/vote-chain";
+import { findVerifiableRound } from "@/lib/coinholder/verify";
+import { zecDigits } from "@/lib/coinholder/verify-export";
+import { readVerification } from "@/lib/coinholder/verify-server";
 import { proposalVerifyHref } from "@/lib/coinholder/proposal-decision";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { ProposalDetail } from "../../proposal-detail";
@@ -27,10 +26,8 @@ export async function generateMetadata(props: Props) {
 
 export default async function ProposalPage(props: Props) {
   const { round, proposal } = await resolve(props);
-  const chainId = VOTE_CHAIN_ROUNDS[round.id];
-  const live = chainId ? await fetchVoteSummary(chainId) : null;
-  const check = verifyRound(round, live?.ok ? live.summary : null);
+  const { check, chain } = await readVerification(round);
   const row = check.rows.find(r => r.id === proposal.id)!;
   return <ProposalDetail round={round} proposal={proposal} row={row}
-    chain={chainReport(round.id, live)} digits={zecDigits(check)} poll={check.kind === "poll"} />;
+    chain={chain && "parts" in chain ? chain.parts.find(p => p.part === proposal.part) ?? null : chain} digits={zecDigits(check)} poll={check.kind === "poll"} />;
 }

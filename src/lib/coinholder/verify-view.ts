@@ -16,6 +16,7 @@ import {
 } from "./verify";
 import {
   VERIFY_CSV_HEADER,
+  verifyCsvHeader,
   type ChainReport,
   type VerifyCsvColumn,
 } from "./verify-export";
@@ -85,6 +86,7 @@ export const utcTime = (iso: string) =>
 // ---------- The verdict ----------
 
 export type Failure = {
+  part?: number;
   ballot: number | null;
   title: string;
   reasons: string[];
@@ -117,11 +119,11 @@ function failureOf(r: VerifyRow): Failure | null {
         ? "its tally differs from the vote chain"
         : "it is not on the vote chain",
     );
-  return reasons.length ? { ballot: r.ballot, title: r.title, reasons } : null;
+  return reasons.length ? { part: r.part, ballot: r.ballot, title: r.title, reasons } : null;
 }
 
-const named = (f: { ballot: number | null; title: string }) =>
-  f.ballot === null ? f.title : `#${f.ballot} ${f.title}`;
+const named = (f: { part?: number; ballot: number | null; title: string }) =>
+  f.ballot === null ? f.title : `${f.part ? "Part " + f.part + " · " : ""}#${f.ballot} ${f.title}`;
 
 export function verdictOf(
   check: RoundCheck,
@@ -158,7 +160,9 @@ export function verdictOf(
       chain?.status !== "unavailable",
     failures,
     count: `${passed} of ${judged.length}`,
-    rest: judged.length === 1 ? "result checks out" : "results check out",
+    rest: chain?.status === "unavailable" && "parts" in chain && !failures.length
+      ? "results agree with the voting rule"
+      : judged.length === 1 ? "result checks out" : "results check out",
     failLine: lines.length ? lines.join(" ") : null,
   };
 }
@@ -185,15 +189,18 @@ function chainCheck(
   check: RoundCheck,
   chain: ChainReport,
 ): VerdictCheck {
-  if (chain.status === "unavailable")
-    return {
-      mark: "quiet",
-      text: "vote chain unavailable just now",
-      sub: "neither server answered; try again shortly",
-    };
   const c = check.counts;
   const differ = (c.chainChecked ?? 0) - (c.chainMatches ?? 0);
-  const sub = `${OPTION_COUNT[round.ballot.length] ?? "all"} options · ${chain.hostName}`;
+  if (chain.status === "unavailable")
+    return {
+      mark: differ ? "bad" : "quiet",
+      text: c.chainChecked ? "partial vote-chain comparison" : "vote chain unavailable just now",
+      sub: "parts" in chain
+        ? `${c.chainMatches ?? 0} matched · ${differ} differed · ${c.withTally - (c.chainChecked ?? 0)} unchecked`
+        : "neither server answered; try again shortly",
+    };
+  const sub = "parts" in chain ? "both ballots · every option"
+    : `${OPTION_COUNT[round.ballot.length] ?? "all"} options · ${chain.hostName}`;
   if (differ === 0 && check.chainOnly.length === 0)
     return { mark: "ok", text: "equals the vote chain", sub };
   const parts = [
@@ -259,6 +266,8 @@ function sourceLine(
 ) {
   const c = check.counts;
   if (!chain) return RECOUNTS[round.id]?.system ?? "";
+  if ("parts" in chain && chain.status === "unavailable")
+    return `We could compare ${c.chainChecked ?? 0} of ${c.withTally} tallies with the vote chain. The remaining figures come from the published results.`;
   if (chain.status === "unavailable")
     return "The vote chain did not answer, so the tallies below are this site's stored copy, not compared this time.";
   const differ = (c.chainChecked ?? 0) - (c.chainMatches ?? 0);
@@ -356,6 +365,7 @@ export type DecisionFlag = {
 
 export type DecisionRow = {
   id: string;
+  part?: number;
   ballot: number | null;
   title: string;
   /** Accept's share of the ZEC for or against; null without a tally. */
@@ -385,7 +395,7 @@ function flagOf(
   if (r.matchesChain === false)
     bad.push(
       r.chain
-        ? `Vote chain: ${round.ballot.map((o) => `${optionName(o)} ${zec(r.chain![ROW_KEY[o.key]])}`).join(" · ")}.`
+        ? `Vote chain: ${round.ballot.filter(o => r[ROW_KEY[o.key]] !== null).map((o) => `${optionName(o)} ${zec(r.chain![ROW_KEY[o.key]])}`).join(" · ")}.`
         : "Not on the vote chain.",
     );
   if (bad.length)
@@ -413,23 +423,25 @@ export function decisionRows(
 ): DecisionRow[] {
   const zec = (v: number | null) => (v === null ? "·" : formatZec(v, digits));
   const accept = approveName(round);
-  const deciding = round.ballot.filter(
-    (o): o is BallotOption & { key: DecidingKey } => o.key !== "abstain",
-  );
   return check.rows.map((r) => {
+    const offered = round.ballot.filter(o => r[ROW_KEY[o.key]] !== null);
+    const deciding = offered.filter(
+      (o): o is BallotOption & { key: DecidingKey } => o.key !== "abstain",
+    );
     const value = (o: BallotOption) => r[ROW_KEY[o.key]] ?? 0;
     const decided = deciding.reduce((sum, o) => sum + value(o), 0);
     const counted = r.total !== null;
     const shareText =
       r.approveShare === null ? null : formatShare(r.approveShare);
-    const figures = round.ballot
+    const figures = offered
       .map((o) => `${optionName(o)} ${zec(value(o))} ZEC`)
       .join(", ");
-    const name = r.ballot === null ? r.title : `#${r.ballot} ${r.title}`;
+    const name = named(r);
     const outcome = r.rule ? RULE_LABEL[r.rule] : OUTCOME_LABEL[r.published];
     return {
       id: r.id,
       ballot: r.ballot,
+      part: r.part,
       title: r.title,
       share: r.approveShare,
       shareText,
@@ -448,7 +460,7 @@ export function decisionRows(
         ? `${name}. ${figures}; ${zec(r.total)} ZEC in all. ${accept} ${shareText ?? "has no share"} of the ZEC for or against. ZIP 1016 gives ${outcome}. Published: ${OUTCOME_LABEL[r.published]}.`
         : `${name}. No published tally. Published: ${OUTCOME_LABEL[r.published]}.`,
       tooltip: counted
-        ? `${round.ballot.map((o) => `${optionName(o)} ${zec(value(o))}`).join(" · ")} · Total ${zec(r.total)} ZEC`
+        ? `${offered.map((o) => `${optionName(o)} ${zec(value(o))}`).join(" · ")} · Total ${zec(r.total)} ZEC`
         : "No published tally",
     };
   });
@@ -489,17 +501,18 @@ export function sortDecisions(
   rows: DecisionRow[],
   by: DecisionSort,
 ): DecisionRow[] {
-  const ballot = (r: DecisionRow) => r.ballot ?? Number.MAX_SAFE_INTEGER;
+  const byBallot = (a: DecisionRow, b: DecisionRow) =>
+    (a.part ?? 0) - (b.part ?? 0) || (a.ballot ?? Number.MAX_SAFE_INTEGER) - (b.ballot ?? Number.MAX_SAFE_INTEGER);
   return [...rows].sort((a, b) => {
     if (by === "share") {
       if (a.share === null || b.share === null)
         return (
           (a.share === null ? 1 : 0) - (b.share === null ? 1 : 0) ||
-          ballot(a) - ballot(b)
+          byBallot(a, b)
         );
-      return b.share - a.share || ballot(a) - ballot(b);
+      return b.share - a.share || byBallot(a, b);
     }
-    return ballot(a) - ballot(b);
+    return byBallot(a, b);
   });
 }
 
@@ -536,8 +549,9 @@ export function expectations(
   const counted = check.counts.withTally;
   const onChain =
     chain?.status === "ok" ? counted + check.chainOnly.length : counted;
+  const split = round.proposals.some(p => p.part);
   const hash =
-    chain?.status === "ok"
+    chain?.status === "ok" && !("parts" in chain)
       ? {
           text: `sha256 ${abbreviateHash(chain.sha256)}`,
           full: chain.sha256,
@@ -545,12 +559,12 @@ export function expectations(
       : null;
   return {
     hash,
-    rows: `${onChain} rows × ${round.ballot.length} options`,
+    rows: split ? `${onChain} rows · 2 ballots` : `${onChain} rows × ${round.ballot.length} options`,
     outcomes: outcomeCounts(check),
     compare: `compare: ${onChain} of ${onChain} agree`,
     tallies: `${counted} ${counted === 1 ? "tally" : "tallies"}`,
     script: SCRIPT_NAME,
-    run: hash ? `${onChain} rows · ${hash.text}` : `${onChain} rows · sha256`,
+    run: split ? `${onChain} rows · 2 hashes` : hash ? `${onChain} rows · ${hash.text}` : `${onChain} rows · sha256`,
     sheetRows: `${check.rows.length} rows + header`,
     totals: `TRUE on ${counted} rows`,
   };
@@ -586,8 +600,9 @@ export function sheetFormulas(round: Round, check: RoundCheck) {
       "total_zec",
     ] as const
   ).map(col);
-  const totalCell = columnLetter(VERIFY_CSV_HEADER.length);
-  const ruleCell = columnLetter(VERIFY_CSV_HEADER.length + 1);
+  const columns = verifyCsvHeader(round).length;
+  const totalCell = columnLetter(columns);
+  const ruleCell = columnLetter(columns + 1);
   const [yes, no] =
     check.kind === "poll"
       ? [RULE_LABEL.passed, RULE_LABEL.not_passed]

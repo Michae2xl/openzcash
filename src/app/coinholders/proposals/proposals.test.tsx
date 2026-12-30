@@ -4,6 +4,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { Proposals } from "./proposals";
 import { cycleAdministration } from "@/lib/coinholder/administration";
 import type { Q4ProposalSummary } from "@/lib/coinholder/q4";
+import { archivedResult } from "@/lib/coinholder/q4-proposal-archive";
+import { Q4_QUESTIONS } from "@/lib/coinholder/q4-live";
 import { TOPIC_ANALYSIS_VERSION } from "@/lib/coinholder/proposal-topics";
 
 // Match Next's documented native History API integration with useSearchParams.
@@ -31,6 +33,27 @@ const proposals: Q4ProposalSummary[] = [
   { ...base, number: 71, title: "Unspecified request", category: null, requestedUsdCents: null },
 ];
 describe("Q4 proposal exploration", () => {
+  it("keeps decisions, archived filters and the renewal in the right ballot", () => {
+    const grants = Q4_QUESTIONS.flatMap(q => q.issue === null ? [] : [{
+      ...base, number: q.issue, title: q.title, category: null, requestedUsdCents: q.usd * 100, result: archivedResult(q),
+    }]);
+    const renewal = Q4_QUESTIONS.find(q => q.issue === null)!;
+    const administration = cycleAdministration().map(request => ({ ...request, result: archivedResult(renewal) }));
+    render(<Proposals proposals={grants} administration={administration} />);
+    expect(screen.getAllByRole("article")).toHaveLength(55);
+    fireEvent.change(screen.getByLabelText("Decision"), { target: { value: "approved" } });
+    expect(screen.getAllByRole("article")).toHaveLength(11);
+    expect(screen.getByRole("link", { name: /Verify FPF renewal/ }).getAttribute("href")).toBe("/coinholders/verify/q4-2026/fpf");
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "approval" } });
+    expect(screen.getAllByRole("article")[0].textContent).toContain("#127");
+    fireEvent.change(screen.getByLabelText("Decision"), { target: { value: "rejected" } });
+    expect(screen.getAllByRole("article")).toHaveLength(44);
+    expect(screen.queryByRole("link", { name: /Verify FPF renewal/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "ballot" } });
+    expect(window.location.search).toBe("?round=q4-2026");
+    expect(screen.getAllByRole("article")[0].textContent).toContain("#93");
+  });
   it("restores search, topic and sort when returning to the filtered URL", () => {
     const view = render(<Proposals proposals={proposals} />);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Zebra" } });

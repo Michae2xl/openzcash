@@ -61,7 +61,7 @@ function questionDetails(description: string, hasIssue: boolean) {
   };
 }
 
-function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights, historical = false) {
+export function readCounts(raw: unknown, part: Part, readWeights?: ReadWeights, historical = false) {
   const body = summary.parse(raw);
   const expectedPhase = readWeights ? body.status === 2 || body.status === 3 : body.status === 1;
   if (!expectedPhase ||

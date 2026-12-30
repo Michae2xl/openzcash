@@ -1,7 +1,7 @@
 import { CommunityCredit } from "@/components/community-credit";
 import Link from "next/link";
 import type { Round, RoundProposal } from "@/lib/coinholder/types";
-import type { ChainReport } from "@/lib/coinholder/verify-export";
+import type { BallotReport } from "@/lib/coinholder/verify-export";
 import { OUTCOME_LABEL, QUORUM_ZEC, formatZec } from "@/lib/coinholder/derive";
 import { Q4_ANNOUNCEMENT } from "@/lib/coinholder/cycles";
 import { ZIP_1016_RULE, RULE_LABEL, type VerifyRow } from "@/lib/coinholder/verify";
@@ -17,33 +17,36 @@ const shortOption = (key: string, label: string) => key === "rejectLower" ? "Rej
   : key === "reject" && label.includes(" · ") ? "Reject, do not support" : label;
 
 export function ProposalDetail({ round, proposal, row, chain, digits, poll }: {
-  round: Round; proposal: RoundProposal; row: VerifyRow; chain: ChainReport | null; digits: number; poll: boolean;
+  round: Round; proposal: RoundProposal; row: VerifyRow; chain: BallotReport | null; digits: number; poll: boolean;
 }) {
   const data = proposalDecision(round, row);
   const zec = (value: number) => formatZec(value, digits);
   const accept = round.ballot.find(o => o.key === "approve")?.label ?? "Accept";
   const reject = round.ballot.find(o => o.key === "reject")?.label.split(" · ")[0] ?? "Reject";
-  const hasAbstain = round.ballot.some(o => o.key === "abstain");
-  const hasLower = round.ballot.some(o => o.key === "rejectLower");
+  const hasAbstain = row.abstain !== null;
+  const hasLower = row.lower !== null;
   const approved = row.rule === "funded" || row.rule === "passed";
   const calculatedLabel = row.rule ? RULE_LABEL[row.rule] : "—";
   const official = round.sources.find(s => /official results/i.test(s.label)) ?? round.sources[0];
-  const chainId = VOTE_CHAIN_ROUNDS[round.id];
+  const chainId = VOTE_CHAIN_ROUNDS[round.id]?.[(row.part ?? 1) - 1];
   const rawUrl = chain?.status === "ok" ? chain.url : chainId ? voteSummaryUrl(VOTE_CHAIN_HOSTS[0].origin, chainId) : null;
-  const ordered = [...round.proposals].sort((a, b) => (a.question ?? 0) - (b.question ?? 0));
+  const ordered = [...round.proposals].sort((a, b) => (a.part ?? 0) - (b.part ?? 0) || (a.question ?? 0) - (b.question ?? 0));
   const index = ordered.findIndex(p => p.id === proposal.id);
   const neighbors = [{ p: ordered[index - 1], label: "← Previous" }, { p: ordered[index + 1], label: "Next →" }];
   const result = !data ? "No published tally" : poll ? "Grant-rule comparison" : proposal.outcome === "vetoed" ? "Passed, then vetoed"
     : row.agrees === false ? approved ? "Passes the vote calculation" : "Does not pass the vote calculation"
-    : approved ? row.rule === "funded" ? "Proposal funded" : "Proposal passed" : "Proposal rejected";
+    : !approved ? "Proposal rejected"
+    : row.rule === "passed" ? "Proposal passed"
+    : row.part ? "Proposal approved" : "Proposal funded";
   const withoutMet = data !== null && data.directional >= QUORUM_ZEC;
   const thresholdSummary = !data ? "" : `The 420,000 ZEC participation threshold is ${data.quorumMet ? "met" : "not met"}.`;
   return <div className={`${shared.page} ${styles.detail}`}>
     <header className={styles.header}>
       <h1>{proposal.title}</h1>
       <div className={styles.meta}>
-        {proposal.question !== undefined && <span>Ballot #{proposal.question}</span>}
+        {proposal.question !== undefined && <span>{row.part ? `Part ${row.part} · Question` : "Ballot"} #{proposal.question}</span>}
         <span>{round.label}</span>
+        {row.part && <Link href={`/coinholders/proposals/${proposal.id}#voting-activity`}>Voting activity →</Link>}
         {proposal.requestedUsdCents !== null && <span>Requested <strong>USD {(proposal.requestedUsdCents / 100).toLocaleString("en-US", { maximumFractionDigits: proposal.requestedUsdCents % 100 ? 2 : 0 })}</strong></span>}
         <span className={shared.outcomeTag} data-outcome={proposal.outcome} aria-label={`Published outcome: ${OUTCOME_LABEL[proposal.outcome]}`}>{OUTCOME_LABEL[proposal.outcome]}</span>
         {proposal.correction && <a href="#proposal-context">Corrected after publication</a>}
@@ -112,14 +115,14 @@ export function ProposalDetail({ round, proposal, row, chain, digits, poll }: {
       <div>
         <article><h3>Threshold</h3><p>ZIP 1016 requires at least 420,000 ZEC. {hasAbstain ? "Abstain counts under FPF’s current counting rule, clarified October 2, 2026. The ZIP does not explicitly define its treatment." : "All options on this ballot count toward participation."}{data && hasAbstain && <>{" "}{withoutMet ? "This proposal clears it with or without Abstain." : "Excluding Abstain would put participation below the minimum."}</>}</p></article>
         <article><h3>Majority</h3><p>{accept} must exceed {hasLower ? "both Reject options combined" : reject}.{hasAbstain ? " Abstain is excluded." : ""} More than 50% of directional votes is required; a tie does not pass. “Funded” means approval, not proof of disbursement.</p></article>
-        <article><h3>{hasAbstain ? "Abstain" : "Published outcome"}</h3><p>{hasAbstain ? `${round.id === "q1-2026" ? "Q1’s ballot interface defaulted to Abstain. Q3 later required an explicit choice." : "An explicit choice in Q3, not a default."} It counts toward participation but neither helps nor hurts the majority test.` : "The published decision and calculated vote result are separate records. A later veto can stop payment even after a proposal passes."}</p></article>
+        <article><h3>{hasAbstain ? "Abstain" : "Published outcome"}</h3><p>{hasAbstain ? `${round.id === "q1-2026" ? "Q1’s ballot interface defaulted to Abstain. Q3 later required an explicit choice." : row.part ? "Abstaining required an explicit choice in Q4. Skipping a question recorded no vote." : "An explicit choice in Q3, not a default."} It counts toward participation but neither helps nor hurts the majority test.` : "The published decision and calculated vote result are separate records. A later veto can stop payment even after a proposal passes."}</p></article>
       </div>
     </section>
 
     <section id="verify-yourself" className={styles.verify} aria-labelledby="verify-title">
       <div className={styles.verifyHead}><div><p className={styles.eyebrow}>Source records / reproducible checks</p><h2 id="verify-title">Verify it yourself</h2></div><Link href={`/coinholders/verify?round=${round.id}`}>Check the whole round →</Link></div>
       <div className={styles.sourcesGrid}>
-        <div><h3>Counting-rule sources</h3><p>Read the specification and FPF’s clarifications below. The <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">Q4 voting announcement ↗</a> explains <strong>FPF’s current counting rule</strong>.</p><p>FPF confirmed Q3’s Abstain was an explicit choice, not a default.</p><p className={styles.links}><a href={ZIP_1016_RULE.href} target="_blank" rel="noreferrer">ZIP 1016 ↗</a><a href={ZIP_1016_RULE.confirmedBy.href} target="_blank" rel="noreferrer">Majority · Sep 30 ↗</a><a href={ZIP_1016_RULE.participationConfirmedBy.href} target="_blank" rel="noreferrer">Participation · Oct 2 ↗</a></p></div>
+        <div><h3>Counting-rule sources</h3><p>Read the specification and FPF’s clarifications below. The <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">Q4 voting announcement ↗</a> explains <strong>FPF’s current counting rule</strong>.</p>{!row.part && <p>FPF confirmed Q3’s Abstain was an explicit choice, not a default.</p>}<p className={styles.links}><a href={ZIP_1016_RULE.href} target="_blank" rel="noreferrer">ZIP 1016 ↗</a><a href={ZIP_1016_RULE.confirmedBy.href} target="_blank" rel="noreferrer">Majority · Sep 30 ↗</a><a href={ZIP_1016_RULE.participationConfirmedBy.href} target="_blank" rel="noreferrer">Participation · Oct 2 ↗</a></p></div>
         <div><h3>The tally and published outcome</h3>
           <p>{chain?.status === "ok" ? `Compared with ${chain.hostName}’s finalized summary, fetched ${utcTime(chain.fetchedAt)}.` : chain ? "The vote-chain comparison is unavailable on this visit. The figures above are OpenZcash’s recorded tally, not a fresh verification." : "Figures are OpenZcash’s copy of the historical source tally. Use the recount tools for this round to verify the ballots independently."}</p>
           {row.matchesChain !== null && <p className={styles.match} data-ok={row.matchesChain}>{row.matchesChain ? "✓ Every option matches the vote-chain summary." : "Tally mismatch: the source and this record differ. Review the round’s full comparison."}</p>}

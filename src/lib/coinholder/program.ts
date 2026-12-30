@@ -1,5 +1,5 @@
 import type { PayoutEntry } from "./fund";
-import { ACTIVE_CYCLE, cycleDateRange, cycleDeadline, cycleWindows } from "./cycles";
+import { ACTIVE_CYCLE, Q4_RESULTS_URL, cycleDateRange, cycleDeadline, cycleWindows } from "./cycles";
 
 /**
  * Standing facts about the Coinholder-Directed Retroactive Grants Program:
@@ -20,9 +20,10 @@ export const PROGRAM = {
   submissionsUrl: "https://github.com/Financial-Privacy-Foundation/ZcashCoinholderGrantsProgram/issues",
   nextRound: {
     label: ACTIVE_CYCLE.label,
-    note: "Dates announced by FPF for the current cycle.",
-    source: ACTIVE_CYCLE.source,
-    href: ACTIVE_CYCLE.href,
+    note: "Voting closed on December 29. FPF published results for all 55 proposals.",
+    status: "results",
+    source: Q4_RESULTS_URL,
+    href: "/coinholders/results?round=q4-2026",
     windows: cycleWindows().map((w) => ({
       label: w.label,
       value: `${cycleDateRange(w.start, w.end)}, ${new Date(w.end).getUTCFullYear()} · ${cycleDeadline()}`,
@@ -102,5 +103,15 @@ export const PAYOUTS = [
     grants: "17 grants, paid in one day through the shielded pool",
     status: "paid",
     source: "https://forum.zcashcommunity.com/t/q3-coinholder-directed-retroactive-grants-program-results/57909/23",
+  },
+  {
+    round: "Q4 2026",
+    roundId: "q4-2026",
+    date: "Dec 29, 2026",
+    usdCents: 177_188_000,
+    zec: null,
+    grants: "10 retroactive grants and the 2027 FPF administration renewal",
+    status: "approved",
+    source: Q4_RESULTS_URL,
   },
 ] as const satisfies readonly PayoutEntry[];

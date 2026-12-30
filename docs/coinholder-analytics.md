@@ -1,14 +1,19 @@
 # Coinholder dashboard
 
-The **Voting activity** page at `/coinholders/activity` shows live voting activity and historical rounds. It uses OpenZcash’s navigation and theme, with no DAO account or community context. It does not cast votes or execute grants.
+[Voting activity](https://www.openzcash.org/coinholders/activity) opens the archived Q4 2026 round. Choose Q3 2026 for the previous archive. Both views are public and read-only.
 
-## Q4 2026 live activity
+## Q4 2026 final activity
 
-The [Q4 dashboard](coinholder-q4-2026.md#voting-and-live-data) checks public sources every 60 seconds while visible. One proposal selector controls all seven charts across the 55 requests. Select `?round=q3-2026` for the previous round.
+The [Q4 dashboard](coinholder-q4-2026.md) covers 54 grants and the FPF administration renewal. [FPF published the decisions](https://forum.zcashcommunity.com/t/60272/32) on December 29. Coinholders approved 11 requests totaling $1,771,880. Payment records are tracked separately.
 
-- **Cast volume** counts accepted encrypted casts only after the reader reconciles both commitment indexes with block contents and transaction records. The panel stays empty while the index catches up.
-- **Revealed shares** and **Reveal heatmap** use the public counters for the opening day. Later daily counts require consecutive UTC snapshots. A missing boundary leaves the history unavailable. The current totals can still be shown.
-- **Shares vs ZEC**, **Decision margin**, **Matching tallies** and **Recurring amounts** wait for validated, finalized vote-chain weights. The chain tally alone establishes no funding decision. Q4 verification needs a separate archive of FPF’s published results.
+- **Cast volume** covers [43,917 cast messages in 1,775 transactions](coinholder-analytics-activity.md#q4-2026-archive). The chart supports daily, hourly and minute views.
+- **Revealed shares** and **Reveal heatmap** cover [429,846 shares over 13 UTC dates](coinholder-analytics-reveals.md#q4-2026-daily-counters). Each final counter matches the corresponding option in its own ballot.
+- **Shares vs ZEC** and **Decision margin** use the final vote-chain weights. The two choices on the FPF renewal are Accept and Reject.
+- **Matching tallies** and **Recurring amounts** compare the 54 four-option grants. Selecting the renewal hides these two charts.
+
+Select a proposal to filter the charts together, open its application or follow its verification link. The archived charts load locally without polling. [Verify](https://www.openzcash.org/coinholders/verify?round=q4-2026) compares the published results with both vote-chain summaries. If an activity series fails validation, the corresponding chart reports it unavailable and the final weights remain visible.
+
+The public `/api/coinholders/activity?round=q4-2026` response contains counts and ZEC weights by part and question, plus proposals, cast activity and reveal history. Both ballots start at question 1. Chart series use GitHub issue numbers and 0 for the forum-only renewal. Use `&history=omit` to skip the two time series. The unqualified API endpoint keeps its original Q3 contract.
 
 ## Explore the Q3 2026 round
 
@@ -50,7 +55,8 @@ During an active shielded vote, a dashboard can show accepted casts and their in
 
 ## Primary sources
 
-- [OpenZcash results](https://openzcash.org/coinholders/results) and [verification data](https://openzcash.org/api/coinholders/verify?round=q3-2026&format=json).
+- [Q4 results](https://www.openzcash.org/coinholders/results?round=q4-2026) and [Q4 verification data](https://www.openzcash.org/api/coinholders/verify?round=q4-2026&format=json).
+- [Q3 results](https://openzcash.org/coinholders/results?round=q3-2026) and [Q3 verification data](https://openzcash.org/api/coinholders/verify?round=q3-2026&format=json).
 - [Published Q3 counting clarification](https://forum.zcashcommunity.com/t/q3-coinholder-directed-retroactive-grants-program-results/57909/19).
-- [Official raw summary](https://zvote.zfnd.org/shielded-vote/v1/vote-summary/2cba66eb16c7581a1692cb0b033785da0131059f645a0d2fb4dc2a5131505e01).
+- [Q3 raw summary](https://zvote.zfnd.org/shielded-vote/v1/vote-summary/2cba66eb16c7581a1692cb0b033785da0131059f645a0d2fb4dc2a5131505e01).
 - [Valar protocol types at the inspected revision](https://github.com/valargroup/vote-sdk/blob/4dbe05aad847513300e632ab1be48ae08662b240/proto/svote/v1/types.proto).
