@@ -15,13 +15,13 @@ import "../analytics.css";
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
   title: `Voting activity · ${PROGRAM.officialName} · OpenZcash`,
-  description: "Follow the current Coinholder round and explore recorded casts, revealed shares and final ZEC weights from previous rounds.",
+  description: "Explore recorded casts, revealed shares and final ZEC weights for Q4 and Q3 2026.",
   path: "/coinholders/activity",
   card: { title: "Voting activity", stat: ACTIVE_CYCLE.label },
 });
 
-// Activity archives only exist for Q3; other historical rounds remain in Results and Verify.
-const ARCHIVED_ROUND = { id: "q3-2026", label: "Q3 2026" };
+// Earlier rounds used a different system and remain in Results and Verify.
+const Q3_ROUND = { id: "q3-2026", label: "Q3 2026" };
 
 function hasActivity(now = Date.now()) {
   return ACTIVE_CYCLE.id === "q4-2026" && now >= Date.parse(Q4_ANNOUNCED_AT);
@@ -51,17 +51,17 @@ export default async function CoinholderActivityPage({ searchParams }: {
       redirect(q4ProposalHref(question) + (rest.size ? "?" + rest.toString() : ""));
     }
   }
-  const archived = id === ARCHIVED_ROUND.id;
-  const current = archived ? ARCHIVED_ROUND.id : ACTIVE_CYCLE.id;
+  const q3 = id === Q3_ROUND.id;
+  const current = q3 ? Q3_ROUND.id : ACTIVE_CYCLE.id;
   const navigation = <RoundTabsNav current={current}>
       <CycleTab view="activity" current={current} />
-      <Link href={cycleHref("activity", ARCHIVED_ROUND.id)} scroll={false} className={styles.tab} aria-current={archived ? "page" : undefined}>{ARCHIVED_ROUND.label}</Link>
+      <Link href={cycleHref("activity", Q3_ROUND.id)} scroll={false} className={styles.tab} aria-current={q3 ? "page" : undefined}>{Q3_ROUND.label}</Link>
     </RoundTabsNav>;
-  const live = archived ? null : await currentActivity();
+  const data = q3 ? null : await currentActivity();
   return <div className={styles.page}>
     <header className={styles.head}><h1 className={styles.title}>Voting activity</h1></header>
-    {archived
+    {q3
       ? <CoinholderDashboardView initial={await readCoinholderDashboard()} embedded navigation={navigation} />
-      : live ? <Q4Dashboard data={live} navigation={navigation} /> : <>{navigation}<PendingCycle view="activity" /></>}
+      : data ? <Q4Dashboard data={data} navigation={navigation} /> : <>{navigation}<PendingCycle view="activity" /></>}
   </div>;
 }

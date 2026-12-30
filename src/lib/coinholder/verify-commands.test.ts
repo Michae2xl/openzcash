@@ -1,6 +1,6 @@
 /**
  * The page's commands and the downloadable script, run for real against the
- * stored copy of the Q3 2026 vote-chain summary (no network). Skipped where
+ * stored Q3 and Q4 2026 vote-chain summaries (no network). Skipped where
  * jq or python3 is not installed.
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { Q4_PARTS } from "./q4-live";
 import { ROUNDS } from "./rounds";
 import { verifyRound } from "./verify";
 import { verifyJson } from "./verify-export";
@@ -87,25 +88,68 @@ describe("the page's commands", () => {
   );
 
   /** Runs the script with the network replaced by local files: the summary and, for --compare, our JSON. */
-  const runScript = (summary: string, ours: object) => {
+  const runScript = (summary: string | string[], ours: object) => {
     const dir = workdir();
     const oursPath = join(dir, "ours.json");
     writeFileSync(oursPath, JSON.stringify(ours));
+    const split = Array.isArray(summary);
+    const sources = split
+      ? Object.fromEntries(Q4_PARTS.map((p, i) => [p.roundId, summary[i]]))
+      : { q3: summary };
     const runner = `
 import io, runpy, sys, urllib.request
-files = {"summary": ${JSON.stringify(summary)}, "ours": ${JSON.stringify(oursPath)}}
+files = ${JSON.stringify(sources)}
 class Body(io.BytesIO):
     def __enter__(self): return self
     def __exit__(self, *a): return False
 def urlopen(req, timeout=None):
     url = req.full_url if hasattr(req, "full_url") else req
-    return Body(open(files["ours" if "openzcash" in url else "summary"], "rb").read())
+    path = ${JSON.stringify(oursPath)} if "openzcash" in url else files[${split ? 'url.rsplit("/", 1)[-1]' : '"q3"'}]
+    return Body(open(path, "rb").read())
 urllib.request.urlopen = urlopen
-sys.argv = ["coinholder_verify.py", "--compare", "https://openzcash.org/api/coinholders/verify?round=q3-2026&format=json"]
+sys.argv = ["coinholder_verify.py", ${split ? '"q4-2026", ' : ""}"--compare", "https://openzcash.org/api/coinholders/verify?round=${split ? "q4" : "q3"}-2026&format=json"]
 runpy.run_path(${JSON.stringify(SCRIPT)}, run_name="__main__")
 `;
     return spawnSync("python3", ["-c", runner], { encoding: "utf8" });
   };
+  const q4 = ROUNDS.find(r => r.id === "q4-2026")!;
+  const q4Files = Q4_PARTS.map(({ part }) =>
+    join(process.cwd(), `data/coinholder/q4-2026-part${part}-summary.json`));
+
+  it.skipIf(!has("jq"))("reproduces the 55 Q4 outcomes from two files and preserves local numbering", () => {
+    const commands = chainCommands(q4.id)!;
+    const dir = workdir();
+    commands.file.split(" ").forEach((name, i) => copyFileSync(q4Files[i], join(dir, name)));
+    const rows = sh(commands.apply, dir).trim().split("\n");
+    const converted = sh(commands.convert, dir).trim().split("\n");
+    const oneLiner = commands.oneLiner.replace(/^curl [^|]+/, `cat ${commands.file} `);
+    const combined = sh(oneLiner, dir).trim().split("\n");
+    expect(rows).toHaveLength(55);
+    expect(converted).toHaveLength(55);
+    expect(combined).toHaveLength(55);
+    for (const [i, p] of q4.proposals.entries()) {
+      const outcome = p.outcome === "funded" ? "Funded" : "Rejected";
+      expect(rows[i]).toMatch(new RegExp(`^${p.part},${p.question},[0-9.]+,true,"${outcome}"$`));
+      expect(combined[i]).toMatch(new RegExp(`^${p.part},${p.question},.*,"${outcome}"$`));
+    }
+    expect(converted[54]).toBe("2,32,1622818.5,4595.75");
+  });
+
+  it.skipIf(!has("python3"))("compares both Q4 parts independently, including the two-option renewal", () => {
+    const ours = verifyJson(q4, verifyRound(q4), null);
+    const run = runScript(q4Files, ours);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stderr).toContain("compare: 55 of 55 agree");
+    expect(run.stderr.match(/sha256 /g)).toHaveLength(2);
+    expect(run.stdout.trim().split(/\r?\n/)).toHaveLength(56);
+    expect(run.stdout).toContain("1622818.500,4595.750,,,1627414.250");
+    ours.rows[23].total = 0;
+    const changed = runScript(q4Files, ours);
+    expect(changed.status).toBe(1);
+    expect(changed.stderr).toContain("differ: [(2, 1)]");
+    expect(runScript([...q4Files].reverse(), ours).stderr).toContain("answered for another round");
+  });
+
   const ourJson = () =>
     JSON.parse(JSON.stringify(verifyJson(q3, verifyRound(q3), null))) as {
       rows: Record<string, unknown>[];
@@ -130,7 +174,7 @@ runpy.run_path(${JSON.stringify(SCRIPT)}, run_name="__main__")
       expect(run.stderr).toContain("compare: 37 of 37 agree");
       expect(
         readFileSync(SCRIPT, "utf8").split("\n").length,
-      ).toBeLessThanOrEqual(60);
+      ).toBeLessThanOrEqual(100);
     },
   );
 

@@ -129,6 +129,11 @@ export default async function FundPage() {
         ]
       : []),
     {
+      when: "Dec 2026",
+      what: "Q4 approvals",
+      text: "Coinholders approve $1,771,880 for 10 retroactive grants and the 2027 administration renewal.",
+    },
+    {
       when: live
         ? `≈ ${o.halvingEta.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}`
         : `Block ${THIRD_HALVING_HEIGHT.toLocaleString("en-US")}`,
@@ -168,9 +173,9 @@ export default async function FundPage() {
         />
         <Stat
           label="Inflow per 30 days"
-          value={formatZec(o.perMonthZec)}
-          unit="ZEC"
-          sub={`${o.perBlockZec} ZEC every block`}
+          value={live ? formatZec(o.perMonthZec) : "·"}
+          unit={live ? "ZEC" : undefined}
+          sub={live ? `${o.perBlockZec} ZEC every block` : "block height unavailable"}
         />
         <Stat
           label="Still to come"
@@ -192,6 +197,7 @@ export default async function FundPage() {
             <h2 id="commitments" className={styles.panelTitle}>
               Approved in {pending.round}, awaiting payment
             </h2>
+            <a className={styles.panelLink} href={pending.source} target="_blank" rel="noreferrer">FPF results ↗</a>
           </div>
           <div className={`${styles.stats} ${styles.flush}`}>
             <Stat
@@ -199,7 +205,7 @@ export default async function FundPage() {
               value={usd(pending.usdCents / 100)}
               sub={
                 pendingGrants !== null
-                  ? `${pendingGrants} ${pendingGrants === 1 ? "grant" : "grants"}`
+                  ? `${pendingGrants} ${pendingGrants === 1 ? "proposal" : "proposals"}`
                   : undefined
               }
             />
@@ -215,7 +221,7 @@ export default async function FundPage() {
               label="Share of the balance"
               value={covered !== null ? formatPct(covered) : "·"}
               sub={
-                covered !== null ? "at today's price" : "balance unavailable"
+                covered !== null ? "at today's price" : live ? "price unavailable" : "balance unavailable"
               }
             />
             <Stat
@@ -225,7 +231,7 @@ export default async function FundPage() {
               }
               unit={leftAfter !== null ? "ZEC" : undefined}
               sub={
-                leftAfter !== null ? "before new inflow" : "balance unavailable"
+                leftAfter !== null ? "before new inflow" : live ? "price unavailable" : "balance unavailable"
               }
             />
           </div>
@@ -301,7 +307,7 @@ export default async function FundPage() {
           <span className={styles.flowStep}>Stream</span>
           <strong>12% of each block</strong>
           <span>
-            {o.perBlockZec} ZEC until block{" "}
+            {live ? `${o.perBlockZec} ZEC until block` : "The stream ends at block"}{" "}
             {THIRD_HALVING_HEIGHT.toLocaleString("en-US")}.
           </span>
         </li>

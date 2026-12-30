@@ -1,5 +1,12 @@
 import type { Outcome, Round, RoundProposal, Tally } from "./types";
 
+/** The Q4 administration renewal offered only Accept and Reject. */
+export function proposalBallot(round: Pick<Round, "ballot">, proposal: RoundProposal) {
+  return proposal.part === 2 && proposal.id === "fpf"
+    ? round.ballot.filter(({ key }) => key === "approve" || key === "reject")
+    : round.ballot;
+}
+
 /** ZIP 1016: at least this many ZEC must vote on a proposal for it to pass. */
 export const QUORUM_ZEC = 420_000;
 /** The eventual supply; ZIP 1016 states its minimum as 2% of it, so participation is shown on the same basis. */

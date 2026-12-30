@@ -175,12 +175,12 @@ export function VerifyTable({
             {check.rows.map((r) => (
               <tr key={r.id}>
                 <td className={own.ballotCell} data-label="#">
-                  {r.ballot ?? "·"}
+                  {r.part ? `P${r.part} · ` : ""}{r.ballot ?? "·"}
                 </td>
                 <th scope="row" className={own.proposal}>
                   <Link className={own.title} href={proposalVerifyHref(check.roundId, r.id)}>
                     {r.ballot !== null ? (
-                      <span className={own.phoneOnly}>#{r.ballot} · </span>
+                      <span className={own.phoneOnly}>{r.part ? `P${r.part} · ` : ""}#{r.ballot} · </span>
                     ) : null}
                     {r.title}
                   </Link>
@@ -191,7 +191,7 @@ export function VerifyTable({
                   {r.matchesChain === false ? (
                     <span className={own.mismatch}>
                       {r.chain
-                        ? `Vote chain: ${cols.map((c) => `${c.label} ${zec(r.chain![c.key])}`).join(" · ")}`
+                        ? `Vote chain: ${cols.filter(c => r[c.key] !== null).map((c) => `${c.label} ${zec(r.chain![c.key])}`).join(" · ")}`
                         : "Not on the vote chain"}
                     </span>
                   ) : null}

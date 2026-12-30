@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CommunityCredit } from "@/components/community-credit";
 import { PROGRAM } from "@/lib/coinholder/program";
-import { ACTIVE_CYCLE, cycleHref } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, cycleHref, q4ResultsPublished } from "@/lib/coinholder/cycles";
 import { CurrentCycle, CycleStatus, CycleTab, PendingCycle } from "./cycle-view";
 import { ROUNDS } from "@/lib/coinholder/rounds";
 import { proposalVerifyHref } from "@/lib/coinholder/proposal-decision";
@@ -16,6 +16,7 @@ import {
   formatPct,
   formatZec,
   participation,
+  proposalBallot,
   summarize,
 } from "@/lib/coinholder/derive";
 import type { Round } from "@/lib/coinholder/types";
@@ -79,7 +80,7 @@ function Latest() {
       </div>
       <div className={`${styles.stats} ${styles.flush}`}>
         <Stat
-          label="Funded"
+          label="Approved"
           value={funded}
           unit={`of ${a.questions}`}
           sub={
@@ -89,7 +90,7 @@ function Latest() {
           }
         />
         <Stat
-          label="Funded requests"
+          label="Approved requests"
           value={usdCompact(s.fundedRequestedUsdCents)}
           unit={`of ${usdCompact(s.requestedUsdCents)}`}
           sub={
@@ -263,7 +264,7 @@ function RoundTabs({ current }: { current: string }) {
   return (
     <RoundTabsNav current={current}>
       <CycleTab view="results" current={current} />
-      {ROUNDS.map((r) => (
+      {ROUNDS.filter(r => r.id !== ACTIVE_CYCLE.id).map((r) => (
         <Link
           key={r.id}
           href={roundHref(r.id)}
@@ -310,7 +311,7 @@ function RoundStats({ round }: { round: Round }) {
     <div className={`${styles.stats} ${styles.flush}`}>
       {money ? (
         <Stat
-          label="Funded requests"
+          label="Approved requests"
           value={usdCompact(s.fundedRequestedUsdCents)}
           unit={`of ${usdCompact(s.requestedUsdCents)}`}
           sub={[
@@ -491,20 +492,23 @@ function RoundResults({ round }: { round: Round }) {
 }
 
 function AllRounds() {
-  const rows: VerdictRow[] = VOTED.flatMap((r) =>
+  const voted = VOTED.filter(r => r.id !== "q4-2026" || q4ResultsPublished());
+  const rows: VerdictRow[] = voted.flatMap((r) =>
     r.proposals.map((p) => ({
       key: `${r.id}:${p.id}`,
       roundId: r.id,
       roundLabel: r.label,
       roundHref: roundHref(r.id),
       question: p.question ?? null,
+      part: p.part,
+      proposalId: p.id,
       title: p.title,
       applicant: p.applicant,
       requestedUsdCents: p.requestedUsdCents,
       outcome: p.outcome,
       approvalShare: p.tally ? approvalShare(p.tally) : null,
       decidedZec: p.tally ? decidedZec(p.tally) : null,
-      abstainZec: p.tally ? p.tally.abstain : null,
+      abstainZec: p.tally && proposalBallot(r, p).some(o => o.key === "abstain") ? p.tally.abstain : null,
       href: proposalVerifyHref(r.id, p.id),
       corrected: Boolean(p.correction),
     })),
@@ -516,7 +520,7 @@ function AllRounds() {
       </h2>
       <VerdictsTable
         rows={rows}
-        rounds={VOTED.map((r) => ({ id: r.id, label: r.label }))}
+        rounds={voted.map((r) => ({ id: r.id, label: r.label }))}
       />
     </section>
   );
@@ -587,7 +591,7 @@ export function OverviewView({ today }: { today: TodayPrice }) {
 
 /** Every round's results on one page: pick a round, or all of them. */
 export function ResultsView({ selected, current }: { selected: Round | "all" | "pending"; current?: ReactNode }) {
-  const q3 = selected !== "pending" && selected !== "all" && selected.id === "q3-2026";
+  const hasActivity = selected !== "pending" && selected !== "all" && (selected.id === "q3-2026" || selected.id === "q4-2026");
   return (
     <div className={styles.page}>
       <header className={styles.head}>
@@ -599,7 +603,7 @@ export function ResultsView({ selected, current }: { selected: Round | "all" | "
       <RoundTabs current={selected === "pending" ? ACTIVE_CYCLE.id : selected === "all" ? "all" : selected.id} />
       {selected === "pending" ? (current ?? <PendingCycle view="results" />) : selected === "all" ? <AllRounds /> : <RoundResults round={selected} />}
       <p className={styles.sources}>
-        {!current && <Link href={cycleHref("activity", q3 ? selected.id : ACTIVE_CYCLE.id)}>Voting activity →</Link>}
+        {!current && <Link href={cycleHref("activity", hasActivity ? selected.id : ACTIVE_CYCLE.id)}>Voting activity →</Link>}
         <Link href="/coinholders">Program overview →</Link>
         <a href={PROGRAM.zipUrl} target="_blank" rel="noreferrer">
           ZIP 1016 ↗

@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-14",
-  "note": "Archive compiled in September 2026. Includes the NU7.1 results and the independent December 8 post-quantum poll. Each entry links to its sources.",
+  "checkedAt": "2026-12-30",
+  "note": "Archive compiled in September 2026. Includes the NU7.1 results and the independent December 8 post-quantum poll, plus the December 29 Q4 grant results. Each entry links to its sources.",
   "elections": [
     {
       "id": "2020-09-mgrc-inaugural",
@@ -623,6 +623,26 @@
         { "topic": "Adopt post-quantum signatures for transparent transactions", "support": 13049965, "oppose": 288, "abstain": 5599 },
         { "topic": "Pause Ironwood temporarily if credible evidence of an exploit emerges", "support": 13038045, "oppose": 314, "abstain": 17391 },
         { "topic": "Stop new deposits into Sapling", "support": 13054380, "oppose": 98, "abstain": 1373 }
+      ]
+    },
+    {
+      "id": "2026-12-cdrgp-q4-round",
+      "name": "Coinholder-Directed Retroactive Grants Program, Q4 2026 round (55 proposals)",
+      "status": "closed",
+      "informal": false,
+      "kind": "grant_decision",
+      "scope": "fund",
+      "date": "2026-12-29",
+      "closesAt": "2026-12-29T20:00:00Z",
+      "totalZec": 1630439,
+      "questions": 55,
+      "quorum": "At least 420,000 ZEC per question, including explicit abstentions. Accept must exceed both rejection options combined.",
+      "outcome": "Coinholders approved 11 of 55 proposals for $1,771,880, including the 2027 FPF renewal. All 55 met quorum. The largest single tally was 1,630,439 ZEC.",
+      "verifiable": "yes",
+      "sources": [
+        "https://forum.zcashcommunity.com/t/q4-2026-coinholder-directed-retroactive-grant-program-cdrgp-voting-now-open/60272/32",
+        "https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/42e8b4755c261f22c627c10aa3271c6f6553b8af8f939dbbd6d330dc22fb7b2a",
+        "https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/079e624335f7f3f79f9ca7cff80453cbd93a8a3b19286bbd6cf7963db708af0f"
       ]
     }
   ],

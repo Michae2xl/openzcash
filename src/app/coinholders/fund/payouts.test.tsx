@@ -48,7 +48,7 @@ describe("Payouts panel", () => {
   });
 
   it("links each round to FPF's announcement, the amounts to the sheet and the multisig to the explorer", () => {
-    for (const p of PAYOUTS) expect(html).toContain(`href="${p.source}"`);
+    for (const p of PAYOUTS) expect(html.includes(`href="${p.source}"`)).toBe(p.status === "paid");
     expect(html).toContain(`href="${COINHOLDER_SHEET_URL}"`);
     expect(html).toContain(`href="${FUND_MULTISIG.explorer}"`);
   });

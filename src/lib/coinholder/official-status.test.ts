@@ -17,7 +17,7 @@ const q3 = ROUNDS.find((r) => r.id === "q3-2026")!;
 
 /** The overlay as it stood between the Q3 results (Sep 29, 2026) and FPF's report of the payout (Oct 19, 2026). */
 const beforeQ3Payout = createOfficialStatus(
-  ROUNDS,
+  ROUNDS.filter(r => r.id !== "q4-2026"),
   PAYOUTS.map((p) =>
     p.roundId === "q3-2026" ? { ...p, status: "approved" } : p,
   ),
@@ -112,7 +112,7 @@ describe("officialProposalVerdict · rows outside a closed round", () => {
   it("leaves a new submission untouched", () => {
     expect(
       officialProposalVerdict({
-        platformLink: `${ISSUE}70`,
+        platformLink: `${ISSUE}9999`,
         title: "A Q4 2026 application",
       }),
     ).toBeNull();
@@ -258,14 +258,15 @@ describe("officialGrantStatus · while a closed round awaits payment", () => {
 });
 
 describe("officialGrantStatus · after FPF reported the Q3 2026 payout (Oct 16, 2026)", () => {
-  it("reports every closed round paid, so no grant is awaiting payment", () => {
-    const paid = PAYOUTS.filter((p) => p.status === "paid").map(
+  it("keeps only the new Q4 decisions outside paid history", () => {
+    const paid: string[] = PAYOUTS.filter((p) => p.status === "paid").map(
       (p) => p.roundId,
     );
     const closed = ROUNDS.filter((r) => r.status === "results").map(
       (r) => r.id,
     );
-    expect(paid.sort()).toEqual(closed.sort());
+    expect(closed.filter(id => !paid.includes(id))).toEqual(["q4-2026"]);
+    expect(officialProposalVerdict({ platformLink: `${ISSUE}70`, title: "Maya" })).toMatchObject({ roundId: "q4-2026", status: "approved" });
   });
 
   it("keeps the ledger's status on every Q3 grant, even a row still marked open", () => {
@@ -510,7 +511,7 @@ describe("a project name FPF reused for a later grant · after the Q3 2026 payou
     ]);
   });
 
-  it("keeps the aggregate even on the older ledger, since no round awaits payment", () => {
+  it("keeps the older paid aggregate separate from new Q4 commitments", () => {
     expect(
       coinholderGrantViews(aggregate("Unstoppable Wallet"), LEDGER),
     ).toHaveLength(1);
@@ -534,9 +535,11 @@ describe("awaitingGrantsMissingFrom", () => {
     expect(beforeQ3Payout.awaitingGrantsMissingFrom([])).toHaveLength(funded);
   });
 
-  it("names nothing once FPF has reported every closed round paid", () => {
-    expect(awaitingGrantsMissingFrom(rows)).toEqual([]);
-    expect(awaitingGrantsMissingFrom([])).toEqual([]);
+  it("lists only the 11 approved Q4 proposals absent from the Q3 ledger", () => {
+    const missing = awaitingGrantsMissingFrom(rows);
+    expect(missing).toHaveLength(11);
+    expect(missing.every(p => p.roundLabel === "Q4 2026")).toBe(true);
+    expect(missing).toEqual(awaitingGrantsMissingFrom([]));
   });
 });
 

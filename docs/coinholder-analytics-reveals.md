@@ -1,4 +1,20 @@
-# Q3 2026 revealed-share history
+# Coinholder revealed-share history
+
+## Q4 2026 daily counters
+
+The [OpenZcash activity index](https://www.openzcash.org/coinholders/activity) recorded both ballots through December 29, 2026 at 20:00 UTC. The saved series was collected on December 30 at 03:56:58 UTC. Each question in `data/coinholder/activity-q4-2026.json` retains 13 daily cumulative arrays under `reveals`, starting December 17. The renewal has two options, so its arrays contain only Accept and Reject.
+
+| Final vote-chain summary | Accept | Reject | Lower amount | Abstain | Shares |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Part 1](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/42e8b4755c261f22c627c10aa3271c6f6553b8af8f939dbbd6d330dc22fb7b2a) | 57,126 | 126,209 | 10,534 | 38,323 | 232,192 |
+| [Part 2](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/079e624335f7f3f79f9ca7cff80453cbd93a8a3b19286bbd6cf7963db708af0f) | 56,005 | 88,560 | 6,209 | 46,880 | 197,654 |
+| Total | 113,131 | 214,769 | 16,743 | 85,203 | 429,846 |
+
+The reader in `src/lib/coinholder/q4-reveals.ts` checked adjacent vote-chain headers around each UTC midnight before reading the counters for both ballots. The compact archive preserves those counts without the raw headers. It checks each question and option against its own final summary and rejects decreasing counts. Daily values are differences of consecutive cumulative counts. These figures measure shares. Only the final tallies provide ZEC weights.
+
+The remaining sections and Python instructions apply to Q3.
+
+## Q3 2026 revealed-share history
 
 The Coinholder history contains **revealed-share counts**, recorded when the voting chain accepts encrypted contributions for an option. It covers all 37 proposals and four options on 13 UTC dates, September 17–29, 2026. These are protocol records, not unique wallets, people, cast messages, ZEC amounts, or a running approval percentage. The share values remain encrypted; only the final option weights are available in plaintext.
 

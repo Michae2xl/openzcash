@@ -218,26 +218,34 @@ export async function readQ4Reveals(parts: Q4LivePart[], allowPartial = false): 
     }
     if (!allowPartial && lastDay > START && !cutoffs.has(lastDay)) return null;
 
-    const proposals = Q4_QUESTIONS.map((_, index) => ({ id: index + 1, days: [] as CoinholderRevealBucket[] }));
-    const days: CoinholderRevealBucket[] = [];
-    let previous: number[][] | undefined;
-    let totals: number[] | undefined;
-    for (let day = START; day <= lastDay; day += DAY) {
-      const end = Math.min(day + DAY, until);
-      const current = day === lastDay ? live : cutoffs.get(end);
-      if (!current) {
-        if (!allowPartial || !days.length) return null;
-        const missingFrom = new Date(day).toISOString();
-        return { days, proposals, fetchedAt: missingFrom, missingFrom };
-      }
-      proposals.forEach((p, i) => p.days.push(bucket(day, end, current[i], previous?.[i])));
-      const aggregate = [0, 1, 2, 3].map(i => sum(current.map(row => row[i] ?? 0)));
-      days.push(bucket(day, end, aggregate, totals));
-      totals = aggregate;
-      previous = current;
-    }
-    return { days, proposals, fetchedAt: new Date(newest).toISOString() };
+    return revealSeries(until, newest, live, cutoffs, allowPartial);
   } catch {
     return null;
   }
+}
+
+/** Live and frozen counters use exactly the same UTC boundaries and deltas. */
+export function revealSeries(
+  until: number, newest: number, live: number[][], cutoffs: Map<number, number[][]>, allowPartial = false,
+): Q4Reveals | null {
+  const lastDay = Math.floor(until / DAY) * DAY;
+  const proposals = Q4_QUESTIONS.map((_, index) => ({ id: index + 1, days: [] as CoinholderRevealBucket[] }));
+  const days: CoinholderRevealBucket[] = [];
+  let previous: number[][] | undefined;
+  let totals: number[] | undefined;
+  for (let day = START; day <= lastDay; day += DAY) {
+    const end = Math.min(day + DAY, until);
+    const current = day === lastDay ? live : cutoffs.get(end);
+    if (!current) {
+      if (!allowPartial || !days.length) return null;
+      const missingFrom = new Date(day).toISOString();
+      return { days, proposals, fetchedAt: missingFrom, missingFrom };
+    }
+    proposals.forEach((p, i) => p.days.push(bucket(day, end, current[i], previous?.[i])));
+    const aggregate = [0, 1, 2, 3].map(i => sum(current.map(row => row[i] ?? 0)));
+    days.push(bucket(day, end, aggregate, totals));
+    totals = aggregate;
+    previous = current;
+  }
+  return { days, proposals, fetchedAt: new Date(newest).toISOString() };
 }

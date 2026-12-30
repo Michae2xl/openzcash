@@ -1,7 +1,7 @@
 /**
  * The verify page's data as files: JSON for scripts (the Python recount's
  * --compare reads it) and CSV for spreadsheets. Both carry every question's
- * four options in ZEC, ZIP 1016 applied to them and the published outcome.
+ * available options in ZEC, ZIP 1016 applied to them and the published outcome.
  */
 import { tableCsv } from "@/lib/table-csv";
 import { SITE_URL } from "@/lib/seo/page-metadata";
@@ -41,7 +41,7 @@ export function zecDigits(check: RoundCheck): number {
 export const exportFilename = (roundId: string, ext: "csv" | "json") =>
   `coinholder-${roundId}-verify.${ext}`;
 
-export type ChainReport =
+export type BallotReport =
   | {
       status: "ok";
       chainRoundId: string;
@@ -61,13 +61,25 @@ export type ChainReport =
       servers: string[];
     };
 
+export type ChainReport = BallotReport | {
+  status: "ok" | "unavailable";
+  parts: (BallotReport & { part: number })[];
+};
+
 /** What the live comparison used, for a round on the vote chain; null for any other round. */
 export function chainReport(
   roundId: string,
-  result: ChainResult | null,
+  results: ChainResult | ChainResult[] | null,
 ): ChainReport | null {
-  const chainRoundId = VOTE_CHAIN_ROUNDS[roundId];
-  if (!chainRoundId) return null;
+  const ids = VOTE_CHAIN_ROUNDS[roundId];
+  if (!ids) return null;
+  const list = Array.isArray(results) ? results : [results];
+  if (ids.length === 1) return ballotReport(ids[0], list[0]);
+  const parts = ids.map((id, i) => ({ part: i + 1, ...ballotReport(id, list[i]) }));
+  return { status: parts.every(p => p.status === "ok") ? "ok" : "unavailable", parts };
+}
+
+function ballotReport(chainRoundId: string, result: ChainResult | null): BallotReport {
   const servers = VOTE_CHAIN_HOSTS.map((h) =>
     voteSummaryUrl(h.origin, chainRoundId),
   );
@@ -96,6 +108,7 @@ const ruleLabel = (r: VerifyRow) => (r.rule ? RULE_LABEL[r.rule] : null);
 
 function jsonRow(r: VerifyRow) {
   return {
+    ...(r.part && { part: r.part }),
     ballot: r.ballot,
     id: r.id,
     title: r.title,
@@ -177,11 +190,17 @@ export const VERIFY_CSV_HEADER = [
 
 export type VerifyCsvColumn = (typeof VERIFY_CSV_HEADER)[number];
 
+export function verifyCsvHeader(round: Round) {
+  return round.proposals.some(p => p.part)
+    ? [...VERIFY_CSV_HEADER, "part", "proposal_id"]
+    : [...VERIFY_CSV_HEADER];
+}
+
 export function verifyCsv(round: Round, check: RoundCheck): string {
   const digits = zecDigits(check);
   const zec = (v: number | null) => (v === null ? "" : v.toFixed(digits));
   return tableCsv(
-    [...VERIFY_CSV_HEADER],
+    verifyCsvHeader(round),
     check.rows.map((r) => [
       round.label,
       r.ballot === null ? "" : String(r.ballot),
@@ -199,6 +218,7 @@ export function verifyCsv(round: Round, check: RoundCheck): string {
       yesNo(r.agrees),
       yesNo(r.matchesChain),
       r.note?.text ?? "",
+      ...(r.part ? [String(r.part), r.id] : []),
     ]),
   );
 }

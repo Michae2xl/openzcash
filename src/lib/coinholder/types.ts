@@ -27,6 +27,8 @@ export type Link = { label: string; href: string };
 export type RoundProposal = {
   /** Stable key within the round: the FPF GitHub issue number when there is one. */
   id: string;
+  /** Source ballot number for multi-part rounds. Question IDs restart on each part. */
+  part?: number;
   /** Question number on the ballot, when the round numbered them. */
   question?: number;
   title: string;
@@ -55,7 +57,7 @@ export type BallotOption = {
 };
 
 export type Round = {
-  /** URL segment: q3-2026, q2-2026, q1-2026, q4-2025, ratification-2025. */
+  /** URL segment: q4-2026, q3-2026, q2-2026, q1-2026, q4-2025, ratification-2025. */
   id: string;
   label: string;
   /** The name the round was announced under. */

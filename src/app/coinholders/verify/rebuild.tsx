@@ -44,6 +44,7 @@ function jqTab(
   e: Expectations,
   chain: ChainReport | null,
 ): GuideTab {
+  const split = chain && "parts" in chain;
   return {
     id: "jq",
     label: "curl + jq",
@@ -51,13 +52,12 @@ function jqTab(
       {
         n: "1",
         title: "Fetch",
-        gist: "the finalized summary, from the ZF mirror",
-        expect: hashChip(e),
+        gist: split ? "both finalized ballots from the ZF mirror" : "the finalized summary, from the ZF mirror",
+        expect: split ? { text: "2 hashes" } : hashChip(e),
         body: (
           <P>
-            Download the finalized summary from the Zcash Foundation&apos;s
-            mirror (Valar Group&apos;s primary serves the same bytes) and hash
-            it.
+            {split ? "Download the two finalized summaries in ballot order. Compare each hash with the matching part above." :
+              "Download the finalized summary from the Zcash Foundation’s mirror and hash it."}
             {chain?.status === "ok" && e.hash ? (
               <>
                 {" "}
@@ -81,6 +81,7 @@ function jqTab(
             read it as 0. Options come in ballot order: Accept, Reject, Reject
             at a lower amount, Abstain. Leave <code>ballot_count</code> aside:
             it counts revealed encrypted shares, not voters.
+            {split && " The first two columns identify the part and question. The FPF renewal offered only Accept and Reject."}
           </P>
         ),
         code: { text: cmd.convert, label: "Convert every option to ZEC" },
@@ -100,8 +101,7 @@ function jqTab(
         expect: { text: e.outcomes },
         body: (
           <P>
-            Fetch, convert and apply the rule; prints ballot, the four options,
-            total and outcome.
+            Fetch the ballots and print each question, its options, the total and the outcome.
           </P>
         ),
         code: {
@@ -159,7 +159,7 @@ function pythonTab(cmd: Commands, e: Expectations): GuideTab {
         body: (
           <P>
             With <code>--compare</code> it checks every figure and outcome
-            against this page&apos;s JSON, ballot by ballot: the four options,
+            against this page&apos;s JSON, including the options,
             total, quorum, rule outcome and published outcome. It exits 1 on any
             difference, or a ballot the chain does not have.
           </P>

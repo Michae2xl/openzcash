@@ -4,13 +4,15 @@ import { ProposalMarkdown } from "@/components/participate/workspace/proposal-ma
 import { CopyPageLink } from "@/components/record-actions";
 import { SourceRefresh } from "@/components/source-refresh";
 import { cycleAdministration } from "@/lib/coinholder/administration";
-import { cyclePhase, Q4_ANNOUNCED_AT } from "@/lib/coinholder/cycles";
+import { cycleHref, cyclePhase, Q4_ANNOUNCED_AT, Q4_RESULTS_URL, q4ResultsPublished } from "@/lib/coinholder/cycles";
+import { formatPct } from "@/lib/coinholder/derive";
 import { displayProposalTopics } from "@/lib/coinholder/proposal-topics";
-import { COINHOLDER_REPOSITORY, Q4, q4Timestamp, q4Usd } from "@/lib/coinholder/q4";
+import { COINHOLDER_REPOSITORY, Q4, Q4_ARCHIVE_HREF, q4Timestamp, q4Usd, type Q4Result } from "@/lib/coinholder/q4";
+import { archivedResult } from "@/lib/coinholder/q4-proposal-archive";
 import { Q4_QUESTIONS, q4ResultHref, type Q4Question } from "@/lib/coinholder/q4-live";
 import { readQ4 } from "@/lib/coinholder/q4-server";
 import { pageMetadata } from "@/lib/seo/page-metadata";
-import { PartSource, Shares } from "../../live-board";
+import { PartSource, Shares, VoteBreakdown } from "../../live-board";
 import { CycleStatus } from "../../cycle-view";
 import { Q4Charts } from "../../activity/q4-dashboard";
 import "../../analytics.css";
@@ -51,7 +53,7 @@ function ProposalMenu({ question }: { question?: Q4Question }) {
   // Both ballots start at question 1. Keep the same combined order as Activity.
   const index = question ? Q4_QUESTIONS.indexOf(question) : -1;
   return <div className={detail.toolbar}>
-    <Link href={Q4.href} className={detail.directory}>All proposals</Link>
+    <Link href={q4ResultsPublished() ? Q4_ARCHIVE_HREF : Q4.href} className={detail.directory}>All proposals</Link>
     {index >= 0 && <nav aria-label="Proposals in ballot order" className={detail.pager}>
       <Neighbor question={Q4_QUESTIONS[index - 1]} previous />
       <span className={detail.position} title="Browse one proposal at a time in ballot order">{index + 1} of {Q4_QUESTIONS.length}</span>
@@ -61,11 +63,38 @@ function ProposalMenu({ question }: { question?: Q4Question }) {
   </div>;
 }
 
+function FinalResult({ question, result }: { question: Q4Question; result: Q4Result }) {
+  const { tallyZec: tally, approvalShare } = result;
+  const weights = "abstain" in tally
+    ? [tally.approve, tally.reject, tally.rejectLower!, tally.abstain] : [tally.approve, tally.reject];
+  return <section className={detail.activity} aria-labelledby="final-vote">
+    <div className={base.shareHeading}>
+      <h2 className={detail.sectionTitle} id="final-vote">Final vote in ZEC</h2>
+      <div className={detail.shortcuts}>
+        <Link href={result.verifyUrl}>Verify this result</Link>
+        <Link href={q4ResultHref(question)}>Results</Link>
+        <a href={Q4_RESULTS_URL} target="_blank" rel="noreferrer">FPF decision ↗</a>
+      </div>
+    </div>
+    <div className={`${base.card} ${detail.shares} ${detail.weights}`}>
+      <VoteBreakdown question={question} counts={weights} unit="ZEC" status="current" />
+      <p className={base.panelNote}>
+        {question.issue === null ? "The renewal offered only Accept and Reject." :
+          <>Approval was <strong>{approvalShare === null ? "unavailable" : formatPct(approvalShare, 2)}</strong> excluding abstentions. Both rejection options count against approval.</>}
+        {" "}The proposal met the 420,000 ZEC minimum.
+      </p>
+    </div>
+  </section>;
+}
+
 export default async function ProposalPage({ params }: Props) {
   const { number } = await params;
   const request = number === "fpf" ? cycleAdministration(Q4.id).find((r) => r.id === "fpf-admin-2027") : undefined;
   if (!request && !/^[1-9]\d*$/.test(number)) notFound();
   const { question, phase } = ballotContext(number);
+  const published = q4ResultsPublished();
+  if (published && !question) notFound();
+  const result = published && question ? archivedResult(question) : null;
   // A GitHub listing can change without changing the ballot. The FPF renewal
   // is sourced entirely from the forum and never needs that listing.
   const [snapshot, voting] = await Promise.all([
@@ -104,7 +133,9 @@ export default async function ProposalPage({ params }: Props) {
       <div>
         <div className={detail.eyebrow}>
           <span>{Q4.label}{question && " ballot"} · {request ? "FPF renewal" : `#${number}`}</span>
-          <CycleStatus label={status} />
+          {result ? <span className={base.outcomeTag} data-outcome={result.decision === "approved" ? "funded" : "rejected"}>
+            {result.decision === "approved" ? "Approved" : "Not approved"}
+          </span> : <CycleStatus label={status} />}
         </div>
         <h1 className={detail.title}>{title}</h1>
         {(applicant || category) && <div className={detail.identity}>
@@ -123,19 +154,22 @@ export default async function ProposalPage({ params }: Props) {
 
     {showSummary && <p className={detail.summary}>{summary}</p>}
     {request && <p className={detail.disclosure}>{request.disclosure}</p>}
+    {question && result && <FinalResult question={question} result={result} />}
     {question && voting && source && <section className={detail.activity} aria-labelledby="voting-activity">
-      <SourceRefresh />
+      {!result && <SourceRefresh />}
       <div className={base.shareHeading}>
         <h2 className={detail.sectionTitle} id="voting-activity">Voting activity</h2>
         <div className={detail.shortcuts}>
           {proposal && <a href="#application">Application ↓</a>}
+          {result && <Link href={cycleHref("activity", Q4.id)}>All voting activity</Link>}
           {voting.open && <Link href={q4ResultHref(question)} aria-label="Revealed shares in results">Results</Link>}
         </div>
       </div>
       <div className={base.card + " " + detail.shares}>
         <Shares question={question} source={source} />
-        <p className={base.panelNote}>A vote can produce several shares. Percentages include all revealed shares for this proposal.{" "}
-          {voting.open ? "ZEC weights stay private until the final tally." : "The chain tally and FPF’s funding decision are separate."}</p>
+        <p className={base.panelNote}>A vote can produce several shares.{" "}
+          {result ? "These percentages count revealed shares. The decision uses the ZEC weights shown above." :
+            voting.open ? "ZEC weights stay private until the final tally." : "The chain tally and FPF’s funding decision are separate."}</p>
         <PartSource source={source} />
       </div>
       <div className="coinholder-analytics"><div className="coin-workspace">
@@ -147,7 +181,7 @@ export default async function ProposalPage({ params }: Props) {
       </div></div>
     </section>}
 
-    {snapshot && !missingApplication && <SourceStatus snapshot={snapshot} />}
+    {snapshot && !missingApplication && !published && <SourceStatus snapshot={snapshot} />}
     <div className={styles.detailBar} id="application">
       <a href={url} target="_blank" rel="noreferrer">
         {request ? "Read the renewal on the forum" : proposal?.reviewDecisionUrl ? "Full application on the forum" : "Source & discussion on GitHub"} ↗

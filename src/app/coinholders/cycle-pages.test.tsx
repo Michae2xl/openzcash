@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, cycleDateRange, cycleHref, cycleNote, cyclePhase, cycleWindows } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, Q4_RESULTS_AT, Q4_RESULTS_URL, cycleDateRange, cycleHref, cycleNote, cyclePhase, cycleWindows } from "@/lib/coinholder/cycles";
 import { backOf } from "@/lib/design-routes";
 import { CurrentCycle, CycleTimeline, PendingCycle } from "./cycle-view";
 
@@ -9,6 +9,7 @@ vi.mock("@/lib/coinholder/analytics/server", () => ({ readCoinholderDashboard: s
 vi.mock("@/lib/coinholder/vote-chain", () => ({ fetchVoteSummary: sources.chain }));
 vi.mock("@/components/coinholder-analytics/dashboard", () => ({ CoinholderDashboardView: () => <div>Archived Q3 voting data</div> }));
 
+import { OverviewView } from "./round-view";
 import ResultsPage from "./results/page";
 import ActivityPage from "./activity/page";
 import VerifyPage from "./verify/page";
@@ -66,6 +67,35 @@ describe("active cycle across Coinholder pages", () => {
     expect(html).toContain("Postponed");
     expect(html).toContain("Moved to Q3 2026");
     expect(html).not.toMatch(/data-complete|data-open|vote breakdown|Vote bar legend/);
+  });
+
+  it("closes Overview, Results, Verify and all-round history at the official publication", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(Q4_RESULTS_AT));
+    sources.chain.mockResolvedValue({ ok: false });
+    const home = renderToStaticMarkup(<OverviewView today={null} />);
+    expect(home).toContain("Q4 2026 <span");
+    expect(home).toContain("$1,771,880");
+    expect(home).toContain("$861.49");
+    expect(home).toContain("30.2%");
+    expect(home).toContain("vs Q3 2026");
+    expect(home).toContain(Q4_RESULTS_URL);
+    expect(home.match(/data-passed="true"/g)).toHaveLength(4);
+    const results = renderToStaticMarkup(await ResultsPage(params()));
+    expect(results).toContain("Final results");
+    expect(results).toContain('id="part-2-q19"');
+    expect(results).toContain('href="/coinholders/verify/q4-2026/105"');
+    expect(results).toContain('href="/coinholders/verify/q4-2026/fpf"');
+    const verify = renderToStaticMarkup(await VerifyPage(params()));
+    expect(sources.chain).toHaveBeenCalledTimes(2);
+    for (const html of [results, verify]) {
+      expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+      expect(html).toMatch(/aria-current="page"[^>]*>Q4 2026/);
+      expect(html).not.toMatch(/In progress|Awaiting publication/);
+    }
+    const all = renderToStaticMarkup(await ResultsPage(params("all")));
+    expect(all).toContain("111 verdicts");
+    expect(all).toContain("/coinholders/verify/q3-2026/62");
+    expect(all).toContain("/coinholders/verify/q4-2026/105");
   });
 
   it("does not mix pending Q4 into historical aggregate results", async () => {

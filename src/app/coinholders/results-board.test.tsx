@@ -24,6 +24,21 @@ afterEach(() => {
 });
 
 describe("Final Coinholder results", () => {
+  it("keeps both Q4 question ones distinct and shows the two-choice renewal correctly", () => {
+    const round = ROUNDS.find(r => r.id === "q4-2026")!;
+    const { container } = show(round);
+    pick("Sort by", "ballot");
+    expect(titles()).toEqual(round.proposals.map(p => p.title));
+    expect(container.querySelector("#part-1-q1 a")?.getAttribute("href")).toBe("/coinholders/verify/q4-2026/93");
+    expect(container.querySelector("#part-2-q1 a")?.getAttribute("href")).toBe("/coinholders/verify/q4-2026/107");
+    pick("Filter by outcome", "funded");
+    expect(titles()).toHaveLength(11);
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    expect(container.querySelectorAll("#part-2-q32 abbr")).toHaveLength(2);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "#105" } });
+    expect(titles()).toEqual(["ShieldedScan"]);
+  });
+
   it("sorts by all ZEC cast across outcomes and keeps each sort when changing views", () => {
     show();
     expect(screen.getByRole("option", { name: "Most ZEC", selected: true })).toBeTruthy();

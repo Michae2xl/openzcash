@@ -1,18 +1,15 @@
 import {
   VERIFIABLE_ROUNDS,
   findVerifiableRound,
-  verifyRound,
 } from "@/lib/coinholder/verify";
 import {
-  chainReport,
   exportFilename,
   verifyCsv,
   verifyJson,
 } from "@/lib/coinholder/verify-export";
-import { VOTE_CHAIN_ROUNDS } from "@/lib/coinholder/verify-sources";
-import { fetchVoteSummary } from "@/lib/coinholder/vote-chain";
+import { readVerification } from "@/lib/coinholder/verify-server";
 
-// The Q3 round is compared live with the vote chain (cached in-process for an hour).
+// Q3 and Q4 are compared live with the vote chain (cached in-process for an hour).
 export const dynamic = "force-dynamic";
 
 const FORMATS = ["json", "csv"] as const;
@@ -58,10 +55,8 @@ export async function GET(req: Request) {
       `No round with a vote is called "${echo(requested ?? "")}".`,
     );
 
-  const chainRoundId = VOTE_CHAIN_ROUNDS[round.id];
-  const live = chainRoundId ? await fetchVoteSummary(chainRoundId) : null;
-  const check = verifyRound(round, live?.ok ? live.summary : null);
-  const cache = live && !live.ok ? CACHED_BRIEFLY : CACHED;
+  const { check, chain } = await readVerification(round);
+  const cache = chain?.status === "unavailable" ? CACHED_BRIEFLY : CACHED;
 
   if (format === "csv")
     return new Response(verifyCsv(round, check), {
@@ -71,7 +66,7 @@ export async function GET(req: Request) {
         "Cache-Control": cache,
       },
     });
-  return Response.json(verifyJson(round, check, chainReport(round.id, live)), {
+  return Response.json(verifyJson(round, check, chain), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Content-Disposition": `inline; filename="${exportFilename(round.id, "json")}"`,

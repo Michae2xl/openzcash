@@ -21,8 +21,9 @@ const round = (id: string): Round => {
 const cents = (usd: number) => Math.round(usd * 100);
 
 describe("Coinholder program rounds", () => {
-  it("lists every round once, newest first, with the Q3 2026 results at the program home", () => {
+  it("lists every round once, newest first, with the Q4 2026 results at the program home", () => {
     expect(ROUNDS.map((r) => r.id)).toEqual([
+      "q4-2026",
       "q3-2026",
       "q2-2026",
       "q1-2026",
@@ -37,6 +38,27 @@ describe("Coinholder program rounds", () => {
       for (const link of [...r.sources, ...r.proposals.flatMap((p) => p.links)])
         expect(link.href, `${r.id} ${link.label}`).toMatch(/^https:\/\//);
     }
+  });
+
+  it("reconciles both Q4 ballots against FPF independently, including the two-option renewal", () => {
+    const q4 = round("q4-2026");
+    expect(summarize(q4)).toMatchObject({
+      counts: { funded: 11, rejected: 44 }, withTallies: 55, questions: 55,
+      requestedUsdCents: cents(5_867_355), fundedRequestedUsdCents: cents(1_771_880),
+      minCastZec: 1_624_577.125, maxCastZec: 1_630_439,
+    });
+    expect(q4.closePrice).toEqual({ usd: 861.49, date: "2026-12-29" });
+    expect(q4.sources[0].href).toContain("/60272/32");
+    for (const [part, n, yes, asked, approved] of [[1, 23, 3, 3_451_100, 945_000], [2, 32, 8, 2_416_255, 826_880]]) {
+      const proposals = q4.proposals.filter(p => p.part === part);
+      expect(proposals.map(p => p.question)).toEqual(Array.from({ length: n }, (_, i) => i + 1));
+      expect(summarize({ ...q4, proposals })).toMatchObject({
+        counts: { funded: yes, rejected: n - yes },
+        requestedUsdCents: cents(asked), fundedRequestedUsdCents: cents(approved),
+      });
+    }
+    expect(q4.proposals.find(p => p.id === "105")).toMatchObject({ title: "ShieldedScan", part: 2, question: 19, outcome: "funded" });
+    expect(q4.proposals.find(p => p.id === "fpf")?.tally).toEqual({ approve: 1_622_818.5, reject: 4_595.75, abstain: 0 });
   });
 
   it("matches FPF's Q3 2026 results as corrected on September 30: 37 proposals, 17 funded, 20 rejected", () => {
@@ -71,8 +93,8 @@ describe("Coinholder program rounds", () => {
     expect(approvalShare(connaugh)!).toBeCloseTo(0.6639, 3);
   });
 
-  it("agrees with ZIP 1016 as applied (quorum on all ZEC voted, majority without abstentions) on every Q3 and Q1 question", () => {
-    for (const id of ["q3-2026", "q1-2026"]) {
+  it("agrees with ZIP 1016 as applied (quorum on all ZEC voted, majority without abstentions) on every Q4, Q3 and Q1 question", () => {
+    for (const id of ["q4-2026", "q3-2026", "q1-2026"]) {
       for (const p of round(id).proposals.filter(
         (x) => x.tally && x.outcome !== "discarded",
       )) {

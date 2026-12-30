@@ -3,6 +3,7 @@ import type { RoundCheck } from "@/lib/coinholder/verify";
 import {
   exportFilename,
   type ChainReport,
+  type BallotReport,
 } from "@/lib/coinholder/verify-export";
 import {
   RECOUNTS,
@@ -35,7 +36,7 @@ const MARK: Record<CheckMark, { glyph: string; say: string }> = {
 };
 
 function Downloads({ round }: { round: Round }) {
-  const chainId = VOTE_CHAIN_ROUNDS[round.id];
+  const ids = VOTE_CHAIN_ROUNDS[round.id];
   const recount = RECOUNTS[round.id];
   return (
     <p className={`${shared.roundLinks} ${styles.verdictLinks}`}>
@@ -51,22 +52,14 @@ function Downloads({ round }: { round: Round }) {
       >
         JSON ↓
       </a>
-      {chainId ? (
+      {ids ? (
         <>
-          <a
-            href={voteSummaryUrl(VOTE_CHAIN_HOSTS[0].origin, chainId)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Raw tally (Valar) ↗
-          </a>
-          <a
-            href={voteSummaryUrl(VOTE_CHAIN_HOSTS[1].origin, chainId)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            ZF mirror ↗
-          </a>
+          {ids.flatMap((id, i) => VOTE_CHAIN_HOSTS.map((host) => (
+            <a key={id + host.id} href={voteSummaryUrl(host.origin, id)}
+              target="_blank" rel="noreferrer">
+              {host.id === "valar" ? "Raw tally (Valar)" : "ZF mirror"}{ids.length > 1 ? ` · Part ${i + 1}` : ""} ↗
+            </a>
+          )))}
           <a href={SCRIPT_PATH} download={SCRIPT_NAME}>
             Script (.py) ↓
           </a>
@@ -83,17 +76,17 @@ function Downloads({ round }: { round: Round }) {
 }
 
 /** The hash, host, size and time of the live fetch; or, when the chain did not answer, who was asked and when. */
-function Proof({ chain }: { chain: ChainReport }) {
+function Proof({ chain, part }: { chain: BallotReport; part?: number }) {
   if (chain.status === "unavailable")
     return (
       <p className={styles.proof}>
-        Asked {chain.servers.map(hostOf).join(" and ")} at{" "}
-        {utcTime(chain.checkedAt)}; neither answered. The steps below fetch it
-        directly.
+        {part ? `Part ${part} · No valid summary at ${utcTime(chain.checkedAt)}. See the sources below.` :
+          `Asked ${chain.servers.map(hostOf).join(" and ")} at ${utcTime(chain.checkedAt)}; neither answered. The steps below fetch it directly.`}
       </p>
     );
   return (
     <p className={styles.proof}>
+      {part && <span>Part {part}</span>}
       <HashChip
         hash={chain.sha256}
         short={abbreviateHash(chain.sha256)}
@@ -175,7 +168,9 @@ export function VerdictCard({
         <p className={styles.verdictSummary}>
           {summaryLine(round, check, chain)}
         </p>
-        {chain ? <Proof chain={chain} /> : null}
+        {chain && ("parts" in chain
+          ? chain.parts.map(part => <Proof key={part.part} chain={part} part={part.part} />)
+          : <Proof chain={chain} />)}
       </div>
       <Downloads round={round} />
     </section>

@@ -162,6 +162,8 @@
 .shortcuts { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--accent-ink); font-size: var(--type-detail); }
 .shortcuts a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .shares.shares { margin: 0 0 16px; }
+.weights dl dd { white-space: nowrap; width: max-content; font-variant-numeric: tabular-nums; }
+.weights p strong { color: var(--ink); font-weight: 600; }
 .activity .charts { gap: 16px; }
 .charts :global(.coin-chart-index) { display: none; }
 .activity .charts :global(.coin-series-heading) > div:first-child { grid-template-columns: minmax(0, 1fr); }

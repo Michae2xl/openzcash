@@ -17,6 +17,7 @@ import {
   formatPct,
   formatZec,
   groupByOutcome,
+  proposalBallot,
 } from "@/lib/coinholder/derive";
 import { ResultBar, ResultComparison, ResultHeader, ResultMode, voteOptions } from "./result-bar";
 import results from "./result-bar.module.css";
@@ -48,20 +49,22 @@ function FinalRow({ p, roundId, compare, options, showAmount }: {
 }) {
   const [open, setOpen] = useState(false);
   const { tally } = p;
-  const values = tally && options.map(({ key }) => tally[key] ?? 0);
+  const choices = proposalBallot({ ballot: options }, p);
+  const values = tally && choices.map(({ key }) => tally[key] ?? 0);
   const share = tally && approvalShare(tally);
   const outcome = OUTCOME_LABEL[p.outcome];
   const action = p.notes?.length ? "Notes" : "Sources";
   return (
-    <li className={results.row}>
+    <li className={results.row} id={p.part ? `part-${p.part}-q${p.question}` : undefined}>
       <div className={results.proposal}>
         <div className={results.identity}>
-          {p.question != null && <span className={results.number} title="Ballot number">#{p.question}</span>}
+          {p.question != null && <span className={results.number} title={p.part ? `Part ${p.part} · Question ${p.question}` : "Ballot number"}>{p.part ? (p.id === "fpf" ? "FPF" : `#${p.id}`) : `#${p.question}`}</span>}
           <div className={results.description}>
             <Link className={styles.proposalLink} href={proposalVerifyHref(roundId, p.id)} prefetch={false}>
               {p.title}
             </Link>
             <div className={results.meta}>
+              {p.part && <span>Part {p.part} · Q{p.question}</span>}
               {(p.applicant || p.summary) && <span>{p.applicant ?? p.summary}</span>}
               {p.notes?.length || p.links.length ? (
                 <button type="button" className={styles.outcomeTag} data-outcome={p.outcome} aria-expanded={open} aria-label={`${outcome} · ${action} for ${p.title}`}
@@ -80,9 +83,9 @@ function FinalRow({ p, roundId, compare, options, showAmount }: {
         <span className="sr-only">Requested </span>
         {p.requestedUsdCents === null ? "—" : usd(p.requestedUsdCents)}
       </div>}
-      {compare ? <ResultComparison values={values} options={options} unit="ZEC" /> : (
-        <ResultBar proposal={p.title} options={options} unit="ZEC" values={values}>
-          {tally && options.some(o => o.key === "abstain") && <p>{share === null ? "No votes for or against" :
+      {compare ? <ResultComparison values={values} options={options} twoOptions={choices.length < options.length} unit="ZEC" /> : (
+        <ResultBar proposal={p.title} options={choices} unit="ZEC" values={values}>
+          {tally && choices.some(o => o.key === "abstain") && <p>{share === null ? "No votes for or against" :
             <>Approval excluding abstentions <strong>{formatPct(share)}</strong> of {formatZec(decidedZec(tally), 3)} ZEC</>}
           </p>}
         </ResultBar>
@@ -92,6 +95,7 @@ function FinalRow({ p, roundId, compare, options, showAmount }: {
         {p.requestedNote && <p className={styles.note}>Amount · {p.requestedNote}</p>}
         {open && <>
           {p.notes?.map(note => <p key={note} className={styles.note}>{note}</p>)}
+          {p.part && <Link href={`/coinholders/proposals/${p.id}`} prefetch={false}>View proposal →</Link>}
           {p.links.length > 0 && <div className={results.meta}><Sources p={p} /></div>}
         </>}
       </div>}
@@ -162,7 +166,7 @@ export function ResultsBoard({
   const sorted = useMemo(() => {
     const key = (p: RoundProposal): number | string => {
       if (activeSort === "volume") return -(p.tally ? castZec(p.tally) : -1);
-      if (activeSort === "ballot") return p.question ?? 0;
+      if (activeSort === "ballot") return p.part ?? 0;
       if (activeSort === "name") return p.title.toLowerCase();
       if (activeSort === "amount" || activeSort === "outcome") return -(p.requestedUsdCents ?? -1);
       if (activeSort === "approval")
@@ -172,15 +176,16 @@ export function ResultsBoard({
     return [...proposals].sort((a, b) => {
       const ka = key(a),
         kb = key(b);
-      return ka < kb ? -1 : ka > kb ? 1 : (a.question ?? 0) - (b.question ?? 0);
+      return ka < kb ? -1 : ka > kb ? 1 : (a.part ?? 0) - (b.part ?? 0) || (a.question ?? 0) - (b.question ?? 0);
     });
   }, [proposals, activeSort]);
   const q = query.trim().toLowerCase();
   const exactNumber = /^#\d+$/.test(q);
   const rows = sorted.filter(p => {
     if (filter !== "all" && p.outcome !== filter) return false;
-    if (exactNumber) return `#${p.question}` === q;
-    const number = p.question != null ? `#${p.question} ` : "";
+    const displayId = p.part ? p.id : p.question;
+    if (exactNumber) return `#${displayId}` === q;
+    const number = displayId != null ? `#${displayId} ` : "";
     return !q || `${number}${p.title} ${p.applicant ?? ""}`.toLowerCase().includes(q);
   });
   const shown = rows.length;

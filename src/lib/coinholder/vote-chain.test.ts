@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Q4_PARTS } from "./q4-live";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -33,6 +34,22 @@ afterEach(() => {
 });
 
 describe("fetchVoteSummary", () => {
+  it("checks Q4 proposal identity and refuses a partial or unfinalized summary", async () => {
+    const body = readFileSync("data/coinholder/q4-2026-part2-summary.json", "utf8");
+    const modified = JSON.parse(body);
+    modified.proposals[0].description = modified.proposals[1].description;
+    fetchMock.mockResolvedValueOnce(ok(JSON.stringify(modified))).mockResolvedValueOnce(ok(body));
+    const { fetchVoteSummary } = await import("./vote-chain");
+    const result = await fetchVoteSummary(Q4_PARTS[1].roundId);
+    expect(result).toMatchObject({ ok: true, host: { id: "zf" }, summary: { part: 2 } });
+    expect(result.ok && result.summary.proposals).toHaveLength(32);
+
+    const first = JSON.parse(readFileSync("data/coinholder/q4-2026-part1-summary.json", "utf8"));
+    fetchMock.mockResolvedValueOnce(ok(JSON.stringify({ ...first, status: 2 })))
+      .mockResolvedValueOnce(ok(JSON.stringify({ ...first, proposals: first.proposals.slice(1) })));
+    expect(await fetchVoteSummary(Q4_PARTS[0].roundId)).toMatchObject({ ok: false });
+  });
+
   it("reads the finalized summary from Valar first, with the SHA-256 of the raw body and the host that answered", async () => {
     fetchMock.mockResolvedValue(ok());
     const { fetchVoteSummary } = await import("./vote-chain");

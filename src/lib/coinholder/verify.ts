@@ -7,7 +7,9 @@
  * Pure functions only: the live fetch lives in vote-chain.ts, exports in
  * verify-export.ts, and how each round can be recounted in verify-sources.ts.
  */
-import { QUORUM_ZEC, OUTCOME_LABEL } from "./derive";
+import { ACTIVE_CYCLE } from "./cycles";
+import { Q4_PARTS } from "./q4-live";
+import { QUORUM_ZEC, OUTCOME_LABEL, proposalBallot } from "./derive";
 import { ROUNDS } from "./rounds";
 import type { Outcome, Round, Tally } from "./types";
 
@@ -82,6 +84,7 @@ export type ChainProposal = {
 };
 
 export type VoteSummary = {
+  part?: number;
   voteRoundId: string | null;
   description: string | null;
   voteEndTime: number | null;
@@ -112,7 +115,7 @@ function malformed(where: string, what: string): never {
   throw new Error(`Malformed vote summary: ${where} ${what}`);
 }
 
-function parseProposal(p: unknown, i: number): ChainProposal {
+function parseProposal(p: unknown, i: number, part?: (typeof Q4_PARTS)[number]): ChainProposal {
   const where = `proposals[${i}]`;
   if (!isRecord(p)) malformed(where, "is not an object");
   if (!isCount(p.id) || p.id < 1)
@@ -120,6 +123,12 @@ function parseProposal(p: unknown, i: number): ChainProposal {
   if (typeof p.title !== "string") malformed(where, "has no title");
   if (!Array.isArray(p.options) || p.options.length === 0)
     malformed(where, "has no options");
+  const pinned = part?.questions[i];
+  if (part && (!pinned || p.id !== pinned.id))
+    malformed(where, "does not match the published ballot");
+  const renewal = pinned?.issue === null;
+  if (part && p.options.length !== (renewal ? 2 : 4))
+    malformed(where, "has the wrong number of options");
   const zec: Partial<Record<OptionKey, number>> = {};
   p.options.forEach((o: unknown, j: number) => {
     const at = `${where}.options[${j}]`;
@@ -131,18 +140,20 @@ function parseProposal(p: unknown, i: number): ChainProposal {
         malformed(at, `has an invalid ${field}`);
     const key = optionKey(o.label);
     if (!key) malformed(at, `has an unknown option "${o.label}"`);
+    if (part && ((o.index ?? 0) !== j || key !== ["accept", "reject", "lower", "abstain"][j]))
+      malformed(at, "does not match its ballot option");
     if (zec[key] !== undefined) malformed(where, `repeats the ${key} option`);
     zec[key] = ((o.total_value as number | undefined) ?? 0) / UNITS_PER_ZEC;
   });
   for (const key of ["accept", "reject", "abstain"] as const)
-    if (zec[key] === undefined) malformed(where, `has no ${key} option`);
+    if (zec[key] === undefined && !(key === "abstain" && renewal)) malformed(where, `has no ${key} option`);
   return {
     ballot: p.id,
     title: p.title,
     accept: zec.accept!,
     reject: zec.reject!,
     lower: zec.lower ?? 0,
-    abstain: zec.abstain!,
+    abstain: zec.abstain ?? 0,
   };
 }
 
@@ -156,13 +167,19 @@ export function parseVoteSummary(json: unknown): VoteSummary {
   if (!isRecord(json)) malformed("the body", "is not an object");
   if (!Array.isArray(json.proposals) || json.proposals.length === 0)
     malformed("the body", "has no proposals");
-  const proposals = json.proposals.map(parseProposal);
+  const part = Q4_PARTS.find((p) =>
+    json.vote_round_id === Buffer.from(p.roundId, "hex").toString("base64"));
+  if (part && (json.status !== 3 || json.vote_end_time !== Date.parse(ACTIVE_CYCLE.voteClose) / 1000 ||
+    json.proposals.length !== part.questions.length))
+    malformed("the body", "is not the finalized Q4 ballot");
+  const proposals = json.proposals.map((p, i) => parseProposal(p, i, part));
   const seen = new Set<number>();
   for (const p of proposals) {
     if (seen.has(p.ballot)) malformed(`ballot ${p.ballot}`, "appears twice");
     seen.add(p.ballot);
   }
   return {
+    ...(part && { part: part.part }),
     voteRoundId:
       typeof json.vote_round_id === "string" ? json.vote_round_id : null,
     description: typeof json.description === "string" ? json.description : null,
@@ -197,6 +214,7 @@ const PASSED_VOTE: Record<Outcome, boolean | null> = {
 export type VerifyNote = { text: string; href: string | null };
 
 export type VerifyRow = {
+  part?: number;
   ballot: number | null;
   id: string;
   title: string;
@@ -241,7 +259,7 @@ export type RoundCheck = {
     chainMatches: number | null;
   };
   /** Ballots on the vote chain with no curated row. */
-  chainOnly: number[];
+  chainOnly: (number | string)[];
 };
 
 /** Rounds with at least one published tally, newest first. */
@@ -301,28 +319,34 @@ const sameTally = (a: ChainTally, t: Tally) =>
 /**
  * Every question of a round with its tally, ZIP 1016 applied to it and the
  * published outcome. With `live`, each tally is also compared with the vote
- * chain's finalized summary, matched by ballot number (never by title).
+ * chain's finalized summary, matched by ballot part and local question number.
  */
 export function verifyRound(
   round: Round,
-  live?: VoteSummary | null,
+  live?: VoteSummary | VoteSummary[] | null,
 ): RoundCheck {
-  const options = new Set(round.ballot.map((o) => o.key));
   const kind = round.proposals.every((p) => p.requestedUsdCents === null)
     ? "poll"
     : "grants";
-  const chain = new Map(live?.proposals.map((p) => [p.ballot, p]) ?? []);
+  const summaries = !live ? [] : Array.isArray(live) ? live : [live];
+  const chain = new Map(summaries.map((s) =>
+    [s.part, new Map(s.proposals.map((p) => [p.ballot, p]))]));
+  // Both parts restart at question 1. An unavailable part must not borrow
+  // the other part's tally, or turn the missing comparison into a mismatch.
   const rows = [...round.proposals]
-    .sort((a, b) => (a.question ?? 0) - (b.question ?? 0))
+    .sort((a, b) => (a.part ?? 0) - (b.part ?? 0) || (a.question ?? 0) - (b.question ?? 0))
     .map((p): VerifyRow => {
       const t = p.outcome === "discarded" ? null : p.tally;
       const counted = t ? applyZip1016(t) : null;
       const passedVote = PASSED_VOTE[p.outcome];
-      const onChain = p.question === undefined ? undefined : chain.get(p.question);
+      const source = chain.get(p.part);
+      const onChain = p.question === undefined ? undefined : source?.get(p.question);
+      const options = new Set(proposalBallot(round, p).map((o) => o.key));
       const option = (key: "approve" | "reject" | "rejectLower" | "abstain") =>
         t && options.has(key) ? (t[key] ?? 0) : null;
-      const compared = live && t;
+      const compared = source && t;
       return {
+        ...(p.part && { part: p.part }),
         ballot: p.question ?? null,
         id: p.id,
         title: p.title,
@@ -347,7 +371,7 @@ export function verifyRound(
         ...(compared ? { chain: onChain ? chainTally(onChain) : null } : {}),
       };
     });
-  const ballots = new Set(round.proposals.map((p) => p.question));
+  const compared = rows.filter((r) => r.matchesChain !== null);
   const withTally = rows.filter((r) => r.total !== null);
   const judged = rows.filter((r) => r.agrees !== null);
   return {
@@ -364,13 +388,12 @@ export function verifyRound(
       turnsOnAbstain: rows.filter((r) => r.turnsOnAbstain).length,
       ruleChecked: judged.length,
       ruleAgrees: judged.filter((r) => r.agrees).length,
-      chainChecked: live ? withTally.length : null,
-      chainMatches: live
-        ? withTally.filter((r) => r.matchesChain).length
-        : null,
+      chainChecked: compared.length || null,
+      chainMatches: compared.length ? compared.filter((r) => r.matchesChain).length : null,
     },
-    chainOnly: live
-      ? live.proposals.map((p) => p.ballot).filter((b) => !ballots.has(b))
-      : [],
+    chainOnly: summaries.flatMap(({ part, proposals }) =>
+      proposals.filter(({ ballot }) =>
+        !round.proposals.some((p) => p.part === part && p.question === ballot))
+        .map(({ ballot }) => part ? `${part}.${ballot}` : ballot)),
   };
 }

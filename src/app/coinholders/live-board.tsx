@@ -43,7 +43,17 @@ export function PartSource({ source }: { source: Q4LivePart }) {
 }
 
 export function Shares({ question, source }: { question: Q4Question; source: Q4LivePart }) {
-  const counts = source.counts?.[question.id];
+  return <VoteBreakdown question={question} status={source.status} counts={source.counts?.[question.id]} unit="shares" />;
+}
+
+export function VoteBreakdown({ question, status, counts, unit }: {
+  question: Q4Question;
+  status: Q4LivePart["status"];
+  counts?: number[];
+  unit: "shares" | "ZEC";
+}) {
+  const weighted = unit === "ZEC";
+  const labelFor = weighted ? (n: number) => `${format(n)} ZEC` : shareLabel;
   const total = counts && sum(counts);
   const choices = options.slice(0, question.issue === null ? 2 : 4)
     .map((choice, i) => ({ ...choice, count: counts?.[i] }));
@@ -57,6 +67,7 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
     const list = legend.current;
     if (!list || !counts || !total || typeof ResizeObserver === "undefined") return;
     const names = Array.from(list.querySelectorAll("dt"));
+    const values = Array.from(list.querySelectorAll("dd"));
     const segments = Array.from(list.parentElement!.querySelectorAll<HTMLElement>(`.${results.track} > span`));
     const positive = counts.filter(count => count > 0);
     const fit = () => {
@@ -69,11 +80,13 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
         const segment = widths[i] || width * positive[i] / total;
         const center = start + segment / 2;
         start += segment;
-        return { center, size: name.getBoundingClientRect().width };
+        // Exact eighths of a ZEC can be wider than the option name.
+        return { center, size: Math.max(name.getBoundingClientRect().width, weighted ? values[i].getBoundingClientRect().width : 0) };
       });
       placeVoteLabels(width, labels, 10).forEach(({ offset, lane }, i) => {
         names[i].parentElement!.style.flexBasis = widths[i] ? widths[i] + "px" : "";
         names[i].style.setProperty("--key-offset", `${offset}px`);
+        if (weighted) values[i].style.translate = `${offset}px 0`;
         names[i].parentElement!.style.setProperty("--lane", String(lane));
       });
     };
@@ -81,36 +94,38 @@ export function Shares({ question, source }: { question: Q4Question; source: Q4L
     observer.observe(list);
     segments.forEach(segment => observer.observe(segment));
     names.forEach(name => observer.observe(name));
+    if (weighted) values.forEach(value => observer.observe(value));
     return () => {
       observer.disconnect();
+      if (weighted) values.forEach(value => value.style.removeProperty("translate"));
       names.forEach(name => {
         name.style.removeProperty("--key-offset");
         name.parentElement?.style.removeProperty("--lane");
         name.parentElement?.style.removeProperty("flex-basis");
       });
     };
-  }, [counts, total]);
+  }, [counts, total, weighted]);
 
   function option({ label, color, count }: typeof choices[number]) {
     const value = count === undefined ? "Unavailable" : total
-      ? `${shareLabel(count)}, ${sharePercent(count, total)}` : shareLabel(count);
+      ? `${labelFor(count)}, ${sharePercent(count, total)}` : labelFor(count);
     return <div key={label} style={{ flexGrow: count }}>
       <dt><span className={`${base.dot} ${color}`} aria-hidden />{label}</dt>
       <dd aria-label={value}>{count === undefined ? "—" : format(count)}</dd>
     </div>;
   }
-  return <div className={`${base.vote} ${styles.shares}`} data-status={source.status}>
+  return <div className={`${base.vote} ${styles.shares}`} data-status={status}>
     <div className={styles.shareTotal}>
-      {counts ? <VoteDistribution values={counts} options={voteOptions} unit="shares" /> : <div aria-hidden />}
-      <span className={styles.totalCount}>{total === undefined ? "Shares unavailable" : shareLabel(total)}</span>
-      <dl ref={legend} className={styles.options} data-aligned={total ? true : undefined} aria-label="Revealed shares by option">
+      {counts ? <VoteDistribution values={counts} options={voteOptions} unit={unit} /> : <div aria-hidden />}
+      <span className={styles.totalCount}>{total === undefined ? (weighted ? "Tally unavailable" : "Shares unavailable") : labelFor(total)}</span>
+      <dl ref={legend} className={styles.options} data-aligned={total ? true : undefined} aria-label={weighted ? "Final ZEC by option" : "Revealed shares by option"}>
         {plotted.map(option)}
       </dl>
-      {zeros.length > 0 && <dl className={styles.zeros} aria-label="Options with no revealed shares">
+      {zeros.length > 0 && <dl className={styles.zeros} aria-label={weighted ? "Options with no ZEC" : "Options with no revealed shares"}>
         {zeros.map(option)}
       </dl>}
     </div>
-    {source.status === "stale" && <p className={base.voteMissing}>Last known shares · stale</p>}
+    {status === "stale" && <p className={base.voteMissing}>Last known {unit} · stale</p>}
   </div>;
 }
 

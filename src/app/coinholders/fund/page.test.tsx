@@ -15,18 +15,22 @@ describe("fund source availability", () => {
     expect(html).toContain("Balance unavailable");
     expect(html).toContain('aria-label="Q4 2026 schedule"');
     expect(html).toContain("7,887.125");
-    expect(html).toContain("Current requests are not approved commitments");
+    expect(html).toContain("Approved in Q4 2026, awaiting payment");
     expect(html).not.toContain("ZEC a block since");
+    expect(html).not.toContain("0.1875");
+    expect(html).toContain("block height unavailable");
   });
 
-  it("still renders a real balance and its provenance without treating current requests as commitments", async () => {
+  it("still renders a real balance and its provenance with Q4 approvals separate from payments", async () => {
     sources.balance.mockResolvedValue({ zat: 1234500000000n, height: 3500000, snap: { capturedAt: "2026-10-30T12:00:00Z" } });
     const html = renderToStaticMarkup(await Page());
     expect(html).toContain("12,345");
     expect(html).toContain("3,500,000");
     expect(html).toContain("plus 0.1875 ZEC a block since");
     expect(html).not.toContain("Balance unavailable");
-    expect(html).not.toContain("Approved in Q4 2026");
+    expect(html).toContain("Approved in Q4 2026, awaiting payment");
+    expect(html).toContain("$1,771,880");
+    expect(html).toContain("11 proposals");
   });
 
   it("quotes the 25-second rate and the moved halving once the tip is past NU7", async () => {
