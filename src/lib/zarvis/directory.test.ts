@@ -77,12 +77,13 @@ describe("Wallet catalog lookup", () => {
     expect(ios.allWallets.split(", ")).toHaveLength(SOFTWARE.length + HARDWARE.length);
     expect(ios).toMatchObject({
       catalogRevisedOn: "2026-12-27",
-      totalWallets: 19,
+      totalWallets: 20,
       hardwareWallets: 3,
     });
     const transparent = walletsContext("quais carteiras são só transparentes?");
     expect(transparent.wallets.map((w) => w.name).sort()).toEqual([
       "Gem Wallet",
+      "Ownbit",
       "Trezor",
     ]);
     expect(
@@ -103,12 +104,29 @@ describe("Wallet catalog lookup", () => {
     });
     const unknown = walletsContext("Is FooCoin Wallet safe?");
     expect(unknown.filter.names).toEqual([]);
-    expect(unknown.matched).toBe(19);
+    expect(unknown.matched).toBe(20);
     expect(unknown.note).toContain("not nonexistent");
     const zashi = walletsContext("Is Zashi available on Android?");
     expect(zashi.filter.names).toEqual(["Zodl"]);
     expect(zashi.wallets.map((w) => w.name)).toEqual(["Zodl"]);
     expect(walletsContext("open source wallet with audit").filter.names).toEqual([]);
+  });
+  it("finds Ownbit by its name or publisher and never by the ordinary words that begin them", () => {
+    const ownbit = walletsContext("Ownbit wallet");
+    expect(ownbit.filter.names).toEqual(["Ownbit"]);
+    expect(ownbit.wallets[0]).toMatchObject({
+      maker: "BitTool",
+      platforms: "iOS, Android",
+      shielded: "transparent",
+      availability: "match",
+      site: "https://ownbit.io/en/",
+    });
+    expect(ownbit.wallets[0]).not.toHaveProperty("sourceCode");
+    expect(ownbit.wallets[0]).not.toHaveProperty("auditReport");
+    expect(walletsContext("BitTool wallet").filter.names).toEqual(["Ownbit"]);
+    expect(walletsContext("Do I own my coins with Zodl?").filter.names).toEqual(["Zodl"]);
+    expect(walletsContext("Which wallet lets me run my own node?").filter.names).toEqual([]);
+    expect(walletsContext("Is Ledger a bit safer than a phone?").filter.names).toEqual(["Ledger"]);
   });
   it("selects the MetaMask Snap by its own name and not by the words of its publisher", () => {
     expect(walletsContext("Is the MetaMask snap working?").filter.names).toEqual(["MetaMask Snap"]);
@@ -163,7 +181,7 @@ describe("Wallet catalog lookup", () => {
     for (const q of ["", "Android"]) {
       const out = compactData(walletsContext(q), q, charBudget("wallets"), rowLimit("wallets"));
       const shown = out.data as { allWallets: string; catalogRevisedOn: string; note: string; wallets: { shown: unknown[] } };
-      expect(shown.allWallets.split(", "), q).toHaveLength(19);
+      expect(shown.allWallets.split(", "), q).toHaveLength(20);
       expect(shown.catalogRevisedOn).toBe("2026-12-27");
       expect(shown.note).toContain("last edit");
       expect(shown.wallets.shown.length, q).toBeGreaterThanOrEqual(10);

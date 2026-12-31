@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { EDITORIAL_HIGHLIGHTS, HARDWARE, SOFTWARE, walletPrivacy, walletPublicAudit } from "./catalog-data";
 
 describe("Shared wallet catalog", () => {
-  it("preserves the 19 entries, their sequence and the three editorial highlights", () => {
+  it("preserves the 20 entries, their sequence and the three editorial highlights", () => {
     const wallets = [...SOFTWARE, ...HARDWARE];
-    expect(wallets).toHaveLength(19);
+    expect(wallets).toHaveLength(20);
     expect(SOFTWARE.slice(0, 4).map(wallet => wallet.name)).toEqual(["Zodl", "Zingo!", "Ywallet", "zkool"]);
     expect(wallets.filter(wallet => EDITORIAL_HIGHLIGHTS.has(wallet.name)).map(wallet => wallet.name))
       .toEqual(["Zodl", "Zingo!", "Vizor"]);
@@ -42,7 +42,21 @@ describe("Shared wallet catalog", () => {
     expect(walletPrivacy("Zingo!", "Desktop").level).toBe("full");
     expect(walletPrivacy("Zucchini Wallet", "Android").level).toBe("full");
     expect([...SOFTWARE, ...HARDWARE].filter(wallet => wallet.shielded === "transparent").map(wallet => wallet.name))
-      .toEqual(["Gem Wallet", "Trezor"]);
+      .toEqual(["Gem Wallet", "Ownbit", "Trezor"]);
+  });
+
+  it("lists Ownbit under its publisher as transparent only, with no source or audit claim", () => {
+    const ownbit = SOFTWARE.find(wallet => wallet.name === "Ownbit");
+    expect(ownbit).toMatchObject({
+      maker: "BitTool", url: "https://ownbit.io/en/", platforms: ["iOS", "Android"], shielded: "transparent",
+    });
+    expect(ownbit?.summary).toMatch(/transparent ZEC only/);
+    // The publisher's paid plans are stated as a fact, without a price.
+    expect(ownbit?.note).toContain("Paid membership plans, with a 7-day free trial for new users.");
+    expect(`${ownbit?.summary} ${ownbit?.note}`).not.toMatch(/\$|USD|per year/i);
+    for (const claim of ["source", "audit", "tag", "flagship"]) expect(ownbit).not.toHaveProperty(claim);
+    expect(walletPublicAudit("Ownbit")).toBeNull();
+    for (const platform of ["iOS", "Android"]) expect(walletPrivacy("Ownbit", platform).level).toBe("transparent");
   });
 
   it("keeps public audit reports scoped to the documented wallet and platform", () => {

@@ -107,6 +107,13 @@ const s = {
   zapp: source("https://www.justzappit.xyz/", "Zapp: Android, iOS beta and shielded Zcash payments"),
   gem: source("https://gemwallet.com/", "Gem Wallet: mobile platforms and native blockchains"),
   gemZcash: source("https://docs.gemwallet.com/blockchains/zcash/", "Gem Wallet: transparent-only Zcash support"),
+  ownbit: source("https://ownbit.io/en/", "Ownbit: mobile apps and supported blockchains"),
+  ownbitZcash: source("https://ownbit.io/en/zcash-multisig-wallet/", "Ownbit: Zcash wallet and its supported Zcash asset"),
+  ownbitChains: source("https://ownbit.io/en/docs/reference/supported-chains/", "Ownbit: supported chains"),
+  ownbitHardware: source("https://ownbit.io/en/features/cold-wallet/hardware-wallets/", "Ownbit: hardware wallets by platform and chain"),
+  ownbitAudits: source("https://ownbit.io/en/security/audits-and-code/", "Ownbit: security reviews and published code"),
+  ownbitIos: source("https://apps.apple.com/us/app/id1321798216", "Ownbit: publisher App Store listing"),
+  ownbitAndroid: source("https://play.google.com/store/apps/details?id=io.ownbit.app", "Ownbit: publisher Google Play listing"),
   ledgerShielded: source("https://www.ledger.com/blog-native-shielded-zcash-support", "Ledger: native shielded Zcash on desktop, September 23, 2026"),
   ledgerShieldedGuide: source("https://support.ledger.com/article/How-to-use-your-private-ZEC-balance-through-Ledger-Wallet-desktop", "Ledger: private ZEC requirements, sending and receiving"),
   ledgerApp: source("https://github.com/LedgerHQ/app-zcash/blob/main/CHANGELOG.md", "Ledger Zcash app: changelog, including NU7 and NU8"),
@@ -224,6 +231,14 @@ const gemFacts = {
   shieldedReceive: dec2026.no([s.gemZcash], "Gem explicitly does not receive at Sapling or Orchard shielded addresses."),
   multichain: dec2026.yes([s.gem], "The mobile app manages native assets on multiple blockchains."),
   securityAudit: { ...dec2026.yes([s.gemAudit], "CertiK assessed Gem Wallet in November 2025 and published an April 2026 final report with remediation through later versions. The report reviews wallet security, not Zcash shielded transfers."), scope: "Gem Wallet iOS 1.3.292 / Android 1.3.47; remediation reviewed through iOS 1.3.355 / Android 2.0.16" },
+};
+// The shielded limitation rests on the publisher's statement of the supported Zcash asset, not on a stated exclusion as in the Gem record; the ledger records that difference.
+const ownbitAvailable = dec2026.yes([s.ownbit, s.ownbitZcash, s.ownbitIos, s.ownbitAndroid], "The publisher distributes iOS and Android apps and documents a Zcash wallet in them. The store descriptions do not name Zcash, so the Zcash scope comes from the publisher's own page. The publisher sells membership plans and gives new users a 7-day free trial.");
+const ownbitFacts = {
+  shieldedSend: dec2026.no([s.ownbitZcash], "The publisher lists transparent ZEC (t-addresses) as the supported Zcash asset and documents no shielded sending."),
+  shieldedReceive: dec2026.no([s.ownbitZcash], "The publisher lists transparent ZEC (t-addresses) as the supported Zcash asset and documents no shielded receiving address."),
+  multichain: dec2026.yes([s.ownbit, s.ownbitChains, s.ownbitIos, s.ownbitAndroid], "The mobile app manages native assets on multiple blockchains."),
+  securityAudit: dec2026.unknown("No public independent audit report covering the app or its Zcash support was verified. The reviews the publisher has published are AI-assisted reviews of its MultiSig contracts for EVM chains and Solana. This does not establish that no audit exists.", [s.ownbitAudits]),
 };
 const keystoneAvailable = dec2026.yes([s.keystoneFirmware, s.keystoneMatrix], "Keystone 3 Pro and its public Cypherpunk firmware support Zcash through companion wallets.");
 const ledgerScope = "Ledger signer with current Ledger OS, Ledger's Zcash (ZEC) app and Ledger Wallet Desktop; NU8 support starts with app 3.12.0 and Desktop 4.32.1, and the guide's stated minimums are 3.9.4 and 4.21; excludes original Nano S and the Ledger Wallet mobile app";
@@ -392,6 +407,19 @@ export const WALLET_EVIDENCE: WalletEvidenceProfile[] = [
     platforms: {
       ios: platform("iOS App Store channel; current Gem Zcash support documentation", gemAvailable, gemFacts),
       android: platform("Android Play/APK channel; current Gem Zcash support documentation", gemAvailable, gemFacts),
+    },
+  },
+  {
+    walletName: "Ownbit", availability: scoped("iOS and Android public mobile apps", ownbitAvailable),
+    platforms: {
+      ios: platform("iOS App Store listing 5.5.4, dated 2026-12-26; publisher's pages on Zcash, supported chains, hardware wallets and security reviews", ownbitAvailable, {
+        ...ownbitFacts,
+        hardwareSigning: dec2026.unknown("The publisher's Ledger, Trezor and OneKey support on iPhone names Bitcoin, EVM chains, TRON and Solana; Zcash is neither named nor excluded. Second-phone QR signing is documented and is not counted as dedicated hardware signing.", [s.ownbitHardware, s.ownbitZcash]),
+      }),
+      android: platform("Android Google Play listing io.ownbit.app 5.5.4, updated 2026-12-25; publisher's pages on Zcash, supported chains, hardware wallets and security reviews", ownbitAvailable, {
+        ...ownbitFacts,
+        hardwareSigning: dec2026.no([s.ownbitHardware], "The publisher states that the Android app does not support hardware wallets yet."),
+      }),
     },
   },
   {

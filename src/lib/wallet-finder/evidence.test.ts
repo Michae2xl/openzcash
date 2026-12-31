@@ -78,6 +78,29 @@ describe("published wallet capability records", () => {
       expect(result("Zipher", { platform })?.status).toBe("unknown");
     }
   });
+  it("records Ownbit as transparent only from its publisher's stated scope, with hardware and audit as documented", () => {
+    for (const platform of ["ios", "android"] as const) {
+      expect(result("Ownbit", { platform })?.status).toBe("match");
+      expect(result("Ownbit", { platform, multichain: "required" })?.status).toBe("match");
+      for (const shielded of ["send", "receive", "both"] as const) {
+        expect(result("Ownbit", { platform, shielded })?.status).toBe("excluded");
+      }
+      expect(result("Ownbit", { platform, audit: "required" })?.status).toBe("unknown");
+    }
+    // Hardware wallets are documented on iPhone for other chains and stated as not yet supported on Android.
+    expect(result("Ownbit", { platform: "ios", hardware: "required" })?.status).toBe("unknown");
+    expect(result("Ownbit", { platform: "android", hardware: "required" })?.status).toBe("excluded");
+    const ownbit = WALLET_EVIDENCE.find(w => w.walletName === "Ownbit")!;
+    const ios = ownbit.platforms.ios!;
+    expect(ownbit.availability.note).toContain("membership plans and gives new users a 7-day free trial");
+    // The limitation rests on the publisher's own statement of the supported Zcash asset, not on a stated exclusion.
+    for (const fact of [ios.shieldedSend, ios.shieldedReceive]) {
+      expect(fact.sources.map(source => source.url)).toEqual(["https://ownbit.io/en/zcash-multisig-wallet/"]);
+      expect(fact.note).toContain("transparent ZEC (t-addresses) as the supported Zcash asset");
+    }
+    expect(ios.hardwareSigning.note).toContain("neither named nor excluded");
+    expect(ios.securityAudit.sources.map(source => source.url)).toEqual(["https://ownbit.io/en/security/audits-and-code/"]);
+  });
   it("does not equate cross-chain swaps with managing native assets", () => {
     expect(result("Zodl", { platform: "ios", multichain: "required" })?.status).toBe("unknown");
     expect(result("Cake Wallet", { platform: "ios", multichain: "required", shielded: "both" })?.status).toBe("match");
