@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, cycleDateRange, cycleDeadline, cycleHref, cycleNote, cyclePhase, cycleWindows, q4VotingOpen } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, Q4_ANNOUNCEMENT, Q4_RESULTS_URL, q4ResultsPublished, cycleDateRange, cycleDeadline, cycleHref, cycleNote, cyclePhase, cycleWindows, q4VotingOpen } from "@/lib/coinholder/cycles";
 import base from "./coinholders.module.css";
 import styles from "./cycle-view.module.css";
 
@@ -22,7 +22,7 @@ export function CycleBrand({ id }: { id: string }) {
   return <div className={styles.brand}>
     <div className={styles.brandLogo}><ZcashMark /></div>
     <div className={styles.brandText}>
-      <div className={styles.brandTitle}><h2 id={id}>{ACTIVE_CYCLE.label}</h2><CycleStatus label={cyclePhase().label} /></div>
+      <div className={styles.brandTitle}><h2 id={id}>{ACTIVE_CYCLE.label}</h2><CycleStatus label={cyclePhase().label} complete={q4ResultsPublished()} /></div>
     </div>
   </div>;
 }
@@ -44,7 +44,7 @@ export function CycleIntro({ id, note }: { id: string; note?: string }) {
 
 export function CycleTab({ view, current }: { view: "results" | "activity" | "verify"; current: string }) {
   return <Link href={cycleHref(view)} scroll={false} className={base.tab} aria-current={current === ACTIVE_CYCLE.id ? "page" : undefined}>
-    {ACTIVE_CYCLE.label}<span className={styles.tabDot} aria-hidden /><span className="sr-only"> · In progress</span>
+    {ACTIVE_CYCLE.label}{!q4ResultsPublished() && <><span className={styles.tabDot} aria-hidden /><span className="sr-only"> · In progress</span></>}
   </Link>;
 }
 
@@ -56,11 +56,12 @@ export function CycleTimeline({ outcome = false, now, showCalendarNote = true }:
   const phase = cyclePhase(ACTIVE_CYCLE, now);
   const windows = cycleWindows();
   const stages = windows.map((w) => ({ ...w, dates: cycleDateRange(w.start, w.end) }));
-  if (outcome) stages.push({ label: "Results", start: "", end: "", dates: "Awaiting publication" });
+  const final = q4ResultsPublished(now);
+  if (outcome || final) stages.push({ label: "Results", start: "", end: "", dates: final ? "Dec 29, 2026" : "Awaiting publication" });
   // Between windows nothing is open, so the stepper points at the one that opens next. Results are never inferred.
   const next = phase.step === -1 && phase.passed < windows.length ? phase.passed : -1;
   return <>
-    <ol className={styles.timeline} data-outcome={outcome || undefined} aria-label={`${ACTIVE_CYCLE.label} schedule`}>
+    <ol className={styles.timeline} data-outcome={outcome || final || undefined} aria-label={`${ACTIVE_CYCLE.label} schedule`}>
       {stages.map((stage, i) => <li key={stage.label} data-passed={i < phase.passed || undefined} data-active={phase.step === i || undefined} data-next={next === i || undefined} aria-current={phase.step === i ? "step" : undefined}>
         <span className={styles.track} aria-hidden><span className={styles.step}>{i < phase.passed ? <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5.2" /></svg> : String(i + 1).padStart(2, "0")}</span></span>
         <div className={styles.stageText}><span className={styles.stageLabel}><span className={styles.stageName}>{stage.label}{i < phase.passed ? <span className="sr-only"> · closed</span> : next === i ? <span className="sr-only"> · next</span> : null}</span>{phase.step === i ? <span className={styles.now}>Now</span> : next === i ? <span className={styles.now} aria-hidden>Next</span> : null}</span><strong>{stage.dates}</strong></div>
@@ -68,6 +69,7 @@ export function CycleTimeline({ outcome = false, now, showCalendarNote = true }:
     </ol>
     {showCalendarNote && <div className={styles.calendarNote}>
       <span>Deadlines at {cycleDeadline()}</span>
+      {final && <a href={Q4_RESULTS_URL} target="_blank" rel="noreferrer">Official results · FPF <span aria-hidden>↗</span></a>}
       {q4VotingOpen(now) && <a href={Q4_ANNOUNCEMENT} target="_blank" rel="noreferrer">How to vote · FPF <span aria-hidden>↗</span></a>}
       <a href={ACTIVE_CYCLE.source} target="_blank" rel="noreferrer">FPF calendar <span aria-hidden>↗</span></a>
     </div>}
@@ -113,7 +115,10 @@ export function PendingCycle({ view, now }: { view: keyof typeof PENDING_COPY; n
 
 export function CurrentCycle({ fund = false }: { fund?: boolean }) {
   const open = q4VotingOpen();
-  const fundNote = open
+  const final = q4ResultsPublished();
+  const fundNote = final
+    ? "Coinholders approved 10 retroactive grants and FPF’s 2027 renewal. Payment confirmation is pending."
+    : open
     ? "Coinholders are voting on two ballots. Current requests are not approved commitments."
     : "Funding awaits the vote. Current requests are not approved commitments.";
   return <CycleCard labelledBy="active-cycle-title">
@@ -121,9 +126,11 @@ export function CurrentCycle({ fund = false }: { fund?: boolean }) {
       <CycleIntro id="active-cycle-title" note={fund ? fundNote : undefined} />
       <CycleScene />
       <div className={styles.links}>
-        <Link href={ACTIVE_CYCLE.href}>{open ? "Proposals" : "View proposals"} <span aria-hidden>→</span></Link>
-        {open && <Link href={cycleHref("activity")}>Activity <span aria-hidden>→</span></Link>}
-        <Link href={cycleHref("results")}>{open ? "Results" : "Follow the round"} <span aria-hidden>→</span></Link>
+        {final
+          ? <Link href={cycleHref("verify")}>Verify <span aria-hidden>→</span></Link>
+          : <Link href={ACTIVE_CYCLE.href}>{open ? "Proposals" : "View proposals"} <span aria-hidden>→</span></Link>}
+        {(open || final) && <Link href={cycleHref("activity")}>Activity <span aria-hidden>→</span></Link>}
+        <Link href={cycleHref("results")}>{open || final ? "Results" : "Follow the round"} <span aria-hidden>→</span></Link>
       </div>
     </div>
     <CycleTimeline />

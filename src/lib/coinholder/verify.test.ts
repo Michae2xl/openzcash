@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { q4Replies } from "./verify-test-fixture";
 import { ROUNDS } from "./rounds";
 import type { Round, RoundProposal } from "./types";
 import {
@@ -216,13 +217,14 @@ describe("parseVoteSummary", () => {
 describe("verifyRound", () => {
   it("lists the rounds that held a vote, newest first, and finds them case-insensitively", () => {
     expect(VERIFIABLE_ROUNDS.map((r) => r.id)).toEqual([
+      "q4-2026",
       "q3-2026",
       "q1-2026",
       "q4-2025",
       "ratification-2025",
     ]);
     expect(findVerifiableRound("Q1-2026")?.id).toBe("q1-2026");
-    expect(findVerifiableRound(undefined)?.id).toBe("q3-2026");
+    expect(findVerifiableRound(undefined)?.id).toBe("q4-2026");
     expect(findVerifiableRound("q2-2026")).toBeNull();
     expect(findVerifiableRound("nope")).toBeNull();
   });
@@ -370,9 +372,38 @@ describe("verifyRound", () => {
     expect(check.counts.ruleAgrees).toBe(3);
   });
 
-  it("finds no outcome in any round that depends on whether Abstain counts toward the minimum", () => {
-    for (const r of VERIFIABLE_ROUNDS)
-      expect(verifyRound(r).counts.turnsOnAbstain, r.id).toBe(0);
+  it("only Q4 issue 94 needs explicit abstentions to meet the participation minimum", () => {
+    for (const r of VERIFIABLE_ROUNDS) {
+      const affected = verifyRound(r).rows.filter(row => row.turnsOnAbstain).map(row => row.id);
+      expect(affected, r.id).toEqual(r.id === "q4-2026" ? ["94"] : []);
+    }
+  });
+
+  it("matches both independent Q4 ballots to FPF even when summaries arrive in reverse order", () => {
+    const check = verifyRound(round("q4-2026"), q4Replies.map(r => r.summary).reverse());
+    expect(check.counts).toMatchObject({ proposals: 55, quorumMet: 55, quorumMetWithoutAbstain: 54,
+      ruleAgrees: 55, chainChecked: 55, chainMatches: 55 });
+    expect(check.chainOnly).toEqual([]);
+    expect(check.rows[0]).toMatchObject({ part: 1, ballot: 1, id: "93", rule: "rejected" });
+    expect(check.rows[23]).toMatchObject({ part: 2, ballot: 1, id: "107", rule: "funded" });
+    expect(check.rows[54]).toMatchObject({ part: 2, ballot: 32, id: "fpf", rule: "funded", lower: null, abstain: null });
+    expect(check.rows.filter(row => row.rule === "funded")).toHaveLength(11);
+  });
+
+  it("does not mix errors or missing source data across equally numbered Q4 questions", () => {
+    const second = structuredClone(q4Replies[1].summary);
+    second.proposals[0].accept += 0.125;
+    const check = verifyRound(round("q4-2026"), [second]);
+    expect(check.counts).toMatchObject({ chainChecked: 32, chainMatches: 31 });
+    expect(check.rows[0].matchesChain).toBeNull();
+    expect(check.rows[23].matchesChain).toBe(false);
+  });
+
+  it("requires finalized Q4 data and grants the two-option exception only to the FPF renewal", () => {
+    const raw = JSON.parse(readFileSync("data/coinholder/q4-2026-part2-summary.json", "utf8"));
+    expect(() => parseVoteSummary({ ...raw, status: 2 })).toThrow();
+    raw.proposals[0].options = raw.proposals[31].options;
+    expect(() => parseVoteSummary(raw)).toThrow();
   });
 
   it("reports a published outcome the rule does not give", () => {

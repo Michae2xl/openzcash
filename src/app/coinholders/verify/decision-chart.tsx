@@ -30,7 +30,7 @@ function Row({ row, roundId }: { row: DecisionRow; roundId: string }) {
       <span className="sr-only">{row.description}</span>
       <Link className={styles.dLabel} href={proposalVerifyHref(roundId, row.id)} title={`Tally & decision: ${row.title}`}>
         {row.ballot !== null ? (
-          <span className={styles.dNum}>#{row.ballot}</span>
+          <span className={styles.dNum}>{row.part ? `P${row.part} · ` : ""}#{row.ballot}</span>
         ) : null}
         <span className={styles.dName}>
           <span className={styles.dTitle}>{row.title}</span>

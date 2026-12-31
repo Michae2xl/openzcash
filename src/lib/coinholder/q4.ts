@@ -1,10 +1,13 @@
 import { applicationSections, projectSummaryFromBody } from "@/lib/zcg/github-applications-parse";
 import type { TopicAnalysis } from "./proposal-topics";
+import type { Tally } from "./types";
+import { Q4_QUESTIONS } from "./q4-live";
 
 import { ACTIVE_CYCLE, COINHOLDER_REPOSITORY, READY_FOR_VOTE_LABEL, cyclePhase } from "./cycles";
 
 export { COINHOLDER_REPOSITORY, READY_FOR_VOTE_LABEL } from "./cycles";
 export const Q4 = ACTIVE_CYCLE;
+export const Q4_ARCHIVE_HREF = `${Q4.href}?round=${Q4.id}`;
 
 export type Q4Issue = {
   number: number;
@@ -34,7 +37,22 @@ export type Q4Proposal = {
   topicAnalysis?: TopicAnalysis;
   topicsPending?: boolean;
 };
-export type Q4ProposalSummary = Omit<Q4Proposal, "body">;
+export type Q4Result = {
+  id: string;
+  part: number;
+  question: number;
+  decision: "approved" | "rejected";
+  tallyZec: Tally | Pick<Tally, "approve" | "reject">;
+  totalZec: number;
+  approvalShare: number | null;
+  verifyUrl: string;
+};
+export type Q4ProposalSummary = Omit<Q4Proposal, "body" | "createdAt" | "updatedAt"> & {
+  // The ballot has no filing or edit timestamps if GitHub is unavailable.
+  createdAt: string | null;
+  updatedAt: string | null;
+  result?: Q4Result;
+};
 export type Q4Snapshot = {
   status: "current" | "stale" | "unavailable";
   fetchedAt: string | null;
@@ -68,15 +86,21 @@ export function requestedCents(text: string | undefined): number | null {
   return current;
 }
 
-export function q4Proposals(issues: Q4Issue[], retained?: Q4Proposal): Q4Proposal[] {
+export function q4Proposals(issues: Q4Issue[], retained?: Q4Proposal, archived = false): Q4Proposal[] {
   const byNumber = new Map<number, Q4Proposal>();
-  if (retained && !issues.some((issue) => issue.number === retained.number)) byNumber.set(retained.number, retained);
+  if (!archived && retained && !issues.some((issue) => issue.number === retained.number)) byNumber.set(retained.number, retained);
   for (const issue of issues) {
-    const labels = issue.labels.map((label) => typeof label === "string" ? label : label.name);
-    const created = Date.parse(issue.created_at);
-    if (issue.pull_request || issue.state !== "open" || !labels.includes(READY_FOR_VOTE_LABEL) ||
-        !Number.isFinite(created) || created < Date.parse(Q4.submissionsOpen) || created >= Date.parse(Q4.intakeEnds) ||
-        labels.some((label) => /approved by coinholders|rejected by coinholders|funds disbursed|withdrawn|cancelled|veto/i.test(label))) continue;
+    if (issue.pull_request) continue;
+    if (archived) {
+      // GitHub still supplies the full text, even after FPF closes or relabels an issue.
+      if (!Q4_QUESTIONS.some(q => q.issue === issue.number)) continue;
+    } else {
+      const labels = issue.labels.map((label) => typeof label === "string" ? label : label.name);
+      const created = Date.parse(issue.created_at);
+      if (issue.state !== "open" || !labels.includes(READY_FOR_VOTE_LABEL) ||
+          !Number.isFinite(created) || created < Date.parse(Q4.submissionsOpen) || created >= Date.parse(Q4.intakeEnds) ||
+          labels.some((label) => /approved by coinholders|rejected by coinholders|funds disbursed|withdrawn|cancelled|veto/i.test(label))) continue;
+    }
     const fields = applicationSections(issue.body ?? undefined, { perSection: 65_536, total: 100_000 });
     const field = (name: string) => fields.find((s) => s.heading.toLowerCase() === name.toLowerCase())?.text ?? null;
     byNumber.set(issue.number, {

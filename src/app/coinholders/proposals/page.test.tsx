@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { backOf, placeOf } from "@/lib/design-routes";
-import { Q4 } from "@/lib/coinholder/q4";
+import { Q4, Q4_ARCHIVE_HREF } from "@/lib/coinholder/q4";
+import { Q4_RESULTS_AT, Q4_RESULTS_URL } from "@/lib/coinholder/cycles";
 import { retainedCryppitProposal } from "@/lib/coinholder/cryppit-review";
 import config from "../../../../next.config";
 const reader = vi.hoisted(() => ({ readQ4: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/coinholder/q4-server", () => reader);
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ refresh: vi.fn() }), notFound: () => { throw new Error("NEXT_NOT_FOUND"); } }));
 import Page from "./page";
@@ -16,6 +18,66 @@ describe("Q4 entry and source failure", () => {
     vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-23T12:00:00Z"));
   });
   afterEach(() => vi.restoreAllMocks());
+  it("shows the closed state and links to results without loading the old GitHub intake", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(Q4_RESULTS_AT));
+    reader.readQ4.mockClear();
+    const html = renderToStaticMarkup(await Page());
+    expect(html).toContain("No open proposals");
+    expect(html).toContain('href="/coinholders/results?round=q4-2026"');
+    expect(html).toContain('href="/coinholders/results?round=all"');
+    expect(html).toContain(`href="${Q4_ARCHIVE_HREF}"`);
+    expect(html).not.toMatch(/2027 Renewal|No proposals yet|Submit proposal|Ready for vote|<article/);
+    expect(reader.readQ4).not.toHaveBeenCalled();
+  });
+  it.each(["unavailable", "current"] as const)("keeps all 55 decisions with %s GitHub data, including FPF once", async status => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(Q4_RESULTS_AT));
+    reader.readQ4.mockResolvedValue({ status, proposals: status === "current" ? [] : null, fetchedAt: null });
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ round: Q4.id }) }));
+    expect(html).toContain("Q4 2026 archive");
+    expect(html).toContain("$5,867,355");
+    expect(html).toContain("$1,771,880");
+    expect(html.match(/<article/g)).toHaveLength(55);
+    expect(html.match(/data-outcome="funded"/g)).toHaveLength(11);
+    expect(html.match(/data-outcome="rejected"/g)).toHaveLength(44);
+    expect(html).not.toMatch(/Proposals are temporarily unavailable|No proposals yet|Submit proposal|Ready for vote|Awaiting publication/);
+    const response = await GET();
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).toMatchObject({
+      status: "published", resultsUrl: Q4_RESULTS_URL, submissionsOpen: false,
+      totals: { requestedUsdCents: 580_935_500, missingAmounts: 0 },
+      ballotTotals: { proposals: 55, approved: 11, requestedUsdCents: 586_735_500, approvedUsdCents: 177_188_000 },
+    });
+    expect(body.proposals).toHaveLength(54);
+    expect(body.proposals[0]).toMatchObject({ number: 93, result: { part: 1, question: 1, decision: "rejected" } });
+    expect(body.proposals[23]).toMatchObject({ number: 107, result: { part: 2, question: 1, decision: "approved" } });
+    expect(body.administration).toHaveLength(1);
+    expect(body.administration[0].result.tallyZec).toEqual({ approve: 1_622_818.5, reject: 4_595.75 });
+    expect(body.administration[0].result.verifyUrl).toBe("/coinholders/verify/q4-2026/fpf");
+  });
+  it("shows a proposal's final outcome independent of the largest single option", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(Q4_RESULTS_AT));
+    reader.readQ4.mockResolvedValue({ status: "unavailable", fetchedAt: null, proposals: null });
+    const html = renderToStaticMarkup(await Detail({ params: Promise.resolve({ number: "94" }) }));
+    expect(html).toContain(">Approved<");
+    expect(html).toContain("95.91%");
+    expect(html).toContain("1,596,610.375");
+    expect(html).toContain("Final ZEC by option");
+    expect(html).toContain("Revealed shares by option");
+    expect(html).toContain('href="/coinholders/verify/q4-2026/94"');
+    expect(html).toContain('href="/coinholders/results?round=q4-2026#part-2-q26"');
+    expect(html).toContain(`href="${Q4_ARCHIVE_HREF}"`);
+    expect(html).not.toMatch(/Voting open|Awaiting published results/);
+    reader.readQ4.mockClear();
+    const fpf = renderToStaticMarkup(await Detail({ params: Promise.resolve({ number: "fpf" }) }));
+    expect(reader.readQ4).not.toHaveBeenCalled();
+    expect(fpf).toContain("1,622,818.5");
+    expect(fpf).toContain("4,595.75");
+    expect(fpf).toContain('href="/coinholders/verify/q4-2026/fpf"');
+    expect(fpf).toContain('href="/coinholders/results?round=q4-2026#part-2-q32"');
+    expect(fpf).toContain("only Accept and Reject");
+    await expect(Detail({ params: Promise.resolve({ number: "10000" }) })).rejects.toThrow("NEXT_NOT_FOUND");
+  });
   it("keeps the list and details in the Coinholder navigation", () => {
     expect(placeOf(Q4.href)?.app.id).toBe("coinholders");
     expect(Q4.href).toBe("/coinholders/proposals");

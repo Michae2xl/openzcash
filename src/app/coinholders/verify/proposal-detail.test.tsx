@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { q4Replies, q4Reply } from "@/lib/coinholder/verify-test-fixture";
 import { ROUNDS } from "@/lib/coinholder/rounds";
 import { parseVoteSummary, verifyRound } from "@/lib/coinholder/verify";
 import { proposalVerifyHref } from "@/lib/coinholder/proposal-decision";
@@ -85,10 +86,38 @@ describe("proposal detail route", () => {
         if (proposal.outcome === "discarded") { expect(html).toContain("No published tally"); expect(html).not.toContain("<svg"); }
         if (proposal.outcome === "vetoed") { expect(html).toContain("Passed, then vetoed"); expect(html).not.toContain("Proposal funded</h2>"); }
         if (check.kind === "poll") expect(html).toContain("For comparison only");
-        if (round.id !== "q3-2026") {
+        if (!proposal.part && round.id !== "q3-2026") {
           expect(html).not.toContain('href="/verify/coinholder_verify.py"');
           expect(html).toContain(`/coinholders/verify?round=${round.id}#recount`);
         }
+      }
+    }
+  });
+
+  it("serves all 55 Q4 decision pages by proposal ID with the right ballot, graph and activity", async () => {
+    chain.fetchVoteSummary.mockImplementation(q4Reply);
+    const q4 = ROUNDS.find(r => r.id === "q4-2026")!;
+    expect(q4.proposals).toHaveLength(55);
+    for (const p of q4.proposals) {
+      const html = await render(q4.id, p.id);
+      const source = q4Replies[p.part! - 1];
+      expect(html).toContain(`Part ${p.part} · Question #${p.question}`);
+      expect(html).toContain('id="decision-graph-title"');
+      expect(html).toContain('id="mobile-graph-title"');
+      expect(html).toContain("Calculation, step by step");
+      expect(html).toContain("Every option matches the vote-chain summary");
+      expect(html).toContain(source.sha256);
+      expect(html).toContain(source.url);
+      expect(html).toContain("60272/32");
+      expect(html).toContain(`href="/coinholders/proposals/${p.id}#voting-activity"`);
+      expect(html).toContain(p.outcome === "funded" ? "Proposal approved" : "Proposal rejected");
+      expect(html).not.toMatch(/NaN|Infinity/);
+      if (p.id === "fpf") {
+        expect(html).toContain("Accept + Reject");
+        expect(html).not.toContain("Accept + Reject · ");
+        expect(html).not.toContain("Reject, lower amount");
+        expect(html).not.toContain("without Abstain");
+        expect(html).not.toContain("Abstain:");
       }
     }
   });

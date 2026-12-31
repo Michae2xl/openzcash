@@ -8,6 +8,17 @@ const issue = { number: 70, title: "Example", state: "open", created_at: "2026-1
 const response = (data: unknown) => Response.json(data);
 
 describe("Q4 source snapshots", () => {
+  it("loads archived application text from both issue states without trusting labels or unrelated issues", async () => {
+    const archived = { ...issue, state: "closed", labels: ["Rejected by Coinholders"], body: "Original text." };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response([archived, { ...issue, number: 12 }, { ...issue, number: 93, labels: [] }]));
+    const read = createQ4Reader(fetcher, () => Date.parse("2026-12-30T12:00:00Z"), true);
+    const { proposals } = await read();
+    const query = new URL(String(fetcher.mock.calls[0][0])).searchParams;
+    expect(query.get("state")).toBe("all");
+    expect(query.has("labels")).toBe(false);
+    expect(proposals?.map(p => p.number)).toEqual([93, 70]);
+    expect(proposals?.[1].body).toBe("Original text.");
+  });
   it("fetches all pages with the exact label and shares the cache", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(Array.from({ length: 100 }, (_, i) => ({ ...issue, number: i + 1 })))).mockResolvedValueOnce(response([{ ...issue, number: 101 }]));
     const read = createQ4Reader(fetcher, () => 1_800_000_000_000);

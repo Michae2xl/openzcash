@@ -53,9 +53,9 @@ describe("proposal graph label placement", () => {
     const [plot, labels] = compact.split("</svg>");
     expect(plot).not.toContain("Directional vote");
     expect(labels).toContain("<strong>Directional vote</strong>");
-    expect(labels).toContain("2,178,829.63 ZEC");
+    expect(labels).toContain("2,178,829.625 ZEC");
     expect(labels).toContain("474.25 ZEC");
-    expect(html).toContain("2,179,303.88 ZEC");
+    expect(html).toContain("2,179,303.875 ZEC");
     expect(labels).toContain("Accept + Rejects");
   });
 

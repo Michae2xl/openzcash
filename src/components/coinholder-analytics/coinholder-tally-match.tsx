@@ -10,6 +10,7 @@ import { formatTallyDistance, groupTallies, pairTallies, TALLY_GROUP_LIMIT_BP, v
 
 type Props = {
   proposals: ChartTally[];
+  fourOptionsOnly?: boolean;
   activity: CoinholderActivitySeries | null;
   selectedBallot: number | null;
   onSelectBallot: (ballot: number | null) => void;
@@ -47,7 +48,7 @@ export function CoinholderBallotButtons({ ballots, titles, selectedBallot, onSel
     onClick={() => onSelectBallot(selectedBallot === ballot ? null : ballot)}>#{ballot}</button>)}</div>;
 }
 
-export function CoinholderTallyMatchChart({ proposals, activity, selectedBallot, onSelectBallot }: Props) {
+export function CoinholderTallyMatchChart({ proposals, activity, selectedBallot, onSelectBallot, fourOptionsOnly = false }: Props) {
   const id = useId();
   const svg = useRef<SVGSVGElement>(null);
   const [inspection, setInspection] = useState<Inspection | null>(null);
@@ -126,7 +127,7 @@ export function CoinholderTallyMatchChart({ proposals, activity, selectedBallot,
   };
 
   return <section className="coin-panel coin-match-panel" aria-label="Matching tallies">
-    <header className="coin-series-heading"><div><span className="coin-chart-index">06</span><h2>Matching tallies</h2><p>Final ZEC · {proposals[0]?.publishedOutcome ? "every pair of proposals" : "four-option proposals"}</p></div>
+    <header className="coin-series-heading"><div><span className="coin-chart-index">06</span><h2>Matching tallies</h2><p>Final ZEC · {fourOptionsOnly ? "four-option proposals" : "every pair of proposals"}</p></div>
       {n > 1 ? <div className="coin-series-metric"><strong>{grouped} of {n}</strong><span>with a near-copy</span></div> : null}</header>
     <CoinholderChartHelp chart="matching" />
     {!current ? <div className="coin-chart-empty"><strong>Tallies unavailable</strong><p>At least two final tallies are needed to compare proposals.</p></div> : <>
@@ -182,7 +183,7 @@ export function CoinholderTallyMatchChart({ proposals, activity, selectedBallot,
         </ol>
       </div>
       <p className="coin-match-caption">
-        {proposals[0]?.publishedOutcome ? "About the same ZEC voted on every proposal:" : "Four-option proposals · ZEC per proposal"} {range ? `${formatInsightUnits(range.min)}–${formatInsightUnits(range.max)} ZEC` : "unavailable"}{casts.length ? `, from ${counts.format(Math.min(...casts))} to ${counts.format(Math.max(...casts))} casts each` : ""}. A pair’s distance is half the sum of its four option differences{proposals[0]?.publishedOutcome ? "; with totals this close, that is about the least ZEC that would have to change option to turn one tally into the other, a lower bound rather than evidence that holders agreed." : "."} Groups chain pairs within {LIMIT} of the vote. These are patterns in public totals; they do not identify holders.
+        {fourOptionsOnly ? "ZEC per four-option proposal" : "About the same ZEC voted on every proposal:"} {range ? `${formatInsightUnits(range.min)}–${formatInsightUnits(range.max)} ZEC` : "unavailable"}{casts.length ? `, from ${counts.format(Math.min(...casts))} to ${counts.format(Math.max(...casts))} casts each` : ""}. A pair’s distance is half the sum of its four option differences{!fourOptionsOnly ? "; with totals this close, that is about the least ZEC that would have to change option to turn one tally into the other, a lower bound rather than evidence that holders agreed." : "."} Groups chain pairs within {LIMIT} of the vote. These are patterns in public totals; they do not identify holders.
       </p>
       <details className="coin-chart-data"><summary>Chart data</summary><div className="coin-data-scroll" tabIndex={0} role="region" aria-label="Scrollable matching-tally data"><table>
         <caption>Nearest final tally for each proposal. ZEC apart is half the sum of the four option differences between the two tallies.</caption>

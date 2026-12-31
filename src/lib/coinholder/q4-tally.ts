@@ -17,7 +17,7 @@ const units = z.union([
   z.string().regex(/^(0|[1-9][0-9]{0,8})$/).transform(Number),
 ]).default(0);
 
-function finalWeights(proposals: Q4SummaryProposals): Record<number, number[]> {
+export function finalWeights(proposals: Q4SummaryProposals): Record<number, number[]> {
   // A round can also finalize on timeout. The summary does not carry
   // tally_timed_out, so do not mistake a missing decrypted tally for zero.
   if (!proposals.some(({ options }) => options.some((o) => o.total_value !== undefined))) {

@@ -7,18 +7,47 @@ and application URLs redirect to the collection. The program overview, Coinholde
 command palette and FPF page link to the round. Historical rounds keep their
 existing result redirects.
 
-## Sources and eligibility
+## Published results
+
+[FPF published its decisions](https://forum.zcashcommunity.com/t/q4-2026-coinholder-directed-retroactive-grant-program-cdrgp-voting-now-open/60272/32)
+at 20:07 UTC on December 29. All 55 proposals met the minimum. Coinholders
+approved 11 for $1,771,880 out of $5,867,355. Part 1 accounts for 3 approvals
+and $945,000. Part 2 accounts for 8 and $826,880, including the $58,000
+administration renewal. Payment confirmation remains separate in `PAYOUTS`.
+
+The default Proposals page now says there are no open proposals and links to
+Q4 results, all rounds and the [55 archived proposals](/coinholders/proposals?round=q4-2026).
+Archived searches and direct links still work. GitHub can supply extra application
+text and tags. Closing an issue or removing a label does not remove its ballot entry.
+The proposals API separates 54 GitHub applications from the administration request.
+`ballotTotals` covers both. The dated Q3 API keeps its existing contract.
+
+The published decisions, amounts, forum topic IDs and per-option ZEC in
+`data/coinholder/q4-2026-fpf.json` come from FPF post 32. The weights are in
+ballot order. The FPF renewal has only Accept and Reject. The two independent
+Valar captures in `data/coinholder/q4-2026-part{1,2}-summary.json` match the
+Zcash Foundation mirror byte for byte on December 30. All 218 option weights
+match FPF after conversion from eighths of a ZEC. The UTC close used on
+Overview is [$861.49 on Bitfinex](https://api-pub.bitfinex.com/v2/candles/trade:1D:tZECUSD/hist?start=1798502400000&end=1798588799999).
+
+Results and Verify use the issue number or `fpf` for the public ID. Chain
+comparisons use the part and question together. For example, ShieldedScan
+is [Q4 issue 105](/coinholders/verify/q4-2026/105) and
+[Q3 issue 62](/coinholders/verify/q3-2026/62). Each has its own graph and
+decision. Q4 supports JSON, CSV, jq and Python comparisons across both ballots.
+
+## Eligibility during intake
 
 - Repository: <https://github.com/Financial-Privacy-Foundation/ZcashCoinholderGrantsProgram>
 - Required label (exact match): `Ready For Vote - All Steps Completed`.
 - Schedule: <https://forum.zcashcommunity.com/t/q4-coinholder-directed-retroactive-grant-program-call-for-proposals/58598>
 
-The source currently has no explicit Q4 label or milestone. The Q4 view selects
+During intake the source had no explicit Q4 label or milestone. The Q4 view selects
 open issues created from the October 30, 2026 call through December 31, 2026.
 Pull requests and decided, withdrawn or cancelled issues are excluded even if
 they retain the ready label. Older rounds are not inferred from titles.
 If FPF adds a round marker, update this selection rule and its tests together.
-This page represents active submissions; it is not an archive of all Q4 votes.
+After finalization the archived ballots replace the intake filter.
 
 FPF [kept Cryppit #87 in community review](https://forum.zcashcommunity.com/t/58901/8)
 on November 21 while GitHub temporarily hid the issue. During that exception,
@@ -49,7 +78,7 @@ Unrecognized or missing amounts stay unknown; project cost is not substituted.
 The list sends summaries to the client and renders the full Markdown only on
 the application page using the existing safe proposal renderer.
 
-## Refresh and failure behavior
+## Refresh and failure behavior during intake
 
 `src/lib/coinholder/q4-server.ts` reads all pages of the public GitHub issue
 listing. It uses the existing optional server-side `GITHUB_TOKEN` and needs no
@@ -62,10 +91,10 @@ The cache is per process and is lost on restart.
 last successful check. Initial unavailability returns HTTP 503. Proposal
 bodies and credentials are not exposed by this endpoint.
 
-## Voting and live data
+## Voting window and sources
 
 [FPF confirmed the opening](https://forum.zcashcommunity.com/t/60272) on
-December 17 at 19:16 UTC. Voting closes on December 29 at 20:00 UTC.
+December 17 at 19:16 UTC. Voting closed on December 29 at 20:00 UTC.
 Results, Voting activity and Verify default to Q4. Select `?round=q3-2026`
 for the archived charts and final weights.
 
@@ -76,9 +105,9 @@ records question IDs, applicants, issue numbers and amounts in ballot order.
 - [Part 1](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/42e8b4755c261f22c627c10aa3271c6f6553b8af8f939dbbd6d330dc22fb7b2a) has 23 requests for $3,451,100.
 - [Part 2](https://prod.vote-chain-primary.valargroup.org/shielded-vote/v1/vote-summary/079e624335f7f3f79f9ca7cff80453cbd93a8a3b19286bbd6cf7963db708af0f) has 32 requests for $2,416,255 including the $58,000 FPF renewal (question 32, no GitHub issue).
 
-Results lists all 55 proposals together, highest requested amount first.
+Final results list all 55 proposals by total ZEC by default.
 Search by title, applicant or issue number, or switch to name or ballot order.
-[Voting activity](coinholder-analytics.md#q4-2026-live-activity) uses one
+[Voting activity](coinholder-analytics.md#q4-2026-final-activity) uses one
 proposal selector across seven charts. Both views preserve the source ballot
 and question IDs. The wallet still presents two separate ballots.
 
@@ -91,11 +120,8 @@ seconds and show the last dated values as stale or an unavailable notice.
 An omitted counter on a valid option means zero. A missing option invalidates
 the response. The pinned ballot stays readable independently of GitHub labels.
 
-`GET /api/coinholders/activity?round=q4-2026` returns per-part source status,
-questions and revealed share counts by question ID and option index. The order
-is Accept, Reject, Lower amount, Abstain. The renewal has only Accept and
-Reject. The endpoint returns 503 when neither part has data and 409 outside
-the confirmed window. The default API and `?round=q3-2026` retain Q3 history.
+After publication, `GET /api/coinholders/activity?round=q4-2026` serves the
+completed activity archive. The default API and `?round=q3-2026` retain Q3 history.
 
 One vote can yield many shares. The live view cannot establish voter counts,
 ZEC weights, quorum or approvals. At final tally both rejection choices count
@@ -111,10 +137,8 @@ UTC midnight, checking the adjacent headers and both round IDs before
 subtracting counters. Both readers work in bounded batches. Unavailable
 history leaves the affected chart empty.
 
-After voting closes, Voting activity can show share counts during tallying.
-Charts that compare ZEC weights require finalized vote-chain data. Verify
-stays pending until FPF publishes the official decisions and OpenZcash
-archives and checks them.
+The completed charts use the archived history. Verify compares each ballot
+with its live source independently and flags missing or mismatched evidence.
 
 ## Validation
 
@@ -139,8 +163,8 @@ preserves the selected ordering.
 
 `src/lib/coinholder/cycles.ts` owns the active cycle, announced dates, phase and
 route helpers. The shared timeline renders in Proposals, Program overview,
-Results, Verify and The fund. Overview labels Q3 as the latest
-**results**. The fund keeps pending requests outside its approved commitments.
+Results, Verify and The fund. Overview shows Q4 as the latest result. The fund keeps approved
+commitments separate from confirmed transfers.
 The Copilot links to current proposals and the results archive.
 Both public API indexes and the published Coinholder Copilot instructions identify
 the current submissions endpoint separately from the dated round archive.
@@ -168,11 +192,10 @@ phases never turn into an inferred final result.
 
 The timeline follows the announced windows. A window whose announced end has
 passed shows a check mark, the open window is marked **Now**, and between two
-windows the one that opens next is marked **Next**. The Results stage of the
-pending views is never marked from the calendar. `cycleNote()` gives the one
+windows the one that opens next is marked **Next**. The Results stage is marked only at the explicitly recorded FPF publication. `cycleNote()` gives the one
 sentence under the round name: between windows it names the one that closed
 and the date the next opens ("Submissions are closed. Community review opens
-Nov 16."); after the scheduled vote it falls back to the neutral line.
+Nov 16."); after the scheduled vote it waits for FPF publication before showing decisions.
 
 Proposals, Program overview and The fund show the round's illustration beside
 that sentence: a zebra at a ballot box. It carries a ballot while submissions

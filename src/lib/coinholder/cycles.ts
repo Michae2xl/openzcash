@@ -6,6 +6,14 @@ export const Q4_ANNOUNCEMENT = "https://forum.zcashcommunity.com/t/q4-2026-coinh
 // FPF published the confirmation then. The vote chain may have opened earlier.
 export const Q4_ANNOUNCED_AT = "2026-12-17T19:16:00Z";
 
+// Published decisions are independent of both the scheduled close and chain finalization.
+export const Q4_RESULTS_URL = Q4_ANNOUNCEMENT + "/32";
+export const Q4_RESULTS_AT = "2026-12-29T20:07:58.177Z";
+
+export function q4ResultsPublished(now = Date.now()) {
+  return now >= Date.parse(Q4_RESULTS_AT);
+}
+
 export const ACTIVE_CYCLE = {
   id: "q4-2026",
   label: "Q4 2026",
@@ -68,6 +76,9 @@ export function cyclePhase(cycle: AnnouncedCycle = ACTIVE_CYCLE, now = Date.now(
     return phase(`Voting starts ${date}`, -1);
   }
   if (now < Date.parse(cycle.voteClose)) return phase(q4VotingOpen(now, cycle) ? "Voting open" : "Scheduled voting period", 2);
+  if (cycle.id === "q4-2026" && q4ResultsPublished(now)) {
+    return { ...phase("Final results", -1), passed: passed + 1 };
+  }
   return phase("Awaiting published results", -1);
 }
 
@@ -78,6 +89,7 @@ function cycleDay(value: string) {
 /** One sentence on where the round stands. Between windows it names the one that closed and the next to open; after the vote it infers nothing. */
 export function cycleNote(cycle: AnnouncedCycle = ACTIVE_CYCLE, now = Date.now()) {
   const { step, passed } = cyclePhase(cycle, now);
+  if (cycle.id === "q4-2026" && q4ResultsPublished(now)) return "Coinholders approved 11 of 55 proposals for $1,771,880. All 55 met the participation minimum.";
   if (step === 0) return "Submissions are open for the next coinholder vote.";
   if (step === 1) return "Community review is underway before the vote.";
   if (q4VotingOpen(now, cycle)) return `Complete both ballots in your wallet by ${cycleDay(cycle.voteClose)}, ${utcTime(cycle.voteClose)}.`;

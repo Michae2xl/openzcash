@@ -1,5 +1,5 @@
 /**
- * Where each round's tallies can be checked from. The Q3 2026 round ran on the
+ * Where each round's tallies can be checked from. Q3 and Q4 2026 ran on the
  * Valar Group shielded vote chain, whose finalized summary anyone can fetch;
  * the earlier rounds ran on Coin Voting (zecvote.zone), recounted with the
  * election seeds their organisers published. Sources are the posts that
@@ -7,6 +7,7 @@
  */
 import { SITE_URL } from "@/lib/seo/page-metadata";
 import type { Link } from "./types";
+import { Q4_PARTS } from "./q4-live";
 
 /** Servers of the vote chain's summary, in the order the site asks them. Their bodies are byte-identical. */
 export const VOTE_CHAIN_HOSTS = [
@@ -24,9 +25,10 @@ export const VOTE_CHAIN_HOSTS = [
 
 export type VoteChainHost = (typeof VOTE_CHAIN_HOSTS)[number];
 
-/** The finalized vote-chain round behind each program round that used the chain. */
-export const VOTE_CHAIN_ROUNDS: Readonly<Record<string, string>> = {
-  "q3-2026": "2cba66eb16c7581a1692cb0b033785da0131059f645a0d2fb4dc2a5131505e01",
+/** Finalized chain ids in ballot order. Q4 restarts numbering in part 2. */
+export const VOTE_CHAIN_ROUNDS: Readonly<Record<string, readonly string[]>> = {
+  "q4-2026": Q4_PARTS.map(({ roundId }) => roundId),
+  "q3-2026": ["2cba66eb16c7581a1692cb0b033785da0131059f645a0d2fb4dc2a5131505e01"],
 };
 
 export const voteSummaryUrl = (origin: string, chainRoundId: string) =>
@@ -42,16 +44,38 @@ export const verifyApiPath = (roundId: string, format: "json" | "csv") =>
 
 /** Options in ballot order on the vote chain: Accept, Reject, Reject at a lower amount, Abstain. */
 const JQ_OPTIONS = "[.options[] | (.total_value // 0) / 8] as [$a, $r, $l, $x]";
-const JQ_RULE = `if $t >= 420000 and $a > $r + $l then "Funded" else "Rejected" end`;
+const JQ_RULE = `if $t >= 420000 and $a > $r + ($l // 0) then "Funded" else "Rejected" end`;
 
 /**
  * The commands the page offers for a vote-chain round, in the order of its
  * steps. Each runs as printed (bash or zsh, curl, jq 1.5+, Python 3.8+); a
- * test runs them against the stored copy of the Q3 2026 summary.
+ * test runs them against the archived Q3 and Q4 summaries.
  */
 export function chainCommands(roundId: string) {
-  const chainRoundId = VOTE_CHAIN_ROUNDS[roundId];
-  if (!chainRoundId) return null;
+  const ids = VOTE_CHAIN_ROUNDS[roundId];
+  if (!ids) return null;
+  if (ids.length > 1) {
+    const urls = ids.map(id => voteSummaryUrl(VOTE_CHAIN_HOSTS[1].origin, id));
+    const files = ids.map((_, i) => `${roundId}-part${i + 1}.json`);
+    const file = files.join(" ");
+    // Slurp both files, retaining their ballot order and local question IDs.
+    const expected = JSON.stringify(ids.map(id => Buffer.from(id, "hex").toString("base64")));
+    const prefix = `if map(.vote_round_id) != ${expected} or any(.[]; .status != 3) then error("Wrong or unfinished ballot") else . end | to_entries[] | (.key + 1) as $part | .value.proposals[]`;
+    const options = `${JQ_OPTIONS} | ($a + $r + ($l // 0) + ($x // 0)) as $t`;
+    return {
+      file,
+      fetch: urls.map((url, i) => `curl -fsS ${url} -o ${files[i]}`).join(" &&\n") + ` &&\nshasum -a 256 ${file}`,
+      convert: `jq -sr '${prefix} | [$part, .id, (.options[] | (.total_value // 0) / 8)] | @csv' ${file}`,
+      apply: `jq -sr '${prefix} | ${options} | [$part, .id, $t, $t >= 420000, ${JQ_RULE}] | @csv' ${file}`,
+      oneLiner: `curl --fail-early -fsS ${urls.join(" ")} | jq -sr '${prefix} | ${options} | [$part, .id, $a, $r, $l, $x, $t, ${JQ_RULE}] | @csv'`,
+      python: {
+        download: `curl -fsSLO ${SITE_URL}${SCRIPT_PATH}`,
+        run: `python3 ${SCRIPT_NAME} ${roundId} > ${roundId}.csv`,
+        compare: `python3 ${SCRIPT_NAME} ${roundId} --compare '${SITE_URL}${verifyApiPath(roundId, "json")}'`,
+      },
+    };
+  }
+  const [chainRoundId] = ids;
   const mirror = voteSummaryUrl(VOTE_CHAIN_HOSTS[1].origin, chainRoundId);
   const file = `${roundId}.json`;
   return {

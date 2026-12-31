@@ -1,0 +1,56 @@
+{
+  "title": "CVM Resolution No. 249/2026: the tokenization pilot and the challenge of auditable privacy",
+  "pdf": "/legal/brasil/cvm-249-auditable-privacy.en.pdf",
+  "sections": [
+    {
+      "heading": "Two regulators, the same transaction",
+      "blocks": [
+        "On December 22, the Central Bank announced that it will act in coordination with the CVM in the regulation and supervision of tokenized assets and cryptoassets. In practice, Central Bank technical staff will follow, as observers, the tests of the CVM’s DLT Pilot Program and will have access to the documents that the agency receives and produces in this work. The powers of each remain the same, autonomous and independent.",
+        "The announcement has a precedent. On November 19, in ADI 7791, Justice Flávio Dino, of the STF, conditioned the ratification of this part of the CVM’s restructuring plan on the start of the joint work and on the formalization of a permanent forum for cooperation between the two institutions by January 15, 2027.",
+        "This rapprochement was welcome because a tokenized asset can be a security at one end and a means of payment at the other. But it opens up some questions: when two regulators start looking at the same infrastructure, how much of it needs to be visible? and to whom? Who takes care of the data privacy of the transactions?"
+      ]
+    },
+    {
+      "heading": "Privacy is already in the rule",
+      "blocks": [
+        "At last, privacy has appeared in a rule! This is a step forward and a reason to celebrate, but it is still important for us to keep an eye on it. Regulators are beginning to understand the importance of privacy in the transactions of the crypto universe and in the infrastructure involving tokenizable assets.",
+        "The starting point is CVM Resolution No. 249/2026 itself, which created the pilot. Art. 3, item II, adopts auditable privacy as a principle. The confidentiality of transactions and the privacy of holders must be preserved, without preventing regulators and the other competent authorities from identifying and tracing the beneficial owner. The rule does not treat privacy and supervision as opposites; it requires both at the same time.",
+        "It is what we have been saying for a long time!!!",
+        "The difficulty appears in the execution. Art. 8, § 1, item II, guarantees the CVM read access, in real time, to the entirety of the experimental records. In a testing environment this is reasonable, since Art. 14 only allows test tokens and fictitious data and prohibits personal data of investors, except for anonymized or synthetic data. The risk lies in taking this design to the real market without review. With real people, full and continuous access may make it possible to monitor the assets and financial behavior of each investor, including those about whom there is no suspicion whatsoever.",
+        "This is where privacy needs to come to the table. Art. 6, item III, of the General Data Protection Law limits processing to the minimum necessary for the purpose. Art. 26 requires a specific purpose for the shared use of personal data by the Public Authorities, which covers the exchange between two government agencies. And Art. 46, § 2, mandates adopting security measures from the conception of the product or service.",
+        "Preserving data, therefore, is not accumulating copies in more than one body. It is ensuring that the information exists, is intact, and can be verified by those who have the authority to do so, when there is a reason."
+      ]
+    },
+    {
+      "heading": "What Zcash teaches about this infrastructure",
+      "blocks": [
+        "Zcash offers a concrete model of this logic. In a shielded transaction, sender, recipient, and amount are not exposed on the network. What is published is a zero-knowledge proof, which allows any participant to confirm that the transaction complies with the protocol’s rules without knowing its content.",
+        "Integrity is public. Personal data is not!!!",
+        "Supervision comes in through the viewing key. The key makes it possible to see only the receipts, covers the account’s inflows and outflows, with technical exceptions in the sending data, and none of them is sufficient to sign a spend. The auditor, the institution, or the authority sees without being able to move funds. It is the same separation that Resolution 249 imposes on the CVM, whose access is exclusively read-only.",
+        "The model has limits, and the regulator must know them, at the risk of putting into practice something that needs later patches in order to comply with privacy. The full key opens the account’s history, not an isolated transaction, and reveals nothing about the counterparty’s other wallets. It also depends on who holds it, and for that reason its delivery needs to be provided for in a rule, contract, or court order.",
+        "The Brazilian market is already moving in this direction. According to the specialized press, one of the demonstrations planned by ABToken in the pilot will allow the CVM to query encrypted balances and amounts with an audit key generated by the agency itself. The difference in relation to Zcash lies in who controls the key. In Zcash, it originates with the holder, who shares it. In the test, it originates with the regulator. This choice seems technical, but it defines the balance of power between the State and the economic autonomy of the citizen."
+      ]
+    },
+    {
+      "heading": "My opinion",
+      "blocks": [
+        "I look favorably on the coordination between the Central Bank and the CVM. The market needs a single reading, and gaps between regulators only favor rules without practical application that favors the market.",
+        "What cannot be accepted is for coordinating supervision to become synonymous with adding up accesses (and excesses).",
+        "The regulator needs to understand that seeing everything is not the same as supervising well. A database with the financial life of all investors, replicated across bodies, is also a target, and the one who pays for the leak is the data subject. Efficient supervision is that which obtains the right proof, at the right time, with grounds and a record of who accessed it.",
+        "For this reason, it is extremely important that there be permanent discussions and that rules be born with privacy on the agenda and with the ANPD at the table. Three definitions cannot be left for later: who holds the key, in which circumstances it is used, and how each access is audited.",
+        "The CVM has already written the right expression in the rule. Zcash shows that it can be built in code. What remains is for regulators to decide that auditable privacy is a requirement of the infrastructure, and not merely a principle on paper."
+      ]
+    },
+    {
+      "heading": "References",
+      "blocks": [
+        {
+          "markdown": "[CVM Resolution No. 249/2026 (CVM)](https://conteudo.cvm.gov.br/legislacao/resolucoes/anexos/200/resol249.htm)"
+        },
+        {
+          "markdown": "[Law No. 13,709/2018, LGPD (Planalto)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { ACTIVE_CYCLE, q4VotingOpen, roundParam } from "@/lib/coinholder/cycles";
+import { ACTIVE_CYCLE, q4ResultsPublished, q4VotingOpen, roundParam } from "@/lib/coinholder/cycles";
 import { ROUNDS } from "@/lib/coinholder/rounds";
 import { PROGRAM } from "@/lib/coinholder/program";
 import { LiveVoting } from "../live-voting";
@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
   path: "/coinholders/results",
   card: {
     title: "Results",
-    stat: `${ACTIVE_CYCLE.label} · In progress`,
+    stat: `${ACTIVE_CYCLE.label} · Final results`,
   },
 });
 
@@ -28,8 +28,9 @@ export default async function ResultsPage({
 }) {
   const { round } = await searchParams;
   const id = roundParam(round);
-  const selected =
-    id === "all" ? "all" : (ROUNDS.find((r) => r.id === id) ?? "pending");
+  const match = ROUNDS.find((r) => r.id === id) ?? ROUNDS.find((r) => r.id === ACTIVE_CYCLE.id);
+  const selected = id === "all" ? "all" :
+    match && (match.id !== "q4-2026" || q4ResultsPublished()) ? match : "pending";
   if (selected === "pending" && q4VotingOpen()) {
     const { readQ4Live } = await import("@/lib/coinholder/q4-live-server");
     return <ResultsView selected={selected} current={<LiveVoting parts={await readQ4Live()} />} />;

@@ -5,10 +5,12 @@ import styles from "./proposal-detail.module.css";
 import { segmentLabelY } from "./proposal-graph-layout";
 
 type Decision = NonNullable<ReturnType<typeof proposalDecision>>;
-const display = (value: number) => formatZec(value, 2);
 
 /** Only geometry is rounded for display. The verifier supplies every result. */
 export function ProposalGraph({ data, digits }: { data: Decision; digits: number }) {
+  // Each ballot unit is 0.125 ZEC. Halving the directional vote may add a fourth decimal.
+  const formatter = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, digits + 1) });
+  const display = (value: number) => formatter.format(value);
   const accept = data.options.find(option => option.key === "approve")!;
   const abstain = data.options.find(option => option.key === "abstain");
   const rejects = data.options.some(option => option.key === "rejectLower") ? "Rejects" : data.options.find(option => option.key === "reject")?.label ?? "Reject";

@@ -1,0 +1,56 @@
+{
+  "title": "Resolução CVM nº 249/2026: o piloto de tokenização e o desafio da privacidade auditável",
+  "pdf": "/legal/brasil/cvm-249-auditable-privacy.pt.pdf",
+  "sections": [
+    {
+      "heading": "Dois reguladores, a mesma operação",
+      "blocks": [
+        "Em 22 de dezembro, o Banco Central informou que atuará de forma coordenada com a CVM na regulação e na supervisão de ativos tokenizados e criptoativos. Na prática, técnicos do BC acompanharão como observadores os testes do Programa Piloto DLT da CVM e terão acesso aos documentos que a autarquia recebe e produz nesse trabalho. As competências de cada um continuam as mesmas, autônomas e independentes.",
+        "Ao anúncio tem um antecedente. Em 19 de novembro, na ADI 7791, o ministro Flávio Dino, do STF, condicionou a homologação dessa parte do plano de reestruturação da CVM ao início dos trabalhos conjuntos e à formalização de um fórum permanente de cooperação entre as duas instituições até 15 de janeiro de 2027.",
+        "Essa aproximação foi bem-vinda porque um ativo tokenizado pode ser valor mobiliário numa ponta e meio de pagamento na outra. Mas ela abre algumas perguntas: quando dois reguladores passam a olhar para a mesma infraestrutura, quanto dela precisa ficar visível? e para quem? Quem cuida da privacidade de dados das transações?"
+      ]
+    },
+    {
+      "heading": "A privacidade já está na norma",
+      "blocks": [
+        "Enfim, a privacidade apareceu em uma norma! Isso é um avanço e um motivo de comemoração, mas ainda é importante ficarmos de olho. Os reguladores estão começando a entender a importância da privacidade nas transações do universo cripto e na infraestrutura que envolvem ativos tokenizáveis.",
+        "O ponto de partida é a própria Resolução CVM nº 249/2026, que criou o piloto. O art. 3º, inciso II, adota como princípio a privacidade auditável. A confidencialidade das transações e a privacidade dos titulares devem ser preservadas, sem impedir que os reguladores e as demais autoridades competentes identifiquem e rastreiem o beneficiário final. A norma não trata privacidade e supervisão como opostos, exige as duas ao mesmo tempo.",
+        "É o que estamos dizendo há tempos!!!",
+        "A dificuldade aparece na execução. O art. 8º, § 1º, inciso II, garante à CVM leitura, em tempo real, da integralidade dos registros experimentais. Num ambiente de testes isso é razoável, já que o art. 14 só admite tokens de teste e dados fictícios e veda dados pessoais de investidores, salvo os anonimizados ou sintéticos. O risco está em levar esse desenho para o mercado real sem revisão. Com pessoas de verdade, acesso integral e contínuo pode permitir acompanhar o patrimônio e o comportamento financeiro de cada investidor, inclusive daqueles sobre os quais não há suspeita alguma.",
+        "É aí que a privacidade precisa entrar na mesa. O art. 6º, inciso III, da Lei Geral de Proteção de Dados, limita o tratamento ao mínimo necessário para a finalidade. O art. 26 exige finalidade específica para o uso compartilhado de dados pessoais pelo Poder Público, o que alcança a troca entre duas autarquias. E o art. 46, § 2º, manda adotar as medidas de segurança desde a concepção do produto ou serviço.",
+        "Preservar dados, portanto, não é acumular cópias em mais de um órgão. É garantir que a informação exista, seja íntegra e possa ser verificada por quem tem competência, quando houver motivo."
+      ]
+    },
+    {
+      "heading": "O que a Zcash ensina sobre essa infraestrutura",
+      "blocks": [
+        "A Zcash oferece um modelo concreto dessa lógica. Numa transação blindada, remetente, destinatário e valor não ficam expostos na rede. O que se publica é uma prova de conhecimento zero, que permite a qualquer participante confirmar que a operação respeita as regras do protocolo sem conhecer seu conteúdo.",
+        "A integridade é pública. O dado pessoal, não!!!",
+        "A supervisão entra pela chave de visualização. A chave permite ver apenas os recebimentos, alcança as entradas e saídas da conta, com exceções técnicas nos dados de envio, e nenhuma delas basta para assinar um gasto. O auditor, a instituição ou a autoridade enxerga sem poder movimentar. É a mesma separação que a Resolução 249 impõe à CVM, cujo acesso é exclusivamente de leitura.",
+        "O modelo tem limites, e o regulador deve conhecê-los sob o risco de se colocar em prática algo que precise de remendas posteriores para se cumprir a privacidade. A chave completa abre o histórico da conta, não uma operação isolada, e nada revela sobre as demais carteiras da contraparte. Ela também depende de quem a detém, e por isso a entrega precisa estar prevista em regra, contrato ou ordem judicial.",
+        "O mercado brasileiro já caminha nessa direção. Segundo a imprensa especializada, uma das demonstrações previstas pela ABToken no piloto permitirá à CVM consultar saldos e valores cifrados com uma chave de auditoria gerada pela própria autarquia. A diferença em relação à Zcash está em quem controla a chave. Na Zcash, ela nasce com o titular, que a compartilha. No teste, nasce com o regulador. Essa escolha parece técnica, mas define o equilíbrio de poder entre o Estado e a autonomia econômica do cidadão."
+      ]
+    },
+    {
+      "heading": "Minha opinião",
+      "blocks": [
+        "Vejo com bons olhos a coordenação entre Banco Central e CVM. O mercado precisa de uma leitura única, e lacunas entre reguladores só favorecem regras sem aplicação pratica que favoreça o mercado.",
+        "O que não pode ser aceito é que coordenar supervisão vire sinônimo de somar acessos (e excessos).",
+        "O regulador precisa entender que enxergar tudo não é o mesmo que supervisionar bem. Uma base com a vida financeira de todos os investidores, replicada entre órgãos, é também um alvo, e quem paga pelo vazamento é o titular. Supervisão eficiente é a que obtém a prova certa, no momento certo, com fundamento e registro de quem acessou.",
+        "Por isso, é de extrema importância que haja discussões permanentes e que regras nasçam com a privacidade na pauta e com a ANPD à mesa. Três definições não podem ficar para depois: quem detém a chave, em que hipóteses ela é usada e como cada acesso é auditado.",
+        "A CVM já escreveu a expressão certa na norma. A Zcash mostra que ela pode ser construída em código. Falta aos reguladores decidir que privacidade auditável é requisito da infraestrutura, e não apenas um princípio no papel."
+      ]
+    },
+    {
+      "heading": "Referências",
+      "blocks": [
+        {
+          "markdown": "[Resolução CVM nº 249/2026 (CVM)](https://conteudo.cvm.gov.br/legislacao/resolucoes/anexos/200/resol249.htm)"
+        },
+        {
+          "markdown": "[Lei nº 13.709/2018, LGPD (Planalto)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)"
+        }
+      ]
+    }
+  ]
+}

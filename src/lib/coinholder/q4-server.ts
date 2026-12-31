@@ -4,6 +4,7 @@ import { ghHeaders } from "@/lib/zcg/github-headers";
 import { COINHOLDER_REPOSITORY, READY_FOR_VOTE_LABEL, q4Proposals, type Q4Proposal, type Q4Snapshot } from "./q4";
 import { retainedCryppitProposal } from "./cryppit-review";
 import { proposalTopicService } from "./topic-service";
+import { ACTIVE_CYCLE, q4ResultsPublished } from "./cycles";
 
 const issueSchema = z.object({
   number: z.number().int().positive(), title: z.string(),
@@ -20,13 +21,13 @@ const RETRY_MS = 60_000;
 
 /** A complete, validated listing replaces the previous snapshot. Errors and
  * partial pagination cannot turn an unavailable source into zero proposals. */
-export function createQ4Reader(fetcher: typeof fetch = fetch, now = Date.now) {
+export function createQ4Reader(fetcher: typeof fetch = fetch, now = Date.now, archived = false) {
   let snapshot: Q4Snapshot = { status: "unavailable", fetchedAt: null, proposals: null };
   let nextAttempt = 0;
   let inFlight: Promise<Q4Snapshot> | null = null;
 
   const issueEndpoint = `https://api.github.com/repos/${COINHOLDER_REPOSITORY}/issues`;
-  const get = (url: URL | string) => fetcher(url, { headers: ghHeaders(), cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  const get = (url: URL | string) => fetcher(url, { headers: ghHeaders(), cache: "no-store", signal: AbortSignal.timeout(archived ? 3_000 : 15_000) });
 
   async function refresh(): Promise<Q4Snapshot> {
     try {
@@ -34,14 +35,15 @@ export function createQ4Reader(fetcher: typeof fetch = fetch, now = Date.now) {
       for (let page = 1; ; page++) {
         if (page > 10) throw new Error("Incomplete Q4 issue listing");
         const url = new URL(issueEndpoint);
-        url.search = new URLSearchParams({ state: "open", labels: READY_FOR_VOTE_LABEL, per_page: "100", sort: "created", direction: "desc", page: String(page) }).toString();
+        const filter: Record<string, string> = archived ? { state: "all", since: ACTIVE_CYCLE.submissionsOpen } : { state: "open", labels: READY_FOR_VOTE_LABEL };
+        url.search = new URLSearchParams({ ...filter, per_page: "100", sort: "created", direction: "desc", page: String(page) }).toString();
         const response = await get(url);
         if (!response.ok) throw new Error(`Q4 source returned HTTP ${response.status}`);
         const batch = z.array(issueSchema).parse(await response.json());
         issues.push(...batch);
-        if (batch.length < 100) break;
+        if (batch.length < 100 || (archived && batch.some(issue => Date.parse(issue.created_at) < Date.parse(ACTIVE_CYCLE.submissionsOpen)))) break;
       }
-      const candidate = retainedCryppitProposal(now());
+      const candidate = archived ? undefined : retainedCryppitProposal(now());
       let retained: Q4Proposal | undefined;
       if (candidate && !issues.some((issue) => issue.number === candidate.number)) {
         // The filtered list also omits closed or delabeled issues. Only a
@@ -56,7 +58,7 @@ export function createQ4Reader(fetcher: typeof fetch = fetch, now = Date.now) {
           issues.push(issue);
         }
       }
-      snapshot = { status: "current", fetchedAt: new Date(now()).toISOString(), proposals: q4Proposals(issues, retained) };
+      snapshot = { status: "current", fetchedAt: new Date(now()).toISOString(), proposals: q4Proposals(issues, retained, archived) };
       nextAttempt = now() + FRESH_MS;
     } catch {
       snapshot = { ...snapshot, status: snapshot.proposals === null ? "unavailable" : "stale" };
@@ -74,7 +76,9 @@ export function createQ4Reader(fetcher: typeof fetch = fetch, now = Date.now) {
 }
 
 const readSource = createQ4Reader();
+const readApplications = createQ4Reader(fetch, Date.now, true);
 export async function readQ4(): Promise<Q4Snapshot> {
-  const snapshot = await readSource();
-  return snapshot.proposals ? { ...snapshot, proposals: await proposalTopicService.enrich(snapshot.proposals, snapshot.status === "current") } : snapshot;
+  const published = q4ResultsPublished();
+  const snapshot = await (published ? readApplications() : readSource());
+  return snapshot.proposals ? { ...snapshot, proposals: await proposalTopicService.enrich(snapshot.proposals, !published && snapshot.status === "current") } : snapshot;
 }
