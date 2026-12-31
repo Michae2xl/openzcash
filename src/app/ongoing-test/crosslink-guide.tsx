@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { categories, communityTools, type ToolCategory } from "./community-tools";
-import { history, paidRounds, releaseNotes, releaseTag, reportedPaid, roundThreeUpdate, seedMigration, sourcesChecked } from "./crosslink-history";
+import { history, paidRounds, releaseNotes, releaseTag, reportedPaid, seedMigration, sourcesChecked } from "./crosslink-history";
 import { OngoingTestIcon, type OngoingTestIconName } from "@/components/ongoing-test-icons";
 import styles from "./ongoing-test.module.css";
 
@@ -258,8 +258,17 @@ export function CrosslinkGuide({ initialTab = "Participate" }: { initialTab?: Ta
           <details className={styles.paymentNotes}><summary>Details & sources<ToggleMark /></summary><p>{round.recipients} mining and staking recipients. {round.note}</p><p>Claims closed {round.claim}.</p><div><Source href={round.source}>Payout report</Source><Source href={round.claimSource}>Claim announcement</Source></div></details>
         </li>)}</ol>
       </section>
-      <div className={styles.roundStatus}><span><b>Round 3</b> · On 9 December, Shielded Labs said it planned to publish payout instructions the following week.</span><Source href={roundThreeUpdate}>Round 3 update</Source></div>
-      <div className={styles.rewardDetails}><section><h4>Earned cTAZ counts.</h4><p>Mining and staking earnings determine the proportional reward. Simply holding faucet or transferred funds does not qualify.</p><Source href={`${FORUM}/39`}>Eligibility</Source></section><section><h4>Claims stay with Shielded Labs.</h4><p>Wait for the round’s private submission instructions. Previous claims used test-wallet viewing keys and a mainnet payout address. Never share a seed or spending key.</p><Source href={`${FORUM}/94`}>Previous claim process</Source></section></div>
+      <div className={styles.roundStatus}>
+        <span><b>Round 3</b> · Claim deadline: 31 Dec 2026 at 23:59 UTC · Snapshot: block 320,000</span>
+        <Source href={`${FORUM}/137`}>Round 3 claim instructions</Source>
+      </div>
+      <div className={styles.rewardDetails}>
+        <section><h4>Earned cTAZ counts.</h4><p>Mining and staking earnings determine the proportional reward. Simply holding faucet or transferred funds does not qualify.</p><Source href={`${FORUM}/39`}>Eligibility</Source></section>
+        <section>
+          <h4>Claims stay with Shielded Labs.</h4>
+          <p>Contact the organizer privately via Signal or a forum message. Never post a viewing key publicly. Never share a seed or spending key.</p>
+        </section>
+      </div>
       <section className={styles.historySection} aria-labelledby="history-heading">
         <div className={styles.sectionHeading}><h3 id="history-heading">Timeline</h3><Source href={FORUM}>Forum</Source></div>
         <ol className={styles.timeline}>{history.map((event) => <li key={event.title} data-kind={event.kind}><time>{event.date}</time><details><summary><span>{event.title}</span><small>{event.kind}</small><ToggleMark /></summary><p>{event.detail}</p><Source href={event.source}>Original source</Source></details></li>)}</ol>

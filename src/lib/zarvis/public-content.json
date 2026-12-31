@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceRevision": "9481cf467010dfd1",
+  "sourceRevision": "bbc6666b6621ff45",
   "sourceFiles": 73,
   "documents": [
     {
@@ -2941,7 +2941,7 @@
       "id": "src/app/ongoing-test/crosslink-guide.tsx:3",
       "url": "https://openzcash.org/ongoing-test/crosslink",
       "title": "ongoing test · crosslink",
-      "text": "reported paid\n%\nRole: progressbar\nMining & staking\nDiscretionary\nRound\nReported\nPaid\nMining & staking:\nDiscretionary:\nDetails & sources\nmining and staking recipients.\nClaims closed\nPayout report\nClaim announcement\nRound 3\n· On 9 December, Shielded Labs said it planned to publish payout instructions the following week.\nRound 3 update\nEarned cTAZ counts.\nMining and staking earnings determine the proportional reward. Simply holding faucet or transferred funds does not qualify.\nEligibility\nClaims stay with Shielded Labs.\nWait for the round’s private submission instructions. Previous claims used test-wallet viewing keys and a mainnet payout address. Never share a seed or spending key.\nPrevious claim process\nTimeline\nForum\nOriginal source\nCurated by OpenZcash · Sources checked\nCrosslink forum\nAll releases"
+      "text": "reported paid\n%\nRole: progressbar\nMining & staking\nDiscretionary\nRound\nReported\nPaid\nMining & staking:\nDiscretionary:\nDetails & sources\nmining and staking recipients.\nClaims closed\nPayout report\nClaim announcement\nRound 3\n· Claim deadline: 31 Dec 2026 at 23:59 UTC · Snapshot: block 320,000\nRound 3 claim instructions\nEarned cTAZ counts.\nMining and staking earnings determine the proportional reward. Simply holding faucet or transferred funds does not qualify.\nEligibility\nClaims stay with Shielded Labs.\nContact the organizer privately via Signal or a forum message. Never post a viewing key publicly. Never share a seed or spending key.\nTimeline\nForum\nOriginal source\nCurated by OpenZcash · Sources checked\nCrosslink forum\nAll releases"
     },
     {
       "id": "src/app/ongoing-test/community-tools.ts:0",
